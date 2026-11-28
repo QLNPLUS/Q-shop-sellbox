@@ -2,6 +2,7 @@
   "block.qshop_sellbox.sell_box": "Sell Box",
   "itemGroup.qshop_sellbox": "QShop Sell Box",
   "container.qshop_sellbox.sell_box": "Sell Box",
+  "container.qshop_sellbox.sell_command": "Sell",
   "qshop_sellbox.tab.items": "Items",
   "qshop_sellbox.tab.owner": "Owner",
   "qshop_sellbox.owner": "Owner",
@@ -31,6 +32,8 @@
   "qshop_sellbox.message.not_owner_open": "Only this sell box's owner can open it",
   "qshop_sellbox.message.no_player": "This player has never joined the server",
   "qshop_sellbox.message.sold": "Sell box sold %s items for %s %s",
+  "qshop_sellbox.message.command_sold": "Sold %s items for %s %s",
+  "qshop_sellbox.message.player_required": "This command can only be run by a player",
   "qshop_sellbox.message.offline": "Sell box earnings were cached until the player joins",
   "qshop_sellbox.message.synced": "Synced offline sell box earnings: %s %s",
   "qshop_sellbox.kjs.invalid_nbt": "Could not parse sell box price NBT: %s"

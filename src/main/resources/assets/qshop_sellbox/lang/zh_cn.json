@@ -2,6 +2,7 @@
   "block.qshop_sellbox.sell_box": "自动售货箱",
   "itemGroup.qshop_sellbox": "QShop 售货箱",
   "container.qshop_sellbox.sell_box": "自动售货箱",
+  "container.qshop_sellbox.sell_command": "出售界面",
   "qshop_sellbox.tab.items": "物品",
   "qshop_sellbox.tab.owner": "归属",
   "qshop_sellbox.owner": "当前归属",
@@ -31,6 +32,8 @@
   "qshop_sellbox.message.not_owner_open": "该售货箱仅归属玩家可打开",
   "qshop_sellbox.message.no_player": "这个玩家还没有进入过服务器",
   "qshop_sellbox.message.sold": "售货箱已出售 %s 件物品，获得 %s %s",
+  "qshop_sellbox.message.command_sold": "已出售 %s 件物品，获得 %s %s",
+  "qshop_sellbox.message.player_required": "该指令只能由玩家执行",
   "qshop_sellbox.message.offline": "售货箱收益已缓存，玩家上线后自动入账",
   "qshop_sellbox.message.synced": "已同步离线售货箱收益: %s %s",
   "qshop_sellbox.kjs.invalid_nbt": "无法解析售货箱价格 NBT: %s"

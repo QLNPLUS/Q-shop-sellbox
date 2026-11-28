@@ -53,6 +53,11 @@ public final class SellBoxMod {
                 IContainerFactory<SellBoxMenu> factory = SellBoxMenu::new;
                 return new MenuType<>(factory, net.minecraft.world.flag.FeatureFlags.VANILLA_SET);
             });
+    public static final RegistryObject<MenuType<SellBoxCommandMenu>> SELL_BOX_COMMAND_MENU =
+            MENUS.register("sell_box_command", () -> {
+                IContainerFactory<SellBoxCommandMenu> factory = SellBoxCommandMenu::new;
+                return new MenuType<>(factory, net.minecraft.world.flag.FeatureFlags.VANILLA_SET);
+            });
     public static final RegistryObject<CreativeModeTab> TAB = TABS.register("sell_box",
             () -> CreativeModeTab.builder()
                     .title(net.minecraft.network.chat.Component.translatable("itemGroup.qshop_sellbox"))

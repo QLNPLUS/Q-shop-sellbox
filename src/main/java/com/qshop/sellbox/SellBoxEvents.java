@@ -4,6 +4,7 @@ import com.qshop.api.QShopAddonApi;
 import com.qshop.currency.CurrencyRegistry;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraftforge.fml.event.config.ModConfigEvent;
+import net.minecraftforge.event.RegisterCommandsEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.event.server.ServerStartingEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
@@ -14,6 +15,11 @@ import java.util.Map;
 @Mod.EventBusSubscriber(modid = SellBoxMod.MODID)
 public final class SellBoxEvents {
     private SellBoxEvents() {}
+
+    @SubscribeEvent
+    public static void onRegisterCommands(RegisterCommandsEvent event) {
+        SellBoxCommand.register(event.getDispatcher());
+    }
 
     @SubscribeEvent
     public static void onServerStarting(ServerStartingEvent event) {
@@ -46,6 +52,16 @@ public final class SellBoxEvents {
             if (pending.showChatNotification()) player.sendSystemMessage(message);
         }
         SellBoxNetwork.sendPrices(player);
+    }
+
+    @SubscribeEvent
+    public static void onPlayerLoggedOut(PlayerEvent.PlayerLoggedOutEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player
+                && player.containerMenu instanceof SellBoxCommandMenu menu) {
+            // Settle the temporary /sellbox slots even if the connection drops without
+            // the client sending a container-close packet.
+            menu.settle(player);
+        }
     }
 
     private static String format(double value) {

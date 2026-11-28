@@ -31,6 +31,9 @@ public final class SellBoxConfig {
     public static final ForgeConfigSpec.BooleanValue DEBUG_DYNAMIC_PRICE = BUILDER
             .comment("DEBUG ONLY. Logs the item, NBT and result of every dynamic KubeJS price call.")
             .define("debugDynamicPrice", false);
+    public static final ForgeConfigSpec.BooleanValue COMMAND_REQUIRES_PERMISSION = BUILDER
+            .comment("Require permission level 2 to use /sellbox. Disabled by default.")
+            .define("commandRequiresPermission", false);
     public static final ForgeConfigSpec SPEC = BUILDER.build();
 
     private static List<PriceRule> cachedRules = List.of();
@@ -71,6 +74,10 @@ public final class SellBoxConfig {
 
     public static boolean debugDynamicPrice() {
         return DEBUG_DYNAMIC_PRICE.get();
+    }
+
+    public static boolean commandRequiresPermission() {
+        return COMMAND_REQUIRES_PERMISSION.get();
     }
 
     private static void parsePriceRule(String raw, List<PriceRule> rules) {

@@ -3,6 +3,7 @@ package com.qshop.sellbox.client;
 import com.qshop.sellbox.SellBoxMod;
 import com.qshop.sellbox.SellBoxNetwork;
 import com.qshop.sellbox.SellBoxPrices;
+import com.qshop.sellbox.SellBoxCommandScreen;
 import com.qshop.sellbox.SellBoxScreen;
 import com.qshop.sellbox.PriceQuote;
 import net.minecraft.client.Minecraft;
@@ -40,7 +41,10 @@ public final class SellBoxClient {
     private SellBoxClient() {}
 
     public static void onClientSetup(FMLClientSetupEvent event) {
-        event.enqueueWork(() -> MenuScreens.register(SellBoxMod.SELL_BOX_MENU.get(), SellBoxScreen::new));
+        event.enqueueWork(() -> {
+            MenuScreens.register(SellBoxMod.SELL_BOX_MENU.get(), SellBoxScreen::new);
+            MenuScreens.register(SellBoxMod.SELL_BOX_COMMAND_MENU.get(), SellBoxCommandScreen::new);
+        });
     }
 
     public static void applyOwners(SellBoxNetwork.SyncOwnersPacket packet) {
