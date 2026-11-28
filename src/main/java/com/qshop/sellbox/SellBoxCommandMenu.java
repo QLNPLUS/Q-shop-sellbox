@@ -67,7 +67,7 @@ public final class SellBoxCommandMenu extends AbstractContainerMenu {
 
     @Override
     public void removed(Player player) {
-        if (!player.level().isClientSide && player instanceof ServerPlayer serverPlayer) {
+        if (!player.level().isClientSide() && player instanceof ServerPlayer serverPlayer) {
             settle(serverPlayer);
         }
         super.removed(player);

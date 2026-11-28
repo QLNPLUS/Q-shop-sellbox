@@ -69,9 +69,9 @@ public final class SellBoxSaleService {
      * player's inventory (or is dropped when the inventory is full).
      */
     public static void sellContents(ServerPlayer player, IItemHandler items) {
-        if (player.level().isClientSide) return;
-        MinecraftServer server = player.getServer();
-        if (server == null) return;
+        if (player.level().isClientSide()) return;
+        if (!(player.level() instanceof ServerLevel level) || level.getServer() == null) return;
+        MinecraftServer server = level.getServer();
 
         Map<String, Double> earnings = new LinkedHashMap<>();
         List<SoldItem> soldItems = new ArrayList<>();
@@ -93,7 +93,6 @@ public final class SellBoxSaleService {
                 QShopAddonApi.currency().deposit(player, entry.getKey(), entry.getValue(),
                         SOURCE, null);
             }
-            ServerLevel level = player.serverLevel();
             for (SoldItem soldItem : soldItems) {
                 SellBoxSaleEvents.post(soldItem.item(), player, level,
                         soldItem.itemPrice(), soldItem.currency());
@@ -102,7 +101,7 @@ public final class SellBoxSaleService {
             Component message = Component.translatable("qshop_sellbox.message.command_sold",
                     itemCount, format(first.getValue()),
                     CurrencyRegistry.displayName(first.getKey()));
-            player.displayClientMessage(message, true);
+            player.sendSystemMessage(message, true);
             player.sendSystemMessage(message);
         }
 

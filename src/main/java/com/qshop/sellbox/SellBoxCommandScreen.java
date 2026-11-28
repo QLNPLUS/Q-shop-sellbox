@@ -1,7 +1,7 @@
 package com.qshop.sellbox;
 
 import com.qshop.sellbox.client.SellBoxTextures;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
@@ -11,22 +11,22 @@ public final class SellBoxCommandScreen extends AbstractContainerScreen<SellBoxC
     private static final int DARK_TEXT_COLOR = 0xFF555555;
 
     public SellBoxCommandScreen(SellBoxCommandMenu menu, Inventory inventory, Component title) {
-        super(menu, inventory, title);
-        imageWidth = 176;
-        imageHeight = 166;
+        super(menu, inventory, title, 176, 166);
         inventoryLabelY = 74;
     }
 
     @Override
-    protected void renderBg(GuiGraphics graphics, float partialTick, int mouseX, int mouseY) {
+    public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY,
+                                  float partialTick) {
+        graphics.fill(0, 0, width, height, 0x66000000);
         SellBoxTextures.background(graphics, leftPos, topPos);
     }
 
     @Override
-    protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {
+    protected void extractLabels(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
         // Match the item page of the block screen: dark text without a drop shadow.
-        graphics.drawString(font, title, 8, 6, DARK_TEXT_COLOR, false);
-        graphics.drawString(font, Component.translatable("container.inventory"),
+        graphics.text(font, title, 8, 6, DARK_TEXT_COLOR, false);
+        graphics.text(font, Component.translatable("container.inventory"),
                 8, inventoryLabelY - 1, DARK_TEXT_COLOR, false);
     }
 }
