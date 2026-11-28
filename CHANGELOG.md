@@ -4,6 +4,13 @@ All notable changes to QShop Sell Box are documented here.
 
 Release notes are grouped by Minecraft loader when a release supports both Forge and NeoForge.
 
+## [1.7.0] - 2026-11-28
+
+### Added
+
+- Added the `/sellbox` command, which opens a virtual item-only sell container with 27 slots, no owner tab, and no interval settings; contents are settled when the GUI closes, and unpriced items return to the player.
+- Added `commandRequiresPermission` to require permission level 2 for `/sellbox`; disabled by default.
+
 ## [1.6.0] - 2026-09-25
 
 ### Added
