@@ -8,6 +8,7 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
+import net.neoforged.neoforge.items.IItemHandler;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -59,6 +60,62 @@ public final class SellBoxSaleService {
                     CurrencyRegistry.displayName(first.getKey()));
             if (online != null && box.showActionBarNotification()) online.displayClientMessage(message, true);
             if (online != null && box.showChatNotification()) online.sendSystemMessage(message);
+        }
+    }
+
+    /**
+     * Settles the virtual /sellbox container for the player who opened it.
+     * Priced items are sold to the player directly; everything else goes back to the
+     * player's inventory (or is dropped when the inventory is full).
+     */
+    public static void sellContents(ServerPlayer player, IItemHandler items) {
+        if (player.level().isClientSide) return;
+        MinecraftServer server = player.getServer();
+        if (server == null) return;
+
+        Map<String, Double> earnings = new LinkedHashMap<>();
+        List<SoldItem> soldItems = new ArrayList<>();
+        int itemCount = 0;
+        for (int slot = 0; slot < items.getSlots(); slot++) {
+            ItemStack stack = items.getStackInSlot(slot);
+            if (stack.isEmpty()) continue;
+            PriceQuote quote = SellBoxPrices.resolve(stack);
+            if (quote == null || quote.price() <= 0) continue;
+            ItemStack removed = items.extractItem(slot, stack.getCount(), false);
+            if (removed.isEmpty()) continue;
+            itemCount += removed.getCount();
+            earnings.merge(quote.currency(), quote.price() * removed.getCount(), Double::sum);
+            soldItems.add(new SoldItem(removed, quote.price(), quote.currency()));
+        }
+
+        if (!earnings.isEmpty()) {
+            for (var entry : earnings.entrySet()) {
+                QShopAddonApi.currency().deposit(player, entry.getKey(), entry.getValue(),
+                        SOURCE, null);
+            }
+            ServerLevel level = player.serverLevel();
+            for (SoldItem soldItem : soldItems) {
+                SellBoxSaleEvents.post(soldItem.item(), player, level,
+                        soldItem.itemPrice(), soldItem.currency());
+            }
+            var first = earnings.entrySet().iterator().next();
+            Component message = Component.translatable("qshop_sellbox.message.command_sold",
+                    itemCount, format(first.getValue()),
+                    CurrencyRegistry.displayName(first.getKey()));
+            player.displayClientMessage(message, true);
+            player.sendSystemMessage(message);
+        }
+
+        returnUnsold(player, items);
+    }
+
+    private static void returnUnsold(ServerPlayer player, IItemHandler items) {
+        for (int slot = 0; slot < items.getSlots(); slot++) {
+            ItemStack stack = items.extractItem(slot, items.getStackInSlot(slot).getCount(), false);
+            if (stack.isEmpty()) continue;
+            if (!player.getInventory().add(stack)) {
+                player.drop(stack, false);
+            }
         }
     }
 
