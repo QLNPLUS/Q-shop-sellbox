@@ -8,6 +8,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.items.IItemHandler;
 
@@ -55,7 +56,9 @@ public final class SellBoxSaleService {
                     soldItem.itemPrice(), soldItem.currency());
         }
         if (online != null && SellBoxConfig.blockSellSoundEnabled()) {
-            online.playSound(QShopMod.TRADE_SUCCESS_SOUND.get(), 1.0F, 1.0F);
+            // null excludes nobody, so the online owner (and nearby players) hear the sound.
+            level.playSound(null, online.getX(), online.getY(), online.getZ(),
+                    QShopMod.TRADE_SUCCESS_SOUND.get(), SoundSource.MASTER, 1.0F, 1.0F);
         }
         if (itemCount > 0 && !earnings.isEmpty()) {
             var first = earnings.entrySet().iterator().next();
@@ -97,10 +100,11 @@ public final class SellBoxSaleService {
                 QShopAddonApi.currency().deposit(player, entry.getKey(), entry.getValue(),
                         SOURCE, null);
             }
-            if (SellBoxConfig.sellSoundEnabled()) {
-                player.playSound(QShopMod.TRADE_SUCCESS_SOUND.get(), 1.0F, 1.0F);
-            }
             ServerLevel level = player.serverLevel();
+            if (SellBoxConfig.sellSoundEnabled()) {
+                level.playSound(null, player.getX(), player.getY(), player.getZ(),
+                        QShopMod.TRADE_SUCCESS_SOUND.get(), SoundSource.MASTER, 1.0F, 1.0F);
+            }
             for (SoldItem soldItem : soldItems) {
                 SellBoxSaleEvents.post(soldItem.item(), player, level,
                         soldItem.itemPrice(), soldItem.currency());
