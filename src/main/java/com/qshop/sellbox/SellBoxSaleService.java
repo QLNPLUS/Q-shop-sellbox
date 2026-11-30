@@ -54,6 +54,9 @@ public final class SellBoxSaleService {
             SellBoxSaleEvents.post(soldItem.item(), online, level,
                     soldItem.itemPrice(), soldItem.currency());
         }
+        if (online != null && SellBoxConfig.blockSellSoundEnabled()) {
+            online.playSound(QShopMod.TRADE_SUCCESS_SOUND.get(), 1.0F, 1.0F);
+        }
         if (itemCount > 0 && !earnings.isEmpty()) {
             var first = earnings.entrySet().iterator().next();
             Component message = Component.translatable("qshop_sellbox.message.sold",

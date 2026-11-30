@@ -37,6 +37,9 @@ public final class SellBoxConfig {
     public static final ForgeConfigSpec.BooleanValue SELL_SOUND = BUILDER
             .comment("Whether a successful /sellbox sale plays QShop's trade sound. Enabled by default.")
             .define("sellSound", true);
+    public static final ForgeConfigSpec.BooleanValue BLOCK_SELL_SOUND = BUILDER
+            .comment("Whether a sell box block sale plays QShop's trade sound to the owner. Enabled by default.")
+            .define("blockSellSound", true);
     public static final ForgeConfigSpec SPEC = BUILDER.build();
 
     private static List<PriceRule> cachedRules = List.of();
@@ -85,6 +88,10 @@ public final class SellBoxConfig {
 
     public static boolean sellSoundEnabled() {
         return SELL_SOUND.get();
+    }
+
+    public static boolean blockSellSoundEnabled() {
+        return BLOCK_SELL_SOUND.get();
     }
 
     private static void parsePriceRule(String raw, List<PriceRule> rules) {
