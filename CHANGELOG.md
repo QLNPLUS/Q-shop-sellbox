@@ -4,6 +4,19 @@ All notable changes to QShop Sell Box are documented here.
 
 Release notes are grouped by Minecraft loader when a release supports both Forge and NeoForge.
 
+## [1.7.1] - 2026-11-30
+
+### Added
+
+- Added QShop trade sound feedback for successful `/sellbox` sales and sell box block sales.
+- Added independent `sellSound` and `blockSellSound` config options, both enabled by default.
+
+### Fixed
+
+- Fixed item tooltips not rendering in the `/sellbox` interface.
+- Fixed sell sounds not being audible to the selling player or the sell box owner.
+- Synced price data when `/sellbox` opens so price tooltips stay available.
+
 ## [1.7.0] - 2026-11-28
 
 ### Added
