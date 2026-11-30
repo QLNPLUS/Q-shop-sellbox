@@ -25,6 +25,7 @@ public final class SellBoxCommand {
                     player.openMenu(new SimpleMenuProvider(
                             (containerId, inventory, p) -> new SellBoxCommandMenu(containerId, inventory),
                             Component.translatable("container.qshop_sellbox.sell_command")));
+                    SellBoxNetwork.sendPrices(player);
                     return 1;
                 }));
     }
