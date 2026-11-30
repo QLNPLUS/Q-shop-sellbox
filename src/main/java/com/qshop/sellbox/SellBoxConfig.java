@@ -34,6 +34,9 @@ public final class SellBoxConfig {
     public static final ForgeConfigSpec.BooleanValue COMMAND_REQUIRES_PERMISSION = BUILDER
             .comment("Require permission level 2 to use /sellbox. Disabled by default.")
             .define("commandRequiresPermission", false);
+    public static final ForgeConfigSpec.BooleanValue SELL_SOUND = BUILDER
+            .comment("Whether a successful /sellbox sale plays QShop's trade sound. Enabled by default.")
+            .define("sellSound", true);
     public static final ForgeConfigSpec SPEC = BUILDER.build();
 
     private static List<PriceRule> cachedRules = List.of();
@@ -78,6 +81,10 @@ public final class SellBoxConfig {
 
     public static boolean commandRequiresPermission() {
         return COMMAND_REQUIRES_PERMISSION.get();
+    }
+
+    public static boolean sellSoundEnabled() {
+        return SELL_SOUND.get();
     }
 
     private static void parsePriceRule(String raw, List<PriceRule> rules) {
