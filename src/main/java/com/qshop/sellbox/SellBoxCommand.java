@@ -26,6 +26,7 @@ public final class SellBoxCommand {
                     NetworkHooks.openScreen(player, new SimpleMenuProvider(
                             (containerId, inventory, p) -> new SellBoxCommandMenu(containerId, inventory),
                             Component.translatable("container.qshop_sellbox.sell_command")));
+                    SellBoxNetwork.sendPrices(player);
                     return 1;
                 }));
     }
