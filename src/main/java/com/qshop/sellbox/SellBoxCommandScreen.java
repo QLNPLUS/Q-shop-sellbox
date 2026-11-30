@@ -18,6 +18,21 @@ public final class SellBoxCommandScreen extends AbstractContainerScreen<SellBoxC
     }
 
     @Override
+    public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+        super.render(graphics, mouseX, mouseY, partialTick);
+        graphics.pose().pushPose();
+        graphics.pose().translate(0, 0, 700);
+        super.renderTooltip(graphics, mouseX, mouseY);
+        graphics.flush();
+        graphics.pose().popPose();
+    }
+
+    @Override
+    protected void renderTooltip(GuiGraphics graphics, int mouseX, int mouseY) {
+        // Render after the container contents so the item tooltip cannot be occluded.
+    }
+
+    @Override
     protected void renderBg(GuiGraphics graphics, float partialTick, int mouseX, int mouseY) {
         SellBoxTextures.background(graphics, leftPos, topPos);
     }
