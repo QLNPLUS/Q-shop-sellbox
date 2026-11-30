@@ -1,6 +1,7 @@
 package com.qshop.sellbox;
 
 import com.qshop.api.QShopAddonApi;
+import com.qshop.QShopMod;
 import com.qshop.currency.CurrencyRegistry;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -92,6 +93,9 @@ public final class SellBoxSaleService {
             for (var entry : earnings.entrySet()) {
                 QShopAddonApi.currency().deposit(player, entry.getKey(), entry.getValue(),
                         SOURCE, null);
+            }
+            if (SellBoxConfig.sellSoundEnabled()) {
+                player.playSound(QShopMod.TRADE_SUCCESS_SOUND.get(), 1.0F, 1.0F);
             }
             for (SoldItem soldItem : soldItems) {
                 SellBoxSaleEvents.post(soldItem.item(), player, level,

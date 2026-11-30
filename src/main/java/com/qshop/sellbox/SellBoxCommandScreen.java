@@ -16,6 +16,19 @@ public final class SellBoxCommandScreen extends AbstractContainerScreen<SellBoxC
     }
 
     @Override
+    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY,
+                                   float partialTick) {
+        super.extractRenderState(graphics, mouseX, mouseY, partialTick);
+        graphics.nextStratum();
+        super.extractTooltip(graphics, mouseX, mouseY);
+    }
+
+    @Override
+    protected void extractTooltip(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
+        // Render after the container contents so the item tooltip cannot be occluded.
+    }
+
+    @Override
     public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY,
                                   float partialTick) {
         graphics.fill(0, 0, width, height, 0x66000000);
