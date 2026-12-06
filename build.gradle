@@ -86,8 +86,14 @@ dependencies {
 
     // KubeJS 是可选的编译期依赖。dev 环境里 KubeJS 生产 jar 的 mixin refmap 是 SRG 名，
     // 与官方映射不兼容，因此只保留 compileOnly，不进入运行时 classpath。
-    compileOnly fg.deobf('local:kubejs:1.0')
-    compileOnly fg.deobf('local:rhino:1.0')
+    // 本地 libs 有 jar 时优先用本地（离线环境），CI 没有 libs 时退回 Maven 坐标。
+    if (file('libs/kubejs-1.0.jar').isFile()) {
+        compileOnly fg.deobf('local:kubejs:1.0')
+        compileOnly fg.deobf('local:rhino:1.0')
+    } else {
+        compileOnly fg.deobf('dev.latvian.mods:kubejs-forge:2001.6.5-build.14')
+        compileOnly fg.deobf('dev.latvian.mods:rhino:2001.2.2-build.18')
+    }
 }
 
 configurations {
