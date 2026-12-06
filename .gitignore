@@ -18,5 +18,6 @@ src/generated/
 /META-INF/
 
 # 本地依赖 jar（Jade / QShop / AgentHelper）：从已安装的 mod jar 或兄弟工程 build/libs
-# 复制而来，只在开发环境使用，不入库。获取方式见 build.gradle 里的注释。
-libs/
+# 复制而来，只在开发环境使用。Jade 的编译期 jar 必须入库，否则 CI 构建悬浮信息插件时会找不到符号。
+libs/*
+!libs/jade-neoforge-1.21.1.jar
