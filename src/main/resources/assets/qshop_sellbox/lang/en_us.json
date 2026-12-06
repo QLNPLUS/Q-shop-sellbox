@@ -36,5 +36,8 @@
   "qshop_sellbox.message.player_required": "This command can only be run by a player",
   "qshop_sellbox.message.offline": "Sell box earnings were cached until the player joins",
   "qshop_sellbox.message.synced": "Synced offline sell box earnings: %s %s",
-  "qshop_sellbox.kjs.invalid_nbt": "Could not parse sell box price NBT: %s"
+  "qshop_sellbox.kjs.invalid_nbt": "Could not parse sell box price NBT: %s",
+  "qshop_sellbox.jade.working": "Status: %s",
+  "qshop_sellbox.jade.countdown": "Next sale: %s",
+  "config.jade.plugin_qshop_sellbox.sell_mode": "Sell Box Status"
 }

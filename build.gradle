@@ -56,6 +56,18 @@ dependencies {
     compileOnly files(qshopJarFile)
     addOptionalMod('compileOnly', "dev.latvian.mods:kubejs-neoforge:${kubejs_version}", 'kubejs-neoforge-*.jar')
     addOptionalMod('compileOnly', 'dev.latvian.mods:rhino:2101.2.7-build.85', 'rhino-*.jar')
+    // Jade 只用于编译期（悬浮信息兼容层）；不装 Jade 时出售箱本身照常工作。
+    // libs/jade-neoforge-1.21.1.jar 从已安装的 Jade-1.21.1-NeoForge-15.10.5.jar 复制而来（不入库）。
+    compileOnly files('libs/jade-neoforge-1.21.1.jar')
+
+    // 开发环境里要真的看到悬浮信息，QShop 与 Jade 必须同时存在于运行时。
+    runtimeOnly files(qshopJarFile)
+    runtimeOnly files('libs/jade-neoforge-1.21.1.jar')
+
+    // AgentHelper 只在开发环境当测试探针用（自动截图/驱动界面）。
+    if (file('libs/agenthelper-1.0.jar').isFile()) {
+        runtimeOnly files('libs/agenthelper-1.0.jar')
+    }
 }
 
 configurations {

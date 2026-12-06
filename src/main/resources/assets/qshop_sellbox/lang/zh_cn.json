@@ -36,5 +36,8 @@
   "qshop_sellbox.message.player_required": "该指令只能由玩家执行",
   "qshop_sellbox.message.offline": "售货箱收益已缓存，玩家上线后自动入账",
   "qshop_sellbox.message.synced": "已同步离线售货箱收益: %s %s",
-  "qshop_sellbox.kjs.invalid_nbt": "无法解析售货箱价格 NBT: %s"
+  "qshop_sellbox.kjs.invalid_nbt": "无法解析售货箱价格 NBT: %s",
+  "qshop_sellbox.jade.working": "工作状态: %s",
+  "qshop_sellbox.jade.countdown": "下次出售: %s",
+  "config.jade.plugin_qshop_sellbox.sell_mode": "出售箱工作状态"
 }
