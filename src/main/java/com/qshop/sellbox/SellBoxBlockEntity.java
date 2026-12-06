@@ -69,6 +69,8 @@ public final class SellBoxBlockEntity extends BlockEntity {
     public String ownerName() { return ownerName; }
     public SellMode sellMode() { return sellMode; }
     public int saleIntervalTicks() { return saleIntervalTicks; }
+    public long nextSaleTick() { return nextSaleTick; }
+    public long getGameTime() { return level == null ? -1L : level.getGameTime(); }
     public boolean showActionBarNotification() { return actionBarNotifications; }
     public boolean showChatNotification() { return chatNotifications; }
     public boolean onlyOwnerCanOpen() { return onlyOwnerCanOpen; }
