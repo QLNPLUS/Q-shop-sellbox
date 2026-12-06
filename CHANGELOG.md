@@ -4,6 +4,18 @@ All notable changes to QShop Sell Box are documented here.
 
 Release notes are grouped by Minecraft loader when a release supports both Forge and NeoForge.
 
+## [1.8.0] - 2026-12-06
+
+### Added
+
+- Added a Jade overlay that shows the sell box working state (Interval / On GUI close) and the countdown to the next sale.
+- The working state is colour-coded: green for interval selling, yellow for on-GUI-close selling.
+
+### 中文
+
+- 新增 Jade 悬浮信息：显示出售箱的工作状态（间隔出售 / 关闭时出售）与下次出售倒计时。
+- 工作状态用颜色标记：绿色 = 间隔出售，黄色 = 关闭时出售。
+
 ## [1.7.1] - 2026-11-30
 
 ### Added
