@@ -39,6 +39,7 @@ public final class SellBoxBlockEntity extends BlockEntity {
     private boolean onlyOwnerCanOpen;
     private long nextSaleTick = -1L;
     private long pendingCloseSaleTick = -1L;
+    private boolean powered = false;
 
     public SellBoxBlockEntity(BlockPos pos, BlockState state) {
         super(SellBoxMod.SELL_BOX_ENTITY.get(), pos, state);
@@ -46,6 +47,9 @@ public final class SellBoxBlockEntity extends BlockEntity {
 
     public static void serverTick(Level level, BlockPos pos, BlockState state, SellBoxBlockEntity box) {
         if (!(level instanceof ServerLevel serverLevel)) return;
+        // 每 tick 记录红石状态（Jade 面板直接读字段），被充能时跳过本 tick，倒计时停在原地。
+        box.powered = level.hasNeighborSignal(pos);
+        if (box.powered) return;
         long now = serverLevel.getGameTime();
         if (box.pendingCloseSaleTick >= 0L && now >= box.pendingCloseSaleTick) {
             box.pendingCloseSaleTick = -1L;
@@ -69,6 +73,7 @@ public final class SellBoxBlockEntity extends BlockEntity {
     public String ownerName() { return ownerName; }
     public SellMode sellMode() { return sellMode; }
     public int saleIntervalTicks() { return saleIntervalTicks; }
+    public boolean powered() { return powered; }
     public long nextSaleTick() { return nextSaleTick; }
     public long getGameTime() { return level == null ? -1L : level.getGameTime(); }
     public boolean showActionBarNotification() { return actionBarNotifications; }
