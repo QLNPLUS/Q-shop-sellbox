@@ -4,6 +4,18 @@ All notable changes to QShop Sell Box are documented here.
 
 Release notes are grouped by Minecraft loader when a release supports both Forge and NeoForge.
 
+## [1.8.1] - 2026-12-07
+
+### Fixed
+
+- Redstone power now shuts a sell box down: the sale timer pauses instead of continuing to run.
+- Jade shows a red `Redstone off` state while the block is powered.
+
+### 中文
+
+- 修复红石信号无法关停售货箱的问题：被充能时出售倒计时暂停，不再继续运行。
+- 方块被充能时 Jade 显示红色「红石关停」。
+
 ## [1.8.0] - 2026-12-06
 
 ### Added
