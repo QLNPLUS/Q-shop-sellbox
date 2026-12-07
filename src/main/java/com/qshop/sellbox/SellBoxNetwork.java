@@ -1,5 +1,6 @@
 package com.qshop.sellbox;
 
+import com.qshop.currency.Currency;
 import com.qshop.currency.CurrencyRegistry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -20,7 +21,7 @@ import java.util.Map;
 import java.util.UUID;
 
 public final class SellBoxNetwork {
-    private static final String PROTOCOL = "4";
+    private static final String PROTOCOL = "5";
 
     private SellBoxNetwork() {}
 
@@ -71,7 +72,7 @@ public final class SellBoxNetwork {
         PacketDistributor.sendToPlayer(player,
                 new SyncPricesPacket(SellBoxConfig.defaultCurrency(), SellBoxPrices.serverRules(),
                         SellBoxConfig.showPriceTooltip(), SellBoxPrices.hasDynamicPriceFunction(),
-                        currencyDisplayNames(), SellBoxConfig.priceTooltipCurrencies()));
+                        currencyDisplayNames(), CurrencyRegistry.all(), SellBoxConfig.priceTooltipCurrencies()));
     }
 
     public static void sendClaimOwner(BlockPos pos) {
@@ -93,7 +94,7 @@ public final class SellBoxNetwork {
         SyncPricesPacket packet = new SyncPricesPacket(SellBoxConfig.defaultCurrency(),
                 SellBoxPrices.serverRules(), SellBoxConfig.showPriceTooltip(),
                 SellBoxPrices.hasDynamicPriceFunction(), currencyDisplayNames(),
-                SellBoxConfig.priceTooltipCurrencies());
+                CurrencyRegistry.all(), SellBoxConfig.priceTooltipCurrencies());
         for (ServerPlayer player : server.getPlayerList().getPlayers()) {
             PacketDistributor.sendToPlayer(player, packet);
         }
@@ -237,6 +238,7 @@ public final class SellBoxNetwork {
     public record SyncPricesPacket(String defaultCurrency, List<PriceRule> rules,
                                    boolean showPriceTooltip, boolean hasDynamicPriceFunction,
                                    Map<String, String> currencyDisplayNames,
+                                   List<Currency> currencies,
                                    List<String> priceTooltipCurrencies) implements CustomPacketPayload {
         public static final CustomPacketPayload.Type<SyncPricesPacket> TYPE = new CustomPacketPayload.Type<>(
                 net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(SellBoxMod.MODID, "sync_prices"));
@@ -251,6 +253,17 @@ public final class SellBoxNetwork {
             for (var entry : packet.currencyDisplayNames.entrySet()) {
                 buf.writeUtf(entry.getKey(), 64);
                 buf.writeUtf(entry.getValue(), 128);
+            }
+            buf.writeVarInt(packet.currencies.size());
+            for (Currency c : packet.currencies) {
+                buf.writeUtf(c.id == null ? "" : c.id, 64);
+                buf.writeUtf(c.displayName == null ? "" : c.displayName, 128);
+                buf.writeInt(c.color);
+                buf.writeUtf(c.nameKey == null ? "" : c.nameKey, 128);
+                buf.writeUtf(c.symbol == null ? "" : c.symbol, 32);
+                buf.writeByte(c.symbolPosition == null ? 0 : c.symbolPosition.ordinal());
+                buf.writeBoolean(c.symbolSpace);
+                buf.writeByte(CurrencyRegistry.decimalsOf(c.id));
             }
             buf.writeVarInt(packet.priceTooltipCurrencies.size());
             for (String currency : packet.priceTooltipCurrencies) {
@@ -276,6 +289,22 @@ public final class SellBoxNetwork {
             for (int i = 0; i < nameCount; i++) {
                 currencyDisplayNames.put(buf.readUtf(64), buf.readUtf(128));
             }
+            int currencyCount = Math.min(buf.readVarInt(), 10000);
+            List<Currency> currencies = new ArrayList<>();
+            Currency.SymbolPosition[] positions = Currency.SymbolPosition.values();
+            for (int i = 0; i < currencyCount; i++) {
+                String cid = buf.readUtf(64);
+                String cname = buf.readUtf(128);
+                int color = buf.readInt();
+                String nameKey = buf.readUtf(128);
+                String symbol = buf.readUtf(32);
+                int posOrd = buf.readByte();
+                Currency.SymbolPosition pos = (posOrd >= 0 && posOrd < positions.length)
+                        ? positions[posOrd] : Currency.SymbolPosition.SUFFIX;
+                boolean space = buf.readBoolean();
+                int dec = buf.readByte();
+                currencies.add(new Currency(cid, cname, nameKey, color, symbol, pos, space, dec));
+            }
             int tooltipCurrencyCount = Math.min(buf.readVarInt(), 10000);
             List<String> priceTooltipCurrencies = new ArrayList<>();
             for (int i = 0; i < tooltipCurrencyCount; i++) {
@@ -293,7 +322,7 @@ public final class SellBoxNetwork {
                 rules.add(new PriceRule(item, nbt, value, ruleCurrency, kind, kubeJs));
             }
             return new SyncPricesPacket(currency, rules, showPriceTooltip,
-                    hasDynamicPriceFunction, currencyDisplayNames, priceTooltipCurrencies);
+                    hasDynamicPriceFunction, currencyDisplayNames, currencies, priceTooltipCurrencies);
         }
 
         public static void handle(SyncPricesPacket packet, IPayloadContext context) {

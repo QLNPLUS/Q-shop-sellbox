@@ -1,5 +1,7 @@
 package com.qshop.sellbox.client;
 
+import com.qshop.currency.Currency;
+import com.qshop.currency.CurrencyDisplays;
 import com.qshop.sellbox.SellBoxMod;
 import com.qshop.sellbox.SellBoxNetwork;
 import com.qshop.sellbox.SellBoxPrices;
@@ -32,6 +34,7 @@ public final class SellBoxClient {
     private static boolean hasDynamicPriceFunction;
     private static int nextPriceRequestId;
     private static final Map<String, String> CURRENCY_DISPLAY_NAMES = new HashMap<>();
+    private static final Map<String, Currency> CURRENCIES = new HashMap<>();
     private static final Set<String> PRICE_TOOLTIP_CURRENCIES = new HashSet<>();
     private static final Map<String, PriceQuote> DYNAMIC_PRICE_CACHE = new HashMap<>();
     private static final Set<String> DYNAMIC_NO_PRICE = new HashSet<>();
@@ -63,6 +66,10 @@ public final class SellBoxClient {
         hasDynamicPriceFunction = packet.hasDynamicPriceFunction();
         CURRENCY_DISPLAY_NAMES.clear();
         CURRENCY_DISPLAY_NAMES.putAll(packet.currencyDisplayNames());
+        CURRENCIES.clear();
+        for (Currency c : packet.currencies()) {
+            CURRENCIES.put(c.id, c);
+        }
         PRICE_TOOLTIP_CURRENCIES.clear();
         PRICE_TOOLTIP_CURRENCIES.addAll(packet.priceTooltipCurrencies());
         DYNAMIC_PRICE_CACHE.clear();
@@ -131,9 +138,7 @@ public final class SellBoxClient {
         }
         var quote = SellBoxPrices.resolveClient(event.getItemStack());
         if (quote != null && shouldShowPriceTooltip(quote.currency())) {
-            event.getToolTip().add(net.minecraft.network.chat.Component.translatable(
-                    "qshop_sellbox.tooltip.price", quote.formattedPrice(),
-                    currencyDisplayName(quote.currency())));
+            addPriceTooltip(event, quote);
         }
     }
 
@@ -158,9 +163,26 @@ public final class SellBoxClient {
 
     private static void addPriceTooltip(ItemTooltipEvent event, PriceQuote quote) {
         if (!shouldShowPriceTooltip(quote.currency())) return;
+        Currency cur = CURRENCIES.get(quote.currency());
+        String fallbackName = currencyDisplayName(quote.currency());
+        if (cur != null && cur.hasSymbol()) {
+            String number = cur.formatNumber(quote.price(), false);
+            String sep = cur.symbolSpace ? " " : "";
+            String formatted = cur.symbolPosition == Currency.SymbolPosition.PREFIX
+                    ? cur.symbol + sep + number : number + sep + cur.symbol;
+            net.minecraft.network.chat.Component hooked = CurrencyDisplays.format(
+                    cur, quote.currency(), quote.price(), false, 0, fallbackName);
+            net.minecraft.network.chat.Component defaultFull = CurrencyDisplays.defaultComponent(
+                    cur, quote.price(), false, fallbackName);
+            net.minecraft.network.chat.Component valueComp = hooked.getString().equals(defaultFull.getString())
+                    ? com.qshop.util.QText.parse(formatted) : hooked;
+            event.getToolTip().add(net.minecraft.network.chat.Component.translatable(
+                    "qshop_sellbox.tooltip.price_formatted", valueComp));
+            return;
+        }
+        int decimals = cur != null ? cur.decimals : com.qshop.api.CurrencyMath.MAX_DECIMALS;
         event.getToolTip().add(net.minecraft.network.chat.Component.translatable(
-                "qshop_sellbox.tooltip.price", quote.formattedPrice(),
-                currencyDisplayName(quote.currency())));
+                "qshop_sellbox.tooltip.price", quote.formattedPrice(decimals), fallbackName));
     }
 
     private static boolean shouldShowPriceTooltip(String currencyId) {
@@ -182,6 +204,7 @@ public final class SellBoxClient {
         showPriceTooltip = true;
         hasDynamicPriceFunction = false;
         CURRENCY_DISPLAY_NAMES.clear();
+        CURRENCIES.clear();
         PRICE_TOOLTIP_CURRENCIES.clear();
         DYNAMIC_PRICE_CACHE.clear();
         DYNAMIC_NO_PRICE.clear();

@@ -1,12 +1,13 @@
 package com.qshop.sellbox;
 
-import java.util.Locale;
+import com.qshop.api.CurrencyMath;
 
 public record PriceQuote(double price, String currency) {
     public String formattedPrice() {
-        if (Math.abs(price - Math.rint(price)) < 0.000001D) {
-            return String.format(Locale.ROOT, "%.0f", price);
-        }
-        return String.format(Locale.ROOT, "%.2f", price);
+        return CurrencyMath.formatNumber(price);
+    }
+
+    public String formattedPrice(int decimals) {
+        return CurrencyMath.formatNumber(price, decimals);
     }
 }

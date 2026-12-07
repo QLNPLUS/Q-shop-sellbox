@@ -1,9 +1,11 @@
 package com.qshop.sellbox;
 
+import com.qshop.api.CurrencyMath;
 import com.qshop.api.QShopAddonApi;
 import com.qshop.QShopMod;
 import com.qshop.currency.CurrencyRegistry;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -38,7 +40,10 @@ public final class SellBoxSaleService {
             ItemStack removed = box.items().extractItem(slot, stack.getCount(), false);
             if (removed.isEmpty()) continue;
             itemCount += removed.getCount();
-            earnings.merge(quote.currency(), quote.price() * removed.getCount(), Double::sum);
+            int dec = CurrencyRegistry.decimalsOf(quote.currency());
+            double lineGain = CurrencyMath.multiply(quote.price(), removed.getCount(), dec);
+            double prev = earnings.getOrDefault(quote.currency(), 0D);
+            earnings.put(quote.currency(), CurrencyMath.add(prev, lineGain, dec));
             soldItems.add(new SoldItem(removed, quote.price(), quote.currency()));
         }
         if (earnings.isEmpty()) return;
@@ -61,10 +66,8 @@ public final class SellBoxSaleService {
                     QShopMod.TRADE_SUCCESS_SOUND.get(), SoundSource.MASTER, 1.0F, 1.0F);
         }
         if (itemCount > 0 && !earnings.isEmpty()) {
-            var first = earnings.entrySet().iterator().next();
-            Component message = Component.translatable("qshop_sellbox.message.sold",
-                    itemCount, format(first.getValue()),
-                    CurrencyRegistry.displayName(first.getKey()));
+            Component message = buildSoldMessage("qshop_sellbox.message.sold",
+                    "qshop_sellbox.message.sold_multi", itemCount, earnings);
             if (online != null && box.showActionBarNotification()) online.displayClientMessage(message, true);
             if (online != null && box.showChatNotification()) online.sendSystemMessage(message);
         }
@@ -91,7 +94,10 @@ public final class SellBoxSaleService {
             ItemStack removed = items.extractItem(slot, stack.getCount(), false);
             if (removed.isEmpty()) continue;
             itemCount += removed.getCount();
-            earnings.merge(quote.currency(), quote.price() * removed.getCount(), Double::sum);
+            int dec = CurrencyRegistry.decimalsOf(quote.currency());
+            double lineGain = CurrencyMath.multiply(quote.price(), removed.getCount(), dec);
+            double prev = earnings.getOrDefault(quote.currency(), 0D);
+            earnings.put(quote.currency(), CurrencyMath.add(prev, lineGain, dec));
             soldItems.add(new SoldItem(removed, quote.price(), quote.currency()));
         }
 
@@ -109,10 +115,8 @@ public final class SellBoxSaleService {
                 SellBoxSaleEvents.post(soldItem.item(), player, level,
                         soldItem.itemPrice(), soldItem.currency());
             }
-            var first = earnings.entrySet().iterator().next();
-            Component message = Component.translatable("qshop_sellbox.message.command_sold",
-                    itemCount, format(first.getValue()),
-                    CurrencyRegistry.displayName(first.getKey()));
+            Component message = buildSoldMessage("qshop_sellbox.message.command_sold",
+                    "qshop_sellbox.message.command_sold_multi", itemCount, earnings);
             player.displayClientMessage(message, true);
             player.sendSystemMessage(message);
         }
@@ -130,10 +134,21 @@ public final class SellBoxSaleService {
         }
     }
 
-    private static String format(double value) {
-        return Math.abs(value - Math.rint(value)) < 0.000001D
-                ? String.format(java.util.Locale.ROOT, "%.0f", value)
-                : String.format(java.util.Locale.ROOT, "%.2f", value);
+    private static Component buildSoldMessage(String singleKey, String multiKey,
+                                              int itemCount, Map<String, Double> earnings) {
+        if (earnings.size() == 1) {
+            var first = earnings.entrySet().iterator().next();
+            return Component.translatable(singleKey, itemCount,
+                    CurrencyRegistry.format(first.getKey(), first.getValue()),
+                    CurrencyRegistry.displayNameComponent(first.getKey()));
+        }
+        MutableComponent summary = Component.empty();
+        int i = 0;
+        for (var e : earnings.entrySet()) {
+            if (i++ > 0) summary.append(Component.literal(", "));
+            summary.append(CurrencyRegistry.formatWithUnitComponent(e.getKey(), e.getValue(), false));
+        }
+        return Component.translatable(multiKey, itemCount, summary);
     }
 
     private record SoldItem(ItemStack item, double itemPrice, String currency) {}
