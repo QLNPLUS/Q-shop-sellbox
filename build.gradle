@@ -6,7 +6,7 @@ plugins {
 }
 
 group = 'com.qshop'
-version = '1.8.1'
+version = '2.0.0'
 base { archivesName = 'qshop-sellbox-forge-1.20.1' }
 
 java.toolchain.languageVersion = JavaLanguageVersion.of(17)
@@ -44,7 +44,7 @@ repositories {
 // QShop 依赖 jar：路径来自 gradle.properties 的 qshop_jar，可用 -Pqshop_jar=<path> 覆盖。
 // 缺失时立即失败并给出可操作提示，不要退化成"一堆类找不到"的编译错误。
 def qshopJarFile = file(findProperty('qshop_jar') ?:
-        '../q_shop/build/libs/qshop-forge-1.20.1-1.9.0.jar')
+        '../q_shop/build/libs/qshop-forge-1.20.1-2.0.0.jar')
 if (!qshopJarFile.isFile()) {
     throw new GradleException("未找到 QShop 依赖 jar: ${qshopJarFile}\n" +
             "请先构建 QShop（D:\\narrafork_workspace\\MC_projects\\q_shop），或用 -Pqshop_jar=<path> 指定。")

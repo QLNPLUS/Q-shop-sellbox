@@ -4,6 +4,23 @@ All notable changes to QShop Sell Box are documented here.
 
 Release notes are grouped by Minecraft loader when a release supports both Forge and NeoForge.
 
+## [2.0.0] - 2026-12-08
+
+### Added
+
+- Full compatibility with QShop 2.0.0: supports fractional currency prices, currency symbols, multi-currency sell rewards, and dynamic pricing (real-time price settlement and trade-count volume tracking).
+- Respects QShop's `enableDecimalCurrency` config when syncing and displaying sell prices.
+
+### Changed
+
+- Updated required QShop dependency range to `[2.0.0,3.0)` and bumped the network protocol version to `5`.
+
+### 中文
+
+- 全面适配 QShop 2.0.0：支持货币小数价格、货币符号、多货币出售奖励以及动态价格（出售时按实时动态价格结算并累计交易次数）。
+- 价格同步与悬浮提示跟随 QShop 配置 `enableDecimalCurrency`（默认关闭小数，动态价格产生小数时向上取整）。
+- 依赖的 QShop 版本范围更新为 `[2.0.0,3.0)`，网络协议升级至 `5`。
+
 ## [1.8.1] - 2026-12-07
 
 ### Fixed
