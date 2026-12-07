@@ -39,5 +39,6 @@
   "qshop_sellbox.kjs.invalid_nbt": "无法解析售货箱价格 NBT: %s",
   "qshop_sellbox.jade.working": "工作状态: %s",
   "qshop_sellbox.jade.countdown": "下次出售: %s",
-  "config.jade.plugin_qshop_sellbox.sell_mode": "出售箱工作状态"
+  "config.jade.plugin_qshop_sellbox.sell_mode": "出售箱工作状态",
+  "qshop_sellbox.jade.powered": "红石关停"
 }

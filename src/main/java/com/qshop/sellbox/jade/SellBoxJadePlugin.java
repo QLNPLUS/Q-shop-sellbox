@@ -56,6 +56,7 @@ public class SellBoxJadePlugin implements IWailaPlugin {
             if (blockEntity instanceof SellBoxBlockEntity box) {
                 data.putInt("sellMode", box.sellMode().ordinal());
                 data.putInt("saleIntervalTicks", box.saleIntervalTicks());
+                data.putBoolean("powered", box.powered());
 
                 // 计算剩余时间（tick）：尚未开始计时或刚刚触发时，回退成一个完整间隔，
                 // 这样玩家总能看到倒计时，而不是一行空着的面板。
@@ -90,12 +91,17 @@ public class SellBoxJadePlugin implements IWailaPlugin {
             }
 
             SellMode mode = SellMode.fromId(data.getInt("sellMode"));
+            boolean powered = data.getBoolean("powered");
             IThemeHelper theme = IThemeHelper.get();
             Component modeText = Component.translatable(mode.translationKey());
 
             // 用颜色标记工作状态
             Component statusText;
-            if (mode == SellMode.INTERVAL) {
+            if (powered) {
+                // 红石信号关停：红色
+                statusText = Component.translatable("qshop_sellbox.jade.powered")
+                        .withStyle(net.minecraft.ChatFormatting.RED);
+            } else if (mode == SellMode.INTERVAL) {
                 // 间隔出售：绿色（正常工作中）。Jade 15 的 theme.success 在 dark 主题下偏白，这里显式着色。
                 statusText = modeText.copy().withStyle(net.minecraft.ChatFormatting.GREEN);
             } else {

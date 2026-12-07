@@ -39,5 +39,6 @@
   "qshop_sellbox.kjs.invalid_nbt": "Could not parse sell box price NBT: %s",
   "qshop_sellbox.jade.working": "Status: %s",
   "qshop_sellbox.jade.countdown": "Next sale: %s",
-  "config.jade.plugin_qshop_sellbox.sell_mode": "Sell Box Status"
+  "config.jade.plugin_qshop_sellbox.sell_mode": "Sell Box Status",
+  "qshop_sellbox.jade.powered": "Redstone off"
 }
