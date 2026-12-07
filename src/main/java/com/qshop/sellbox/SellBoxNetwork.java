@@ -237,7 +237,7 @@ public final class SellBoxNetwork {
                 buf.writeUtf(c.symbol == null ? "" : c.symbol, 32);
                 buf.writeByte(c.symbolPosition == null ? 0 : c.symbolPosition.ordinal());
                 buf.writeBoolean(c.symbolSpace);
-                buf.writeByte(c.decimals);
+                buf.writeByte(CurrencyRegistry.decimalsOf(c.id));
             }
             buf.writeVarInt(packet.priceTooltipCurrencies.size());
             for (String currency : packet.priceTooltipCurrencies) {
