@@ -36,6 +36,7 @@ public final class SellBoxBlockEntity extends BlockEntity {
     private long nextSaleTick = -1L;
     private long pendingCloseSaleTick = -1L;
     private boolean powered = false;
+    private boolean saleSettlementSuspended;
 
     public SellBoxBlockEntity(BlockPos pos, BlockState state) {
         super(SellBoxMod.SELL_BOX_ENTITY.get(), pos, state);
@@ -65,6 +66,11 @@ public final class SellBoxBlockEntity extends BlockEntity {
     }
 
     public IItemHandler items() { return items; }
+    boolean isSaleSettlementSuspended() { return saleSettlementSuspended; }
+    void suspendSaleSettlement() {
+        saleSettlementSuspended = true;
+        setChanged();
+    }
     @Nullable public UUID owner() { return owner; }
     public String ownerName() { return ownerName; }
     public SellMode sellMode() { return sellMode; }
@@ -132,6 +138,7 @@ public final class SellBoxBlockEntity extends BlockEntity {
         tag.putBoolean("showActionBarNotification", actionBarNotifications);
         tag.putBoolean("showChatNotification", chatNotifications);
         tag.putBoolean("onlyOwnerCanOpen", onlyOwnerCanOpen);
+        if (saleSettlementSuspended) tag.putBoolean("saleSettlementSuspended", true);
         if (nextSaleTick >= 0L) tag.putLong("nextSaleTick", nextSaleTick);
     }
 
@@ -149,6 +156,7 @@ public final class SellBoxBlockEntity extends BlockEntity {
         chatNotifications = !tag.contains("showChatNotification")
                 || tag.getBoolean("showChatNotification");
         onlyOwnerCanOpen = tag.getBoolean("onlyOwnerCanOpen");
+        saleSettlementSuspended = tag.getBoolean("saleSettlementSuspended");
         nextSaleTick = tag.contains("nextSaleTick") ? tag.getLong("nextSaleTick") : -1L;
     }
 
