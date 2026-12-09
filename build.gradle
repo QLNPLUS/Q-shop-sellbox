@@ -104,7 +104,7 @@ tasks.withType(JavaCompile).configureEach { it.options.encoding = 'UTF-8' }
 
 tasks.register('smokeTest', JavaExec) {
     dependsOn testClasses
-    classpath = sourceSets.test.runtimeClasspath
+    classpath = sourceSets.test.runtimeClasspath + sourceSets.test.compileClasspath
     mainClass = 'com.qshop.sellbox.kubejs.SellBoxNbtSmokeTest'
 }
 
