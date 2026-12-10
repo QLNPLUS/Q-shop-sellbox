@@ -110,8 +110,7 @@ public class SellBoxJadePlugin implements IWailaPlugin {
             if (mode == SellMode.INTERVAL) {
                 int intervalTicks = data.getInt("saleIntervalTicks");
                 if (intervalTicks >= SellInterval.MIN_TICKS) {
-                    tooltip.add(Component.translatable("qshop_sellbox.jade.interval",
-                            SellIntervalText.configuredDuration(intervalTicks)));
+                    tooltip.add(SellIntervalText.configuredLine(intervalTicks));
                 }
                 int remainingTicks = data.getInt("remainingTicks");
                 // Show only the stable configured duration for sub-second intervals or while paused.

@@ -6,10 +6,13 @@ import net.minecraft.network.chat.Component;
 public final class SellIntervalText {
     private SellIntervalText() {}
 
-    public static Component configuredDuration(int ticks) {
-        return ticks < SellInterval.TICKS_PER_SECOND
-                ? Component.translatable("qshop_sellbox.duration.less_than_one_second")
-                : duration(ticks);
+    public static Component configuredLine(int ticks) {
+        if (ticks < SellInterval.TICKS_PER_SECOND) {
+            String key = ticks == 1 ? "qshop_sellbox.jade.execution_interval_tick"
+                    : "qshop_sellbox.jade.execution_interval_ticks";
+            return Component.translatable(key, ticks);
+        }
+        return Component.translatable("qshop_sellbox.jade.interval", duration(ticks));
     }
 
     public static boolean showCountdown(int configuredTicks, int remainingTicks, boolean powered) {

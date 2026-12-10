@@ -97,10 +97,10 @@ public final class SellIntervalSmokeTest {
         duration(1200, 60);
         duration(SellInterval.MAX_TICKS, 604800);
         duration(Integer.MAX_VALUE, 107374183);
-        configured(1, "less_than_one_second");
-        configured(19, "less_than_one_second");
-        configured(20, "second");
-        configured(21, "seconds");
+        fastConfigured(1, "execution_interval_tick");
+        fastConfigured(19, "execution_interval_ticks");
+        secondConfigured(20, 1);
+        secondConfigured(21, 2);
         equal(false, SellIntervalText.showCountdown(1, 1, false), "hide one-tick countdown");
         equal(false, SellIntervalText.showCountdown(19, 19, false), "hide configured sub-second countdown");
         equal(true, SellIntervalText.showCountdown(20, 1, false), "keep final tick of a one-second countdown");
@@ -110,9 +110,18 @@ public final class SellIntervalSmokeTest {
         System.out.println("Sell Box tick smoke: exact editor, 2048×5 projections, bounds, native tag and packet, and Jade durations passed");
     }
 
-    private static void configured(int ticks, String key) {
-        TranslatableContents text = (TranslatableContents) SellIntervalText.configuredDuration(ticks).getContents();
-        equal("qshop_sellbox.duration." + key, text.getKey(), "Jade configured interval label");
+    private static void fastConfigured(int ticks, String key) {
+        TranslatableContents text = (TranslatableContents) SellIntervalText.configuredLine(ticks).getContents();
+        equal("qshop_sellbox.jade." + key, text.getKey(), "Jade fixed tick label");
+        equal(ticks, text.getArgs()[0], "Jade exact configured ticks, not the remainder");
+    }
+
+    private static void secondConfigured(int ticks, int seconds) {
+        TranslatableContents text = (TranslatableContents) SellIntervalText.configuredLine(ticks).getContents();
+        equal("qshop_sellbox.jade.interval", text.getKey(), "Jade configured seconds label");
+        TranslatableContents duration = (TranslatableContents)
+                ((net.minecraft.network.chat.Component) text.getArgs()[0]).getContents();
+        equal(seconds, duration.getArgs()[0], "Jade configured interval uses whole seconds");
     }
 
     private static void duration(int ticks, int seconds) {
