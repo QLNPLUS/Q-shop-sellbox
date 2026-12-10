@@ -1,0 +1,7 @@
+// Loader builds deliberately share sources, not a universal artifact.
+def sellboxCommon = file('../../common')
+sourceSets.main.java.srcDir(new File(sellboxCommon, 'src/main/java'))
+sourceSets.main.resources.srcDir(new File(sellboxCommon, 'src/main/resources'))
+tasks.named('processResources') {
+    duplicatesStrategy = DuplicatesStrategy.FAIL
+}
