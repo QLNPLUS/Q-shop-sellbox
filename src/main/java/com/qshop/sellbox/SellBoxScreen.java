@@ -271,10 +271,6 @@ public final class SellBoxScreen extends AbstractContainerScreen<SellBoxMenu> {
         int intervalLabelY = screenY(SellBoxLayoutDebug.Widget.INTERVAL_LABEL, 103);
         drawText(graphics, Component.translatable("qshop_sellbox.setting.interval"),
                 intervalLabelX, intervalLabelY, TEXT_COLOR);
-        Component effective = Component.translatable("qshop_sellbox.setting.interval_effective",
-                SellIntervalText.duration(interval.ticks()));
-        drawText(graphics, fitText(effective.getString(), ownerRightEdge() - intervalLabelX),
-                intervalLabelX, intervalLabelY + 10, TEXT_COLOR);
         int inputX = screenX(SellBoxLayoutDebug.Widget.INTERVAL_INPUT, 8);
         int inputY = screenY(SellBoxLayoutDebug.Widget.INTERVAL_INPUT, INTERVAL_FRAME_Y);
         SellBoxTextures.input(graphics, inputX, inputY,

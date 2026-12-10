@@ -45,7 +45,6 @@
   "qshop_sellbox.kjs.invalid_nbt": "Could not parse sell box price NBT: %s",
   "qshop_sellbox.jade.working": "Working: %s",
   "qshop_sellbox.unit.ticks": "Ticks",
-  "qshop_sellbox.setting.interval_effective": "Effective: %s",
   "qshop_sellbox.duration.seconds": "%s seconds",
   "qshop_sellbox.duration.one_tick": "%s tick",
   "qshop_sellbox.duration.ticks": "%s ticks",

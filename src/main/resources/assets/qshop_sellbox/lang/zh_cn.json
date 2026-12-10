@@ -45,7 +45,6 @@
   "qshop_sellbox.kjs.invalid_nbt": "无法解析售货箱价格 NBT: %s",
   "qshop_sellbox.jade.working": "工作状态: %s",
   "qshop_sellbox.unit.ticks": "刻",
-  "qshop_sellbox.setting.interval_effective": "实际间隔：%s",
   "qshop_sellbox.duration.seconds": "%s 秒",
   "qshop_sellbox.duration.one_tick": "%s 刻",
   "qshop_sellbox.duration.ticks": "%s 刻",
