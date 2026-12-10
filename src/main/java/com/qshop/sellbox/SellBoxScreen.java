@@ -467,7 +467,7 @@ public final class SellBoxScreen extends AbstractContainerScreen<SellBoxMenu> {
 
     private void drawAvatar(GuiGraphics graphics, int x, int y, UUID owner) {
         ResourceLocation skin = ResourceLocation.fromNamespaceAndPath(
-                "minecraft", "textures/entity/steve.png");
+                "minecraft", "textures/entity/player/wide/steve.png");
         if (owner != null && Minecraft.getInstance().getConnection() != null) {
             PlayerInfo info = Minecraft.getInstance().getConnection().getPlayerInfo(owner);
             if (info != null) skin = info.getSkin().texture();
