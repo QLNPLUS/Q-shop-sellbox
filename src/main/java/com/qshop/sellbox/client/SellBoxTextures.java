@@ -1,11 +1,11 @@
 package com.qshop.sellbox.client;
 
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.resources.ResourceLocation;
 
 public final class SellBoxTextures {
     public static final ResourceLocation BACKGROUND = texture("background.png");
+    public static final ResourceLocation COMMAND_BACKGROUND = texture("command_background.png");
     public static final ResourceLocation OWNER_BACKGROUND = texture("owner_background.png");
     public static final ResourceLocation SLOT = texture("slot.png");
     public static final ResourceLocation TABS = texture("tabs.png");
@@ -23,11 +23,12 @@ public final class SellBoxTextures {
     public static final ResourceLocation CHECKBOX_OFF = texture("checkbox_off.png");
     public static final ResourceLocation CHECKBOX_OFF_HOVER = texture("checkbox_off_hover.png");
 
-    // Borrow QShop's actual 56×14, 3px editor-tab sprites; resource packs can replace them live.
-    private static final ResourceLocation VIEW_TAB = qshopTexture("edit_tab.png");
-    private static final ResourceLocation VIEW_TAB_HOVER = qshopTexture("edit_tab_hover.png");
-    private static final ResourceLocation VIEW_TAB_SELECTED = qshopTexture("edit_tab_sel.png");
-    private static final ResourceLocation VIEW_TAB_DISABLED = qshopTexture("button_disabled.png");
+    // Bundled by Sell Box so a resource pack can theme this add-on independently of QShop.
+    private static final ResourceLocation VIEW_TAB = texture("view_tab.png");
+    private static final ResourceLocation VIEW_TAB_HOVER = texture("view_tab_hover.png");
+    private static final ResourceLocation VIEW_TAB_SELECTED = texture("view_tab_selected.png");
+    private static final ResourceLocation VIEW_TAB_DISABLED = texture("view_tab_disabled.png");
+    private static final ResourceLocation VIEW_TAB_FOCUS = texture("view_tab_focus.png");
 
     private SellBoxTextures() {}
 
@@ -35,23 +36,21 @@ public final class SellBoxTextures {
                                boolean selected, boolean hovered, boolean enabled) {
         ResourceLocation state = !enabled ? VIEW_TAB_DISABLED
                 : selected ? VIEW_TAB_SELECTED : hovered ? VIEW_TAB_HOVER : VIEW_TAB;
-        if (Minecraft.getInstance().getResourceManager().getResource(state).isPresent()) {
-            blitNineSlice(graphics, state, x, y, width, height,
-                    enabled ? 56 : 60, enabled ? 14 : 16, enabled ? 3 : 4);
-        } else {
-            // An older resource set still renders a complete rail using this mod's native buttons.
-            button(graphics, x, y, width, height, enabled && hovered && !selected, enabled);
-            if (selected && enabled) graphics.fill(x + 4, y + height - 4,
-                    x + width - 4, y + height - 3, 0xFF367D2E);
-        }
+        blitNineSlice(graphics, state, x, y, width, height,
+                enabled ? 56 : 60, enabled ? 14 : 16, enabled ? 3 : 4);
     }
 
-    private static ResourceLocation qshopTexture(String name) {
-        return ResourceLocation.fromNamespaceAndPath("qshop", "textures/gui/" + name);
+    public static void tabFocus(GuiGraphics graphics, int x, int y, int width, int height) {
+        graphics.blit(VIEW_TAB_FOCUS, x + 3, y + 4, 1, height - 8, 0, 0, 1, 1, 1, 1);
+        graphics.blit(VIEW_TAB_FOCUS, x + width - 4, y + 4, 1, height - 8, 0, 0, 1, 1, 1, 1);
     }
 
     public static void background(GuiGraphics graphics, int x, int y) {
         graphics.blit(BACKGROUND, x, y, 0, 0, 176, 166, 176, 166);
+    }
+
+    public static void commandBackground(GuiGraphics graphics, int x, int y) {
+        graphics.blit(COMMAND_BACKGROUND, x, y, 0, 0, 176, 166, 176, 166);
     }
 
     public static void ownerBackground(GuiGraphics graphics, int x, int y) {

@@ -34,7 +34,7 @@ public final class SellBoxCommandScreen extends AbstractContainerScreen<SellBoxC
 
     @Override
     protected void renderBg(GuiGraphics graphics, float partialTick, int mouseX, int mouseY) {
-        SellBoxTextures.background(graphics, leftPos, topPos);
+        SellBoxTextures.commandBackground(graphics, leftPos, topPos);
     }
 
     @Override
