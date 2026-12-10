@@ -4,6 +4,7 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import com.qshop.sellbox.client.SellBoxEmiCompat;
 import com.qshop.sellbox.client.SellBoxLayoutDebug;
 import com.qshop.sellbox.client.SellBoxTextures;
+import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
@@ -18,8 +19,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Inventory;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 import org.lwjgl.glfw.GLFW;
 
 import java.util.List;
@@ -33,9 +32,9 @@ public final class SellBoxScreen extends AbstractContainerScreen<SellBoxMenu> {
     private static final int OFFLINE_COLOR = 0xFFC0392B;
     private static final int BUTTON_MIN_WIDTH = 20;
     private static final int BUTTON_HEIGHT = 16;
-    private static final int TAB_MAX_HEIGHT = 22;
-    private static final int TAB_MIN_HEIGHT = 14;
-    private static final int TAB_GAP = 4;
+    private static final int TAB_WIDTH = 56;
+    private static final int TAB_HEIGHT = 14;
+    private static final int TAB_GAP = 2;
     private static final int TAB_PANEL_GAP = 2;
     private static final List<SellBoxLayoutDebug.Widget> OWNER_CHECKBOXES = List.of(
             SellBoxLayoutDebug.Widget.ACTION_BAR_NOTIFICATION, SellBoxLayoutDebug.Widget.CHAT_NOTIFICATION,
@@ -98,12 +97,10 @@ public final class SellBoxScreen extends AbstractContainerScreen<SellBoxMenu> {
 
     private final class ViewTabButton extends AbstractButton {
         private final int view;
-        private final ItemStack icon;
 
         private ViewTabButton(int view, int x, int y, int width, int height) {
             super(x, y, width, height, tabLabel(view));
             this.view = view;
-            this.icon = tabIcon(view);
         }
 
         @Override
@@ -116,21 +113,9 @@ public final class SellBoxScreen extends AbstractContainerScreen<SellBoxMenu> {
             boolean selected = tab == view;
             int x = getX(), y = getY(), w = getWidth(), h = getHeight();
             SellBoxTextures.viewTab(graphics, x, y, w, h, selected, isHoveredOrFocused(), active);
-            int iconSize = h >= 18 ? 16 : 12;
-            String label = getMessage().getString();
-            int budget = w - iconSize - 12;
-            if (font.width(label) > budget) {
-                label = font.plainSubstrByWidth(label, Math.max(0, budget - font.width("…"))) + "…";
-            }
-            int contentX = x + (w - iconSize - 4 - font.width(label)) / 2;
-            graphics.pose().pushPose();
-            graphics.pose().translate(contentX, y + (h - iconSize) / 2, 40);
-            float scale = iconSize / 16.0F;
-            graphics.pose().scale(scale, scale, 1);
-            graphics.renderItem(icon, 0, 0);
-            graphics.pose().popPose();
-            graphics.drawString(font, label, contentX + iconSize + 4, y + (h - font.lineHeight) / 2 + 1,
-                    active ? (selected ? 0xFF172611 : 0xFF252525) : 0xFF555555, false);
+            String label = fitText(getMessage().getString(), w - 4);
+            graphics.drawCenteredString(font, label, x + w / 2, y + (h - 8) / 2,
+                    active ? TEXT_COLOR : 0xFF9A9A9A);
             if (active && isFocused()) {
                 SellBoxTextures.tabFocus(graphics, x, y, w, h);
             }
@@ -159,7 +144,7 @@ public final class SellBoxScreen extends AbstractContainerScreen<SellBoxMenu> {
         super.init();
         leftPos = (width - imageWidth) / 2;
         int spaceAbove = Math.max(0, height - imageHeight);
-        topPos = Math.max((height - imageHeight) / 2, Math.min(spaceAbove, TAB_MAX_HEIGHT + TAB_PANEL_GAP));
+        topPos = Math.max((height - imageHeight) / 2, Math.min(spaceAbove, TAB_HEIGHT + TAB_PANEL_GAP));
         SellBoxLayoutDebug.beginScreen();
         for (int view = 0; view < tabButtons.length; view++) {
             // Registered for keyboard focus and narration; render on the explicit GUI layer below.
@@ -264,11 +249,6 @@ public final class SellBoxScreen extends AbstractContainerScreen<SellBoxMenu> {
         return Component.translatable(view == 0 ? "qshop_sellbox.tab.items" : "qshop_sellbox.tab.settings");
     }
 
-    private ItemStack tabIcon(int page) {
-        return page == 0 ? SellBoxMod.SELL_BOX_ITEM.get().getDefaultInstance()
-                : new ItemStack(Items.COMPARATOR);
-    }
-
     private void renderOwnerPage(GuiGraphics graphics, int mouseX, int mouseY) {
         drawText(graphics, Component.translatable("qshop_sellbox.tab.settings"),
                 screenX(SellBoxLayoutDebug.Widget.OWNER_TITLE, 8),
@@ -326,10 +306,8 @@ public final class SellBoxScreen extends AbstractContainerScreen<SellBoxMenu> {
         int unitButtonWidth = buttonWidth(unitLabel, BUTTON_MIN_WIDTH, imageWidth - 112);
         int unitButtonX = screenX(SellBoxLayoutDebug.Widget.INTERVAL_UNIT, 104);
         int unitButtonY = screenY(SellBoxLayoutDebug.Widget.INTERVAL_UNIT, 120);
-        SellBoxTextures.button(graphics, unitButtonX, unitButtonY, unitButtonWidth, BUTTON_HEIGHT,
-                inside(mouseX, mouseY, unitButtonX, unitButtonY, unitButtonWidth, BUTTON_HEIGHT), true);
-        drawButtonLabel(graphics, unitLabel, unitButtonX, unitButtonY,
-                unitButtonWidth, BUTTON_HEIGHT);
+        drawButton(graphics, unitButtonX, unitButtonY, unitLabel, unitButtonWidth,
+                inside(mouseX, mouseY, unitButtonX, unitButtonY, unitButtonWidth, BUTTON_HEIGHT));
 
         drawCheckboxRow(graphics, mouseX, mouseY, SellBoxLayoutDebug.Widget.ACTION_BAR_NOTIFICATION,
                 menu.showActionBarNotification());
@@ -430,21 +408,24 @@ public final class SellBoxScreen extends AbstractContainerScreen<SellBoxMenu> {
     private void drawButton(GuiGraphics graphics, int x, int y, Component label,
                             int width, boolean hovered) {
         SellBoxTextures.button(graphics, x, y, width, BUTTON_HEIGHT, hovered, true);
-        drawButtonLabel(graphics, label, x, y, width, BUTTON_HEIGHT);
+        drawButtonLabel(graphics, label, x, y, width, BUTTON_HEIGHT, false);
     }
 
     private void drawSegment(GuiGraphics graphics, int x, int y, Component label,
                              int width, boolean selected, boolean hovered) {
-        SellBoxTextures.button(graphics, x, y, width, BUTTON_HEIGHT, hovered, selected);
-        drawButtonLabel(graphics, label, x, y, width, BUTTON_HEIGHT);
+        // Both modes are available actions. Selection is separate from the button's enabled state.
+        SellBoxTextures.button(graphics, x, y, width, BUTTON_HEIGHT, hovered, true);
+        drawButtonLabel(graphics, label, x, y, width, BUTTON_HEIGHT, selected);
     }
 
     private void drawButtonLabel(GuiGraphics graphics, Component label,
-                                 int x, int y, int width, int height) {
-        int maxTextWidth = Math.max(1, width - 8);
-        String text = font.plainSubstrByWidth(label.getString(), maxTextWidth);
-        drawCenteredText(graphics, text, x + width / 2,
-                y + Math.max(0, (height - font.lineHeight) / 2), TEXT_COLOR);
+                                 int x, int y, int width, int height, boolean selected) {
+        String text = fitText(label.getString(), width - 6);
+        var message = Component.literal(text);
+        if (selected) message.withStyle(ChatFormatting.UNDERLINE);
+        // The native button PNGs have light centers; use high-contrast text over the sprite.
+        graphics.drawString(font, message, x + (width - font.width(message)) / 2,
+                y + (height - font.lineHeight) / 2 + 1, selected ? 0xFF4D350A : 0xFF252525, false);
     }
 
     private int buttonWidth(Component label, int minimum, int maximum) {
@@ -560,7 +541,7 @@ public final class SellBoxScreen extends AbstractContainerScreen<SellBoxMenu> {
     private int tabX(int page) {
         SellBoxLayoutDebug.Widget widget = page == 0
                 ? SellBoxLayoutDebug.Widget.TAB_ITEMS : SellBoxLayoutDebug.Widget.TAB_OWNER;
-        return screenX(widget, TAB_GAP + page * (tabWidth() + TAB_GAP));
+        return screenX(widget, 8 + page * (tabWidth() + TAB_GAP));
     }
 
     private int tabY(int page) {
@@ -570,11 +551,11 @@ public final class SellBoxScreen extends AbstractContainerScreen<SellBoxMenu> {
     }
 
     private int tabWidth() {
-        return (imageWidth - 3 * TAB_GAP) / 2;
+        return TAB_WIDTH;
     }
 
     private int tabHeight() {
-        return Mth.clamp(height - imageHeight - TAB_PANEL_GAP, TAB_MIN_HEIGHT, TAB_MAX_HEIGHT);
+        return TAB_HEIGHT;
     }
 
     private void syncTabPositions() {

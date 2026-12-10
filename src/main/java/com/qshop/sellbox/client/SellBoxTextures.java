@@ -77,7 +77,7 @@ public final class SellBoxTextures {
 
     public static void button(GuiGraphics graphics, int x, int y, int width, int height,
                               boolean hovered, boolean enabled) {
-        ResourceLocation state = hovered ? BUTTON_HOVER : !enabled ? BUTTON_DISABLED : BUTTON;
+        ResourceLocation state = !enabled ? BUTTON_DISABLED : hovered ? BUTTON_HOVER : BUTTON;
         blitNineSlice(graphics, state, x, y, width, height, 60, 16, 4);
     }
 
