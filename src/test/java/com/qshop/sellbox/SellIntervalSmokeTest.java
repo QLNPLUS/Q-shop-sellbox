@@ -85,20 +85,25 @@ public final class SellIntervalSmokeTest {
         persisted.putLong("saleIntervalTicks", Long.MIN_VALUE);
         equal(1, SellBoxBlockEntity.readIntervalTicks(persisted), "underflowed migrated numeric tag clamped");
 
-        duration(0, "ticks", 0);
-        duration(1, "one_tick", 1);
-        duration(20, "ticks", 20);
-        duration(21, "seconds", "1.05");
-        duration(39, "seconds", "1.95");
-        duration(40, "seconds", "2");
-        duration(1200, "seconds", "60");
+        duration(Integer.MIN_VALUE, 0);
+        duration(0, 0);
+        duration(1, 1);
+        duration(19, 1);
+        duration(20, 1);
+        duration(21, 2);
+        duration(39, 2);
+        duration(40, 2);
+        duration(41, 3);
+        duration(1200, 60);
+        duration(SellInterval.MAX_TICKS, 604800);
+        duration(Integer.MAX_VALUE, 107374183);
         System.out.println("Sell Box tick smoke: exact editor, 2048×5 projections, bounds, native tag and packet, and Jade durations passed");
     }
 
-    private static void duration(int ticks, String key, Object arg) {
+    private static void duration(int ticks, int seconds) {
         TranslatableContents text = (TranslatableContents) SellIntervalText.duration(ticks).getContents();
-        equal("qshop_sellbox.duration." + key, text.getKey(), "Jade duration key");
-        equal(arg, text.getArgs()[0], "Jade duration value");
+        equal("qshop_sellbox.duration." + (seconds == 1 ? "second" : "seconds"), text.getKey(), "Jade duration key");
+        equal(seconds, text.getArgs()[0], "Jade whole seconds");
     }
 
     private static void packet(int ticks) {
