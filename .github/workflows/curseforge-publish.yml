@@ -1,380 +1,127 @@
-name: Publish QShop Sell Box
+# TEMPLATE: stage with qshop-release-origin.py on an allowlisted prepare-only run first.
+# No release/push trigger. Verify mode never refers to an environment or a publish action.
+name: Verify or explicitly publish one accepted CurseForge artifact
 
 on:
-  release:
-    types: [published]
   workflow_dispatch:
     inputs:
-      tag:
-        description: Git tag to build and publish
+      mode:
+        description: Verify only (default), or request one protected upload
+        required: true
+        type: choice
+        default: verify
+        options: [verify, upload]
+      target:
+        description: Exact one supported Sell Box loader/Minecraft target
+        required: true
+        type: choice
+        options: [forge-1.20.1, neoforge-1.21.1]
+      source_sha:
+        description: Exact successful prepare revision (40 lowercase hex)
         required: true
         type: string
-      forge_ref:
-        description: Forge branch or tag to build
-        required: false
-        default: forge-1.20.1
+      run_id:
+        description: Exact successful prepare run ID
+        required: true
         type: string
-      neoforge_ref:
-        description: NeoForge branch or tag to build
-        required: false
-        default: neoforge-1.21.1
+      run_attempt:
+        description: Exact successful prepare attempt
+        required: true
         type: string
-      neoforge_126_ref:
-        description: NeoForge 26.1.2 branch or tag to build
-        required: false
-        default: neoforge-1.26.1.2
+      artifact_id:
+        description: Exact original Actions ZIP artifact ID for that attempt
+        required: true
         type: string
-      loader:
-        description: Platform to publish for a manual run
+      outer_sha256:
+        description: Independently pinned original Actions ZIP SHA-256
+        required: true
+        type: string
+      manifest_sha256:
+        description: Independently approved exact innermost lock SHA-256
+        required: true
+        type: string
+      confirm:
+        description: Exact APPROVE CF line from verified summary; required only for upload
         required: false
-        default: all
-        type: choice
-        options:
-          - all
-          - forge
-          - neoforge
-          - neoforge-126
+        type: string
 
 permissions:
-  contents: write
-
-concurrency:
-  group: curseforge-sellbox-${{ github.event.release.tag_name || inputs.tag || github.ref_name }}
-  cancel-in-progress: false
+  contents: read
+  actions: read
 
 env:
-  RELEASE_VERSION: ${{ github.event.release.tag_name || inputs.tag || github.ref_name }}
-  NEOFORGE_REF: ${{ inputs.neoforge_ref || 'neoforge-1.21.1' }}
-  NEOFORGE_126_REF: ${{ inputs.neoforge_126_ref || 'neoforge-1.26.1.2' }}
+  PREPARE_WORKFLOW_PATH: ${{ vars.QSHOP_PREPARE_WORKFLOW_PATH }}
+  PREPARE_WORKFLOW_ID: ${{ vars.QSHOP_PREPARE_WORKFLOW_ID }}
+  PREPARE_BRANCH_FORGE120: ${{ vars.QSHOP_PREPARE_BRANCH_FORGE120 }}
+  PREPARE_BRANCH_NEO121: ${{ vars.QSHOP_PREPARE_BRANCH_NEO121 }}
+  TARGET: ${{ inputs.target }}
+  SOURCE_SHA: ${{ inputs.source_sha }}
+  RUN_ID: ${{ inputs.run_id }}
+  RUN_ATTEMPT: ${{ inputs.run_attempt }}
+  ARTIFACT_ID: ${{ inputs.artifact_id }}
+  OUTER_SHA: ${{ inputs.outer_sha256 }}
+  MANIFEST_SHA: ${{ inputs.manifest_sha256 }}
 
 jobs:
-  publish-forge:
-    needs: publish-neoforge
-    if: ${{ always() && ((github.event_name == 'release' && endsWith(github.event.release.tag_name, '-forge-1.20.1')) || (github.event_name == 'workflow_dispatch' && (inputs.loader == 'all' || inputs.loader == 'forge'))) && (needs.publish-neoforge.result == 'success' || needs.publish-neoforge.result == 'skipped') }}
+  verify:
+    # A feature branch cannot substitute its own gate or publish template.
+    if: ${{ github.ref == format('refs/heads/{0}', github.event.repository.default_branch) }}
     runs-on: ubuntu-latest
-
+    timeout-minutes: 10
+    outputs:
+      approval: ${{ steps.gate.outputs.approval }}
     steps:
-      - name: Check out Sell Box Forge source
-        uses: actions/checkout@v4
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
-          ref: ${{ github.event.release.tag_name || inputs.forge_ref || inputs.tag || github.ref }}
-          path: sellbox-forge-1.20.1
-
-      - name: Check out QShop Forge dependency
-        uses: actions/checkout@v4
-        with:
-          repository: QLNPLUS/Q-shop
-          ref: master
-          path: Q-shop
-
-      - name: Set up Java 17
-        uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: '17'
-
-      - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@v4
-
-      - name: Remove local build settings
-        run: |
-          sed -i -E '/^systemProp\.(http|https)\.proxy(Host|Port)=|^org\.gradle\.java\.home=/d' \
-            Q-shop/gradle.properties \
-            sellbox-forge-1.20.1/gradle.properties
-
-      - name: Prepare CurseForge version
+          persist-credentials: false
+      - name: Verify exact original package (no configured secrets)
+        id: gate
         env:
-          RELEASE_VERSION: ${{ env.RELEASE_VERSION }}
-        run: |
-          version="${RELEASE_VERSION#v}"
-          version="$(printf '%s' "$version" | sed -E 's/-(forge|neoforge)-.*$//')"
-          echo "CURSEFORGE_VERSION=$version" >> "$GITHUB_ENV"
+          GH_TOKEN: ${{ github.token }}
+        run: bash .github/scripts/qshop-release-verify-ci.sh
 
-      - name: Validate CurseForge configuration
-        env:
-          CURSEFORGE_PROJECT_ID: ${{ vars.CURSEFORGE_PROJECT_ID }}
-          CURSEFORGE_TOKEN: ${{ secrets.CURSEFORGE_TOKEN }}
-        run: |
-          test -n "$CURSEFORGE_PROJECT_ID" || {
-            echo "Missing repository variable CURSEFORGE_PROJECT_ID"
-            exit 1
-          }
-          test -n "$CURSEFORGE_TOKEN" || {
-            echo "Missing repository secret CURSEFORGE_TOKEN"
-            exit 1
-          }
-
-      - name: Build QShop Forge dependency
-        run: |
-          chmod +x Q-shop/gradlew
-          (cd Q-shop && ./gradlew build --no-daemon)
-
-      - name: Build Sell Box Forge mod
-        run: |
-          QSHOP_JAR="$(ls Q-shop/build/libs/qshop-forge-1.20.1-*.jar | grep -v sources | head -1)"
-          test -f "$QSHOP_JAR" || { echo "QShop Forge jar not found under Q-shop/build/libs"; exit 1; }
-          chmod +x sellbox-forge-1.20.1/gradlew
-          (cd sellbox-forge-1.20.1 && ./gradlew build --no-daemon -Pqshop_jar="../$QSHOP_JAR")
-
-      - name: Verify Forge release artifact
-        run: |
-          jar="sellbox-forge-1.20.1/build/libs/qshop-sellbox-forge-1.20.1-${CURSEFORGE_VERSION}.jar"
-          test -f "$jar" || { echo "Expected release jar not found: $jar"; exit 1; }
-
-      - name: Prepare current Forge changelog
-        working-directory: sellbox-forge-1.20.1
-        env:
-          RELEASE_VERSION: ${{ env.RELEASE_VERSION }}
-        run: |
-          version="${RELEASE_VERSION#v}"
-          version="$(printf '%s' "$version" | sed -E 's/-(forge|neoforge)-.*$//')"
-          awk -v version="$version" '
-            /^##[[:space:]]+/ {
-              heading = $2
-              gsub(/^\[/, "", heading)
-              gsub(/\]$/, "", heading)
-              if (found && heading != version) exit
-              if (heading == version) found = 1
-            }
-            found { print }
-          ' CHANGELOG.md > build/curseforge-changelog.md
-          test -s build/curseforge-changelog.md || {
-            echo "Missing CHANGELOG.md section for version $version"
-            exit 1
-          }
-
-      - name: Publish Sell Box Forge mod file
-        uses: Kira-NT/mc-publish@v3
-        with:
-          curseforge-id: ${{ vars.CURSEFORGE_PROJECT_ID }}
-          curseforge-token: ${{ secrets.CURSEFORGE_TOKEN }}
-          github-token: ${{ secrets.GITHUB_TOKEN }}
-          github-tag: ${{ env.RELEASE_VERSION }}
-          files: sellbox-forge-1.20.1/build/libs/qshop-sellbox-forge-1.20.1-${{ env.CURSEFORGE_VERSION }}.jar
-          version: ${{ env.CURSEFORGE_VERSION }}
-          name: QShop Sell Box ${{ env.CURSEFORGE_VERSION }} Forge 1.20.1
-          version-type: release
-          changelog-file: sellbox-forge-1.20.1/build/curseforge-changelog.md
-          loaders: forge
-          game-versions: 1.20.1
-          java: 17
-
-  publish-neoforge:
-    if: ${{ (github.event_name == 'release' && endsWith(github.event.release.tag_name, '-neoforge-1.21.1')) || (github.event_name == 'workflow_dispatch' && (inputs.loader == 'all' || inputs.loader == 'neoforge')) }}
+  publish:
+    needs: verify
+    if: ${{ inputs.mode == 'upload' && needs.verify.result == 'success' && inputs.confirm != '' && inputs.confirm == needs.verify.outputs.approval }}
+    # Configure required reviewers and allowed default-branch policy separately.
+    # Put both enabling variable and unique secret ONLY on this protected environment.
+    environment: curseforge-publish
     runs-on: ubuntu-latest
-
+    timeout-minutes: 12
+    concurrency:
+      group: qshop-curseforge-${{ inputs.target }}
+      cancel-in-progress: false
     steps:
-      - name: Check out Sell Box NeoForge source
-        uses: actions/checkout@v4
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
-          ref: ${{ github.event.release.tag_name || env.NEOFORGE_REF }}
-          path: sellbox-neoforge-1.21.1
-
-      - name: Check out QShop NeoForge dependency
-        uses: actions/checkout@v4
-        with:
-          repository: QLNPLUS/Q-shop
-          ref: neoforge-1.21.1
-          path: Q-shop-neoforge-1.21.1
-
-      - name: Set up Java 21
-        uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: '21'
-
-      - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@v4
-
-      - name: Remove local build settings
-        run: |
-          sed -i -E '/^systemProp\.(http|https)\.proxy(Host|Port)=|^org\.gradle\.java\.home=/d' \
-            Q-shop-neoforge-1.21.1/gradle.properties \
-            sellbox-neoforge-1.21.1/gradle.properties
-
-      - name: Prepare CurseForge version
+          persist-credentials: false
+      - name: Re-verify the same immutable archive after protection (no rebuild)
+        id: gate
         env:
-          RELEASE_VERSION: ${{ env.RELEASE_VERSION }}
-        run: |
-          version="${RELEASE_VERSION#v}"
-          version="$(printf '%s' "$version" | sed -E 's/-(forge|neoforge)-.*$//')"
-          echo "CURSEFORGE_VERSION=$version" >> "$GITHUB_ENV"
-
-      - name: Validate CurseForge configuration
+          GH_TOKEN: ${{ github.token }}
+          QSHOP_UPLOAD_ENABLED: ${{ vars.QSHOP_CURSEFORGE_PUBLISH_ENABLED }}
+          REQUESTED_APPROVAL: ${{ inputs.confirm }}
+          REQUIRE_EXACT_APPROVAL: 'yes'
+        run: bash .github/scripts/qshop-release-verify-ci.sh
+      - name: Require protected environment-only credential
         env:
-          CURSEFORGE_PROJECT_ID: ${{ vars.CURSEFORGE_PROJECT_ID }}
-          CURSEFORGE_TOKEN: ${{ secrets.CURSEFORGE_TOKEN }}
-        run: |
-          test -n "$CURSEFORGE_PROJECT_ID" || {
-            echo "Missing repository variable CURSEFORGE_PROJECT_ID"
-            exit 1
-          }
-          test -n "$CURSEFORGE_TOKEN" || {
-            echo "Missing repository secret CURSEFORGE_TOKEN"
-            exit 1
-          }
-
-      - name: Build QShop NeoForge dependency
-        run: |
-          chmod +x Q-shop-neoforge-1.21.1/gradlew
-          (cd Q-shop-neoforge-1.21.1 && ./gradlew build --no-daemon)
-
-      - name: Build Sell Box NeoForge mod
-        run: |
-          QSHOP_JAR="$(ls Q-shop-neoforge-1.21.1/build/libs/qshop-neoforge-1.21.1-*.jar | grep -v sources | head -1)"
-          test -f "$QSHOP_JAR" || { echo "QShop NeoForge jar not found under Q-shop-neoforge-1.21.1/build/libs"; exit 1; }
-          chmod +x sellbox-neoforge-1.21.1/gradlew
-          (cd sellbox-neoforge-1.21.1 && ./gradlew build --no-daemon -Pqshop_jar="../$QSHOP_JAR")
-
-      - name: Verify NeoForge 1.21.1 release artifact
-        run: |
-          jar="sellbox-neoforge-1.21.1/build/libs/qshop_sellbox-neoforge-1.21.1-${CURSEFORGE_VERSION}.jar"
-          test -f "$jar" || { echo "Expected release jar not found: $jar"; exit 1; }
-
-      - name: Prepare current NeoForge changelog
-        working-directory: sellbox-neoforge-1.21.1
-        env:
-          RELEASE_VERSION: ${{ env.RELEASE_VERSION }}
-        run: |
-          version="${RELEASE_VERSION#v}"
-          version="$(printf '%s' "$version" | sed -E 's/-(forge|neoforge)-.*$//')"
-          awk -v version="$version" '
-            /^##[[:space:]]+/ {
-              heading = $2
-              gsub(/^\[/, "", heading)
-              gsub(/\]$/, "", heading)
-              if (found && heading != version) exit
-              if (heading == version) found = 1
-            }
-            found { print }
-          ' CHANGELOG.md > build/curseforge-changelog.md
-          test -s build/curseforge-changelog.md || {
-            echo "Missing CHANGELOG.md section for version $version"
-            exit 1
-          }
-
-      - name: Publish Sell Box NeoForge mod file
-        uses: Kira-NT/mc-publish@v3
+          CF_TOKEN: ${{ secrets.QSHOP_CURSEFORGE_ENV_TOKEN }}
+        run: test -n "$CF_TOKEN"
+      - name: Upload one verified exact JAR to the static CurseForge project
+        # No GitHub or Modrinth credential is passed to this uploader.
+        uses: Kira-NT/mc-publish@c23376546a97f5ba7984e94445da359459b14419 # v3.3
         with:
-          curseforge-id: ${{ vars.CURSEFORGE_PROJECT_ID }}
-          curseforge-token: ${{ secrets.CURSEFORGE_TOKEN }}
-          github-token: ${{ secrets.GITHUB_TOKEN }}
-          github-tag: ${{ env.RELEASE_VERSION }}
-          files: sellbox-neoforge-1.21.1/build/libs/qshop_sellbox-neoforge-1.21.1-${{ env.CURSEFORGE_VERSION }}.jar
-          version: ${{ env.CURSEFORGE_VERSION }}
-          name: QShop Sell Box ${{ env.CURSEFORGE_VERSION }} NeoForge 1.21.1
-          version-type: release
-          changelog-file: sellbox-neoforge-1.21.1/build/curseforge-changelog.md
-          loaders: neoforge
-          game-versions: 1.21.1
-          java: 21
-
-  publish-neoforge-126:
-    if: ${{ (github.event_name == 'release' && endsWith(github.event.release.tag_name, '-neoforge-26.1.2')) || (github.event_name == 'workflow_dispatch' && (inputs.loader == 'all' || inputs.loader == 'neoforge-126')) }}
-    runs-on: ubuntu-latest
-
-    steps:
-      - name: Check out Sell Box NeoForge 26.1.2 source
-        uses: actions/checkout@v4
-        with:
-          ref: ${{ github.event.release.tag_name || env.NEOFORGE_126_REF }}
-          path: sellbox-neoforge-1.26.1.2
-
-      - name: Check out QShop NeoForge 26.1.2 dependency
-        uses: actions/checkout@v4
-        with:
-          repository: QLNPLUS/Q-shop
-          ref: neoforge-1.26.1.2
-          path: Q-shop-neoforge-1.26.1.2
-
-      - name: Set up Java 25
-        uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: '25'
-
-      - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@v4
-
-      - name: Remove local build settings
-        run: |
-          sed -i -E '/^systemProp\.(http|https)\.proxy(Host|Port)=|^org\.gradle\.java\.home=/d' \
-            Q-shop-neoforge-1.26.1.2/gradle.properties \
-            sellbox-neoforge-1.26.1.2/gradle.properties
-
-      - name: Prepare CurseForge version
-        env:
-          RELEASE_VERSION: ${{ env.RELEASE_VERSION }}
-        run: |
-          version="${RELEASE_VERSION#v}"
-          version="$(printf '%s' "$version" | sed -E 's/-(forge|neoforge)-.*$//')"
-          echo "CURSEFORGE_VERSION=$version" >> "$GITHUB_ENV"
-
-      - name: Validate CurseForge configuration
-        env:
-          CURSEFORGE_PROJECT_ID: ${{ vars.CURSEFORGE_PROJECT_ID }}
-          CURSEFORGE_TOKEN: ${{ secrets.CURSEFORGE_TOKEN }}
-        run: |
-          test -n "$CURSEFORGE_PROJECT_ID" || {
-            echo "Missing repository variable CURSEFORGE_PROJECT_ID"
-            exit 1
-          }
-          test -n "$CURSEFORGE_TOKEN" || {
-            echo "Missing repository secret CURSEFORGE_TOKEN"
-            exit 1
-          }
-
-      - name: Build QShop NeoForge 26.1.2 dependency
-        run: |
-          chmod +x Q-shop-neoforge-1.26.1.2/gradlew
-          (cd Q-shop-neoforge-1.26.1.2 && ./gradlew build --no-daemon)
-
-      - name: Build Sell Box NeoForge 26.1.2 mod
-        run: |
-          QSHOP_JAR="$(ls Q-shop-neoforge-1.26.1.2/build/libs/qshop-neoforge-26.1.2-*.jar | grep -v sources | head -1)"
-          test -f "$QSHOP_JAR" || { echo "QShop NeoForge 26.1.2 jar not found under Q-shop-neoforge-1.26.1.2/build/libs"; exit 1; }
-          chmod +x sellbox-neoforge-1.26.1.2/gradlew
-          (cd sellbox-neoforge-1.26.1.2 && ./gradlew build --no-daemon -Pqshop_jar="../$QSHOP_JAR")
-
-      - name: Verify NeoForge 26.1.2 release artifact
-        run: |
-          jar="sellbox-neoforge-1.26.1.2/build/libs/qshop_sellbox-neoforge-26.1.2-${CURSEFORGE_VERSION}.jar"
-          test -f "$jar" || { echo "Expected release jar not found: $jar"; exit 1; }
-
-      - name: Prepare current NeoForge 26.1.2 changelog
-        working-directory: sellbox-neoforge-1.26.1.2
-        env:
-          RELEASE_VERSION: ${{ env.RELEASE_VERSION }}
-        run: |
-          version="${RELEASE_VERSION#v}"
-          version="$(printf '%s' "$version" | sed -E 's/-(forge|neoforge)-.*$//')"
-          awk -v version="$version" '
-            /^##[[:space:]]+/ {
-              heading = $2
-              gsub(/^\[/, "", heading)
-              gsub(/\]$/, "", heading)
-              if (found && heading != version) exit
-              if (heading == version) found = 1
-            }
-            found { print }
-          ' CHANGELOG.md > build/curseforge-changelog.md
-          test -s build/curseforge-changelog.md || {
-            echo "Missing CHANGELOG.md section for version $version"
-            exit 1
-          }
-
-      - name: Publish Sell Box NeoForge 26.1.2 mod file
-        uses: Kira-NT/mc-publish@v3
-        with:
-          curseforge-id: ${{ vars.CURSEFORGE_PROJECT_ID }}
-          curseforge-token: ${{ secrets.CURSEFORGE_TOKEN }}
-          github-token: ${{ secrets.GITHUB_TOKEN }}
-          github-tag: ${{ env.RELEASE_VERSION }}
-          files: sellbox-neoforge-1.26.1.2/build/libs/qshop_sellbox-neoforge-26.1.2-${{ env.CURSEFORGE_VERSION }}.jar
-          version: ${{ env.CURSEFORGE_VERSION }}
-          name: QShop Sell Box ${{ env.CURSEFORGE_VERSION }} NeoForge 26.1.2
-          version-type: release
-          changelog-file: sellbox-neoforge-1.26.1.2/build/curseforge-changelog.md
-          loaders: neoforge
-          game-versions: 26.1.2
-          java: 25
+          curseforge-id: ${{ steps.gate.outputs.project_id }}
+          curseforge-token: ${{ secrets.QSHOP_CURSEFORGE_ENV_TOKEN }}
+          curseforge-files: ${{ steps.gate.outputs.artifact_path }}
+          curseforge-name: ${{ steps.gate.outputs.artifact_name }}
+          curseforge-version: ${{ steps.gate.outputs.artifact_version }}
+          curseforge-version-type: ${{ steps.gate.outputs.version_type }}
+          curseforge-changelog-file: ${{ steps.gate.outputs.changelog_file }}
+          curseforge-loaders: ${{ steps.gate.outputs.loader }}
+          curseforge-game-versions: ${{ steps.gate.outputs.minecraft }}
+          curseforge-game-version-filter: none
+          curseforge-java: ${{ steps.gate.outputs.java }}
+          curseforge-dependencies: ${{ steps.gate.outputs.dependencies }}
+          retry-attempts: 1
+          fail-mode: fail
