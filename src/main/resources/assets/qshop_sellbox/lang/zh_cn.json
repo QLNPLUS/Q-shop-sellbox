@@ -5,6 +5,7 @@
   "container.qshop_sellbox.sell_command": "出售界面",
   "qshop_sellbox.tab.items": "物品",
   "qshop_sellbox.tab.owner": "归属",
+  "qshop_sellbox.tab.settings": "设置",
   "qshop_sellbox.tab.selected": "选中的分页",
   "qshop_sellbox.owner": "当前归属",
   "qshop_sellbox.owner.none": "未设置",

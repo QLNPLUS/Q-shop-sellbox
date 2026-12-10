@@ -132,9 +132,7 @@ public final class SellBoxScreen extends AbstractContainerScreen<SellBoxMenu> {
             graphics.drawString(font, label, contentX + iconSize + 4, y + (h - font.lineHeight) / 2 + 1,
                     active ? (selected ? 0xFF172611 : 0xFF252525) : 0xFF555555, false);
             if (active && isFocused()) {
-                int color = 0xFFFFEBC1;
-                graphics.fill(x + 3, y + 4, x + 4, y + h - 4, color);
-                graphics.fill(x + w - 4, y + 4, x + w - 3, y + h - 4, color);
+                SellBoxTextures.tabFocus(graphics, x, y, w, h);
             }
         }
 
@@ -209,7 +207,7 @@ public final class SellBoxScreen extends AbstractContainerScreen<SellBoxMenu> {
                     layoutY(SellBoxLayoutDebug.Widget.ITEM_INVENTORY, inventoryLabelY - 1),
                     DARK_TEXT_COLOR, false);
         } else {
-            drawText(graphics, Component.translatable("qshop_sellbox.tab.owner"), 8, 6, TEXT_COLOR);
+            drawText(graphics, Component.translatable("qshop_sellbox.tab.settings"), 8, 6, TEXT_COLOR);
         }
     }
 
@@ -268,16 +266,16 @@ public final class SellBoxScreen extends AbstractContainerScreen<SellBoxMenu> {
     }
 
     private static Component tabLabel(int view) {
-        return Component.translatable(view == 0 ? "qshop_sellbox.tab.items" : "qshop_sellbox.tab.owner");
+        return Component.translatable(view == 0 ? "qshop_sellbox.tab.items" : "qshop_sellbox.tab.settings");
     }
 
     private ItemStack tabIcon(int page) {
         return page == 0 ? SellBoxMod.SELL_BOX_ITEM.get().getDefaultInstance()
-                : new ItemStack(Items.PLAYER_HEAD);
+                : new ItemStack(Items.COMPARATOR);
     }
 
     private void renderOwnerPage(GuiGraphics graphics, int mouseX, int mouseY) {
-        drawText(graphics, Component.translatable("qshop_sellbox.tab.owner"),
+        drawText(graphics, Component.translatable("qshop_sellbox.tab.settings"),
                 screenX(SellBoxLayoutDebug.Widget.OWNER_TITLE, 8),
                 screenY(SellBoxLayoutDebug.Widget.OWNER_TITLE, 6), TEXT_COLOR);
 
@@ -623,7 +621,7 @@ public final class SellBoxScreen extends AbstractContainerScreen<SellBoxMenu> {
                 yield new DebugBounds(tabX(page), tabY(page), tabWidth(), tabHeight());
             }
             case OWNER_TITLE -> new DebugBounds(screenX(widget, 8), screenY(widget, 6),
-                    font.width(Component.translatable("qshop_sellbox.tab.owner")), font.lineHeight);
+                    font.width(Component.translatable("qshop_sellbox.tab.settings")), font.lineHeight);
             case OWNER_AVATAR -> new DebugBounds(screenX(widget, 8), screenY(widget, 20), 20, 20);
             case OWNER_INFO -> ownerInfoBounds();
             case OWNER_BUTTON -> {
