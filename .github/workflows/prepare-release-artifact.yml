@@ -1,0 +1,75 @@
+name: Prepare one verified Sell Box release artifact
+
+on:
+  push:
+    branches:
+      - release/sellbox-2.1.0-forge120
+      - release/sellbox-2.1.0-neo121
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  prepare:
+    # Non-secret repository settings are set only after the exact sources are approved.
+    # No PR/tag/release trigger; a fork or an ordinary branch push is not accepted.
+    if: >-
+      ${{ github.repository == 'QLNPLUS/Q-shop-sellbox' && github.event_name == 'push' &&
+          vars.QSHOP_PREPARE_ENABLED == 'yes' &&
+          vars.QSHOP_PREPARE_WORKFLOW_PATH == '.github/workflows/prepare-release-artifact.yml' &&
+          vars.QSHOP_PREPARE_WORKFLOW_ID != '' &&
+          ((github.ref == 'refs/heads/release/sellbox-2.1.0-forge120' &&
+            vars.QSHOP_PREPARE_BRANCH_FORGE120 == 'release/sellbox-2.1.0-forge120' &&
+            vars.QSHOP_PREPARE_SOURCE_SHA_FORGE120 == github.sha) ||
+           (github.ref == 'refs/heads/release/sellbox-2.1.0-neo121' &&
+            vars.QSHOP_PREPARE_BRANCH_NEO121 == 'release/sellbox-2.1.0-neo121' &&
+            vars.QSHOP_PREPARE_SOURCE_SHA_NEO121 == github.sha)) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      TARGET: ${{ github.ref_name == 'release/sellbox-2.1.0-forge120' && 'forge-1.20.1' || 'neoforge-1.21.1' }}
+      PREPARE_WORKFLOW_PATH: ${{ vars.QSHOP_PREPARE_WORKFLOW_PATH }}
+      PREPARE_WORKFLOW_ID: ${{ vars.QSHOP_PREPARE_WORKFLOW_ID }}
+      QSHOP_PREPARE_SOURCE_SHA: ${{ github.ref_name == 'release/sellbox-2.1.0-forge120' && vars.QSHOP_PREPARE_SOURCE_SHA_FORGE120 || vars.QSHOP_PREPARE_SOURCE_SHA_NEO121 }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-java@c5195efecf7bdfc987ee8bae7a71cb8b11521c00 # v4.7.1
+        with:
+          distribution: temurin
+          java-version: ${{ github.ref_name == 'release/sellbox-2.1.0-forge120' && '17' || '21' }}
+      - name: Import exact independently pinned QShop 2.3.0 from its original Actions ZIP
+        shell: bash
+        env:
+          CORE_PIN: ${{ github.ref_name == 'release/sellbox-2.1.0-forge120' && vars.QSHOP_APPROVED_CORE_FORGE120 || github.ref_name == 'release/sellbox-2.1.0-neo121' && vars.QSHOP_APPROVED_CORE_NEO121 || '' }}
+          GH_TOKEN: ${{ secrets.QSHOP_CORE_ACTIONS_READ_TOKEN || github.token }}
+        run: bash .github/scripts/qshop-prepare-addon-core.sh
+      - name: Build, smoke-test and stage the exact candidate and paired core
+        id: bundle
+        shell: bash
+        run: bash .github/scripts/qshop-prepare-addon-ci.sh
+      - name: Archive exact package and provenance in GitHub Actions only
+        id: archive
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: ${{ steps.bundle.outputs.bundle_name }}
+          path: ${{ runner.temp }}/qshop-release-bundle/
+          if-no-files-found: error
+          overwrite: false
+          retention-days: 14
+      - name: Record original envelope identity for separate review
+        shell: bash
+        env:
+          BUNDLE_NAME: ${{ steps.bundle.outputs.bundle_name }}
+          MANIFEST_SHA: ${{ steps.bundle.outputs.manifest_sha256 }}
+          ARCHIVE_ID: ${{ steps.archive.outputs.artifact-id }}
+          ARCHIVE_SHA: ${{ steps.archive.outputs.artifact-digest }}
+        run: |
+          set -euo pipefail
+          digest="${ARCHIVE_SHA#sha256:}"
+          [[ "$ARCHIVE_ID" =~ ^[1-9][0-9]*$ && "$digest" =~ ^[0-9a-f]{64}$ && "$MANIFEST_SHA" =~ ^[0-9a-f]{64}$ ]]
+          printf 'Candidate only: %s\nArtifact ID: %s\nOriginal ZIP SHA-256: %s\nProposed lock SHA-256: %s\n' \
+            "$BUNDLE_NAME" "$ARCHIVE_ID" "$digest" "$MANIFEST_SHA" | tee -a "$GITHUB_STEP_SUMMARY"
