@@ -1,0 +1,239 @@
+package com.qshop.sellbox;
+
+import com.qshop.QShopMod;
+import com.qshop.api.CurrencyChangedEvent;
+import com.qshop.api.CurrencyMath;
+import com.qshop.api.QShopAddonApi;
+import com.qshop.currency.CurrencyRegistry;
+import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.item.ItemStack;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashSet;
+import java.util.IdentityHashMap;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
+import java.util.WeakHashMap;
+import java.util.function.BooleanSupplier;
+
+public final class SellBoxSaleService {
+    public static final ResourceLocation SOURCE = new ResourceLocation(
+            SellBoxMod.MODID, "auto_sell");
+    private static final Logger LOGGER = LoggerFactory.getLogger(SellBoxSaleService.class);
+
+    // Identity guards prevent a price or notification callback from settling the same inventory again.
+    private static final ThreadLocal<Set<SellBoxInventory>> ACTIVE =
+            ThreadLocal.withInitial(() -> Collections.newSetFromMap(new IdentityHashMap<>()));
+    private static final Map<MinecraftServer, Set<UUID>> UNCONFIRMED_OWNERS =
+            Collections.synchronizedMap(new WeakHashMap<>());
+
+    private SellBoxSaleService() {}
+
+    public static void sellContents(SellBoxBlockEntity box) {
+        UUID owner = box.owner();
+        if (owner == null || box.isSaleSettlementSuspended() || !(box.getLevel() instanceof ServerLevel level)) return;
+        SellBoxInventory items = box.items();
+        MinecraftServer server = level.getServer();
+        if (server == null || !server.isSameThread() || !ACTIVE.get().add(items)) return;
+        try {
+            ServerPlayer online = server.getPlayerList().getPlayer(owner);
+            SalePlan plan = new SalePlan();
+            for (int slot = 0; slot < items.getContainerSize(); slot++) {
+                ItemStack stack = items.getItem(slot).copy();
+                if (!stack.isEmpty()) plan.add(slot, stack, SellBoxPrices.resolve(stack));
+            }
+            Settlement sale = settle(server, owner, box.getBlockPos(), items, plan,
+                    () -> owner.equals(box.owner()) && !box.isRemoved(), box::suspendSaleSettlement);
+            if (sale.earnings.isEmpty()) return;
+            announce(sale, owner, online, level, box.getBlockPos());
+            if (online == null) return;
+            if (SellBoxConfig.blockSellSoundEnabled()) playSound(level, online);
+            Component message = buildSoldMessage("qshop_sellbox.message.sold",
+                    "qshop_sellbox.message.sold_multi", sale.quantity, sale.earnings);
+            if (box.showActionBarNotification()) online.displayClientMessage(message, true);
+            if (box.showChatNotification()) online.sendSystemMessage(message);
+        } finally {
+            finishGuard(items);
+        }
+    }
+
+    /** Settles a virtual /sellbox and returns every rejected or unpriced stack to its owner. */
+    public static void sellContents(ServerPlayer player, SellBoxInventory items) {
+        if (player.level().isClientSide) return;
+        MinecraftServer server = player.getServer();
+        if (server == null || !server.isSameThread() || !ACTIVE.get().add(items)) return;
+        try {
+            Settlement sale;
+            try {
+                SalePlan plan = new SalePlan();
+                for (int slot = 0; slot < items.getContainerSize(); slot++) {
+                    ItemStack stack = items.getItem(slot).copy();
+                    if (!stack.isEmpty()) plan.add(slot, stack, SellBoxPrices.resolve(stack));
+                }
+                sale = settle(server, player.getUUID(), null, items, plan, () -> true, () -> {});
+            } finally {
+                returnUnsold(player, items);
+            }
+            if (sale.earnings.isEmpty()) return;
+            ServerLevel level = player.serverLevel();
+            announce(sale, player.getUUID(), player, level, null);
+            if (SellBoxConfig.sellSoundEnabled()) playSound(level, player);
+            Component message = buildSoldMessage("qshop_sellbox.message.command_sold",
+                    "qshop_sellbox.message.command_sold_multi", sale.quantity, sale.earnings);
+            player.displayClientMessage(message, true);
+            player.sendSystemMessage(message);
+        } finally {
+            finishGuard(items);
+        }
+    }
+
+    private static Settlement settle(MinecraftServer server, UUID owner, BlockPos pos,
+                                     SellBoxInventory items, SalePlan plan, BooleanSupplier stillOwned, Runnable suspend) {
+        Settlement result = new Settlement();
+        Set<UUID> stopped = UNCONFIRMED_OWNERS.computeIfAbsent(server, ignored -> Collections.synchronizedSet(new HashSet<>()));
+        if (stopped.contains(owner)) return result;
+
+        var currency = QShopAddonApi.currency();
+        for (var entry : plan.batches.entrySet()) {
+            if (!stillOwned.getAsBoolean()) break;
+            String id = entry.getKey();
+            Batch batch = entry.getValue();
+            if (!Double.isFinite(batch.amount) || batch.lines.stream().anyMatch(line ->
+                    !ItemStack.matches(line.item(), items.getItem(line.slot())))) continue;
+
+            // The native handler and ledger run on the server thread. Do not dispatch external
+            // currency callbacks while the paid-for inventory is still present.
+            SellBoxCredit.Receipt receipt = SellBoxCredit.settle(new SellBoxCredit.Wallet() {
+                public double balance() { return currency.getBalance(server, owner, id); }
+                public double deposit(double amount) { return currency.deposit(server, owner, id, amount, SOURCE, pos, false); }
+                public double restore(double balance) { return currency.set(server, owner, id, balance, SOURCE, pos, false); }
+            }, batch.amount, batch.decimals);
+            if (receipt.status() == SellBoxCredit.Status.UNCONFIRMED) {
+                stopped.add(owner);
+                suspend.run();
+                LOGGER.error("Sell Box: ambiguous credit for {} ({}, {}) at {}; items retained and automatic retry stopped",
+                        owner, id, batch.amount, pos);
+                break;
+            }
+            if (receipt.status() != SellBoxCredit.Status.CREDITED) continue;
+
+            for (SoldItem line : batch.lines) {
+                // This is the mod-owned SellBoxInventory, not an arbitrary automation capability.
+                // Clearing its unchanged, fully paid slot calls the original dirty-mark hook.
+                items.setItem(line.slot(), ItemStack.EMPTY);
+                result.quantity += line.item().getCount();
+                result.soldItems.add(line);
+            }
+            result.earnings.put(id, batch.amount);
+            result.credits.put(id, receipt);
+        }
+        return result;
+    }
+
+    private static void announce(Settlement sale, UUID owner, ServerPlayer online, ServerLevel level, BlockPos pos) {
+        // Same recipients, source, position and one currency event per credited currency as the
+        // QShop API; dispatch after slot removal so observers cannot re-sell settled stock.
+        for (var entry : sale.credits.entrySet()) {
+            String id = entry.getKey();
+            SellBoxCredit.Receipt credit = entry.getValue();
+            postCurrency(online, owner, id, credit, pos);
+            // Fabric emits only after the owned inventory was updated.
+        }
+        for (SoldItem item : sale.soldItems) {
+            SellBoxSaleEvents.post(item.item(), online, level, item.itemPrice(), item.currency());
+        }
+    }
+
+    static void suspendOwner(MinecraftServer server, UUID owner) {
+        UNCONFIRMED_OWNERS.computeIfAbsent(server, ignored -> Collections.synchronizedSet(new HashSet<>())).add(owner);
+    }
+
+    static void postCurrency(ServerPlayer online, UUID owner, String id, SellBoxCredit.Receipt credit,
+                             BlockPos pos) {
+        try {
+            CurrencyChangedEvent.EVENT.invoker().onCurrencyChanged(new CurrencyChangedEvent(
+                    online, owner, id, credit.before(), credit.after(), SOURCE, pos));
+        } catch (RuntimeException failure) {
+            LOGGER.warn("Sell Box currency observer failed after a confirmed sale", failure);
+        }
+    }
+
+    private static void finishGuard(SellBoxInventory items) {
+        Set<SellBoxInventory> active = ACTIVE.get();
+        active.remove(items);
+        if (active.isEmpty()) ACTIVE.remove();
+    }
+
+    private static void playSound(ServerLevel level, ServerPlayer player) {
+        level.playSound(null, player.getX(), player.getY(), player.getZ(),
+                QShopMod.TRADE_SUCCESS_SOUND, SoundSource.MASTER, 1.0F, 1.0F);
+    }
+
+    private static void returnUnsold(ServerPlayer player, SellBoxInventory items) {
+        for (int slot = 0; slot < items.getContainerSize(); slot++) {
+            ItemStack stack = items.removeItemNoUpdate(slot);
+            if (!stack.isEmpty() && !player.getInventory().add(stack)) player.drop(stack, false);
+        }
+    }
+
+    private static Component buildSoldMessage(String singleKey, String multiKey,
+                                              int itemCount, Map<String, Double> earnings) {
+        if (earnings.size() == 1) {
+            var first = earnings.entrySet().iterator().next();
+            return Component.translatable(singleKey, itemCount,
+                    CurrencyRegistry.format(first.getKey(), first.getValue()),
+                    CurrencyRegistry.displayNameComponent(first.getKey()));
+        }
+        MutableComponent summary = Component.empty();
+        int i = 0;
+        for (var e : earnings.entrySet()) {
+            if (i++ > 0) summary.append(Component.literal(", "));
+            summary.append(CurrencyRegistry.formatWithUnitComponent(e.getKey(), e.getValue(), false));
+        }
+        return Component.translatable(multiKey, itemCount, summary);
+    }
+
+    private static final class SalePlan {
+        private final Map<String, Batch> batches = new LinkedHashMap<>();
+
+        void add(int slot, ItemStack stack, PriceQuote quote) {
+            if (quote == null || !Double.isFinite(quote.price()) || quote.price() <= 0D
+                    || quote.currency() == null || CurrencyRegistry.get(quote.currency()) == null) return;
+            int decimals = CurrencyRegistry.decimalsOf(quote.currency());
+            double gain = CurrencyMath.multiply(quote.price(), stack.getCount(), decimals);
+            if (!Double.isFinite(gain) || gain <= 0D) return;
+            Batch batch = batches.computeIfAbsent(quote.currency(), ignored -> new Batch(decimals));
+            batch.amount = SellBoxCredit.exactSum(batch.amount, gain, decimals);
+            batch.lines.add(new SoldItem(slot, stack, quote.price(), quote.currency()));
+        }
+    }
+
+    private static final class Batch {
+        private final int decimals;
+        private final List<SoldItem> lines = new ArrayList<>();
+        private double amount;
+        private Batch(int decimals) { this.decimals = decimals; }
+    }
+
+    private static final class Settlement {
+        private final Map<String, Double> earnings = new LinkedHashMap<>();
+        private final Map<String, SellBoxCredit.Receipt> credits = new LinkedHashMap<>();
+        private final List<SoldItem> soldItems = new ArrayList<>();
+        private int quantity;
+    }
+
+    private record SoldItem(int slot, ItemStack item, double itemPrice, String currency) {}
+}
