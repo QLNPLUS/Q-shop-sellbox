@@ -19,7 +19,7 @@ import javax.annotation.Nullable;
 import java.util.UUID;
 
 public final class SellBoxBlockEntity extends BlockEntity implements Container {
-    public static final int MAX_INTERVAL_TICKS = 20 * 60 * 60 * 24 * 7;
+    public static final int MAX_INTERVAL_TICKS = SellInterval.MAX_TICKS;
     private static final int CLOSE_SALE_DELAY_TICKS = 2;
 
     private final ItemStackHandler items = new ItemStackHandler(27) {
@@ -32,12 +32,14 @@ public final class SellBoxBlockEntity extends BlockEntity implements Container {
     private UUID owner;
     private String ownerName = "";
     private SellMode sellMode = SellMode.INTERVAL;
-    private int saleIntervalTicks = 1200;
+    private int saleIntervalTicks = SellInterval.DEFAULT_TICKS;
     private boolean actionBarNotifications = true;
     private boolean chatNotifications = true;
     private boolean onlyOwnerCanOpen;
     private long nextSaleTick = -1L;
     private long pendingCloseSaleTick = -1L;
+    private boolean powered;
+    private boolean saleSettlementSuspended;
 
     public SellBoxBlockEntity(BlockPos pos, BlockState state) {
         super(SellBoxMod.SELL_BOX_ENTITY.get(), pos, state);
@@ -45,6 +47,8 @@ public final class SellBoxBlockEntity extends BlockEntity implements Container {
 
     public static void serverTick(Level level, BlockPos pos, BlockState state, SellBoxBlockEntity box) {
         if (!(level instanceof ServerLevel serverLevel)) return;
+        box.powered = level.hasNeighborSignal(pos);
+        if (box.powered) return;
         long now = serverLevel.getGameTime();
         if (box.pendingCloseSaleTick >= 0L && now >= box.pendingCloseSaleTick) {
             box.pendingCloseSaleTick = -1L;
@@ -64,6 +68,17 @@ public final class SellBoxBlockEntity extends BlockEntity implements Container {
     }
 
     public IItemHandler items() { return items; }
+
+    boolean isSaleSettlementSuspended() { return saleSettlementSuspended; }
+
+    void suspendSaleSettlement() {
+        saleSettlementSuspended = true;
+        setChanged();
+    }
+
+    public boolean powered() { return powered; }
+    public long nextSaleTick() { return nextSaleTick; }
+    public long getGameTime() { return level == null ? -1L : level.getGameTime(); }
 
     // ---- 原版容器接口 ----
     // 26.x 移除了旧的 IItemHandler 能力；物品能力现在是 Capabilities.Item.BLOCK（承载 ResourceHandler）。
@@ -140,7 +155,7 @@ public final class SellBoxBlockEntity extends BlockEntity implements Container {
                             boolean showActionBarNotification, boolean showChatNotification,
                             boolean onlyOwnerCanOpen) {
         sellMode = mode == null ? SellMode.INTERVAL : mode;
-        saleIntervalTicks = Math.max(20, Math.min(intervalTicks, MAX_INTERVAL_TICKS));
+        saleIntervalTicks = SellInterval.clamp(intervalTicks);
         actionBarNotifications = showActionBarNotification;
         chatNotifications = showChatNotification;
         this.onlyOwnerCanOpen = onlyOwnerCanOpen;
@@ -176,6 +191,7 @@ public final class SellBoxBlockEntity extends BlockEntity implements Container {
         output.putBoolean("showActionBarNotification", actionBarNotifications);
         output.putBoolean("showChatNotification", chatNotifications);
         output.putBoolean("onlyOwnerCanOpen", onlyOwnerCanOpen);
+        if (saleSettlementSuspended) output.putBoolean("saleSettlementSuspended", true);
         if (nextSaleTick >= 0L) output.putLong("nextSaleTick", nextSaleTick);
     }
 
@@ -186,10 +202,11 @@ public final class SellBoxBlockEntity extends BlockEntity implements Container {
         owner = input.read("owner", UUIDUtil.CODEC).orElse(null);
         ownerName = input.getStringOr("ownerName", "");
         sellMode = SellMode.fromId(input.getIntOr("sellMode", 0));
-        saleIntervalTicks = Math.max(20, Math.min(input.getIntOr("saleIntervalTicks", 1200), MAX_INTERVAL_TICKS));
+        saleIntervalTicks = SellBoxIntervalData.read(input);
         actionBarNotifications = input.getBooleanOr("showActionBarNotification", true);
         chatNotifications = input.getBooleanOr("showChatNotification", true);
         onlyOwnerCanOpen = input.getBooleanOr("onlyOwnerCanOpen", false);
+        saleSettlementSuspended = input.getBooleanOr("saleSettlementSuspended", false);
         nextSaleTick = input.getLongOr("nextSaleTick", -1L);
     }
 

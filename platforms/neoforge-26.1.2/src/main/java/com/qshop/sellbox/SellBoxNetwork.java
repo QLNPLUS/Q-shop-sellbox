@@ -22,7 +22,7 @@ import java.util.Map;
 import java.util.UUID;
 
 public final class SellBoxNetwork {
-    private static final String PROTOCOL = "4";
+    private static final String PROTOCOL = "5"; // Same-version exact-tick editor and settlement semantics.
 
     private SellBoxNetwork() {}
 

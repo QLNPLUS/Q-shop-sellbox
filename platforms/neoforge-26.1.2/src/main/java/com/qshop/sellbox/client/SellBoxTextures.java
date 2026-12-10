@@ -6,6 +6,7 @@ import net.minecraft.resources.Identifier;
 
 public final class SellBoxTextures {
     public static final Identifier BACKGROUND = texture("background.png");
+    public static final Identifier COMMAND_BACKGROUND = texture("command_background.png");
     public static final Identifier OWNER_BACKGROUND = texture("owner_background.png");
     public static final Identifier SLOT = texture("slot.png");
     public static final Identifier TABS = texture("tabs.png");
@@ -13,6 +14,7 @@ public final class SellBoxTextures {
     public static final Identifier BUTTON_DISABLED = texture("button_disabled.png");
     public static final Identifier BUTTON_HOVER = texture("button_hover.png");
     public static final Identifier SEGMENT = texture("segment.png");
+    public static final int INPUT_HEIGHT = 12;
     public static final Identifier INPUT = texture("input.png");
     public static final Identifier INPUT_FOCUS = texture("input_focus.png");
     public static final Identifier SMALL_BUTTON = texture("small_button.png");
@@ -23,10 +25,28 @@ public final class SellBoxTextures {
     public static final Identifier CHECKBOX_OFF = texture("checkbox_off.png");
     public static final Identifier CHECKBOX_OFF_HOVER = texture("checkbox_off_hover.png");
 
+    // Bundled by Sell Box so a resource pack can theme this add-on independently of QShop.
+    private static final Identifier VIEW_TAB = texture("view_tab.png");
+    private static final Identifier VIEW_TAB_HOVER = texture("view_tab_hover.png");
+    private static final Identifier VIEW_TAB_SELECTED = texture("view_tab_selected.png");
+    private static final Identifier VIEW_TAB_DISABLED = texture("view_tab_disabled.png");
+
     private SellBoxTextures() {}
+
+    public static void viewTab(GuiGraphicsExtractor graphics, int x, int y, int width, int height,
+                               boolean selected, boolean hovered, boolean enabled) {
+        Identifier state = !enabled ? VIEW_TAB_DISABLED
+                : selected ? VIEW_TAB_SELECTED : hovered ? VIEW_TAB_HOVER : VIEW_TAB;
+        blitNineSlice(graphics, state, x, y, width, height,
+                enabled ? 56 : 60, enabled ? 14 : 16, enabled ? 3 : 4);
+    }
 
     public static void background(GuiGraphicsExtractor graphics, int x, int y) {
         graphics.blit(RenderPipelines.GUI_TEXTURED, BACKGROUND, x, y, 0, 0, 176, 166, 176, 166);
+    }
+
+    public static void commandBackground(GuiGraphicsExtractor graphics, int x, int y) {
+        graphics.blit(RenderPipelines.GUI_TEXTURED, COMMAND_BACKGROUND, x, y, 0, 0, 176, 166, 176, 166);
     }
 
     public static void ownerBackground(GuiGraphicsExtractor graphics, int x, int y) {
@@ -53,7 +73,13 @@ public final class SellBoxTextures {
 
     public static void button(GuiGraphicsExtractor graphics, int x, int y, int width, int height,
                               boolean hovered, boolean enabled) {
-        Identifier state = hovered ? BUTTON_HOVER : !enabled ? BUTTON_DISABLED : BUTTON;
+        choiceButton(graphics, x, y, width, height, true, hovered, enabled);
+    }
+
+    public static void choiceButton(GuiGraphicsExtractor graphics, int x, int y, int width, int height,
+                                    boolean selected, boolean hovered, boolean enabled) {
+        Identifier state = !enabled ? BUTTON_DISABLED
+                : hovered ? BUTTON_HOVER : selected ? BUTTON : BUTTON_DISABLED;
         blitNineSlice(graphics, state, x, y, width, height, 60, 16, 4);
     }
 
@@ -66,39 +92,25 @@ public final class SellBoxTextures {
         int innerHeight = height - border * 2;
 
         graphics.blit(RenderPipelines.GUI_TEXTURED, texture, x, y, 0, 0, border, border, textureWidth, textureHeight);
-        graphics.blit(RenderPipelines.GUI_TEXTURED, texture, x + width - border, y, textureWidth - border, 0,
-                border, border, textureWidth, textureHeight);
-        graphics.blit(RenderPipelines.GUI_TEXTURED, texture, x, y + height - border, 0, textureHeight - border,
-                border, border, textureWidth, textureHeight);
-        graphics.blit(RenderPipelines.GUI_TEXTURED, texture, x + width - border, y + height - border,
-                textureWidth - border, textureHeight - border, border, border,
-                textureWidth, textureHeight);
+        graphics.blit(RenderPipelines.GUI_TEXTURED, texture, x + width - border, y, textureWidth - border, 0, border, border, textureWidth, textureHeight);
+        graphics.blit(RenderPipelines.GUI_TEXTURED, texture, x, y + height - border, 0, textureHeight - border, border, border, textureWidth, textureHeight);
+        graphics.blit(RenderPipelines.GUI_TEXTURED, texture, x + width - border, y + height - border, textureWidth - border, textureHeight - border, border, border, textureWidth, textureHeight);
 
         if (innerWidth > 0) {
-            // 26.x 的 blit 重载参数顺序是 (x, y, u, v, width, height, srcWidth, srcHeight, texWidth, texHeight)，
-            // 与 1.21.1 的 (x, y, width, height, u, v, uWidth, vHeight, ...) 不同 —— UV 在前，尺寸在后。
-            graphics.blit(RenderPipelines.GUI_TEXTURED, texture, x + border, y,
-                    border, 0, innerWidth, border, innerTextureWidth, border, textureWidth, textureHeight);
-            graphics.blit(RenderPipelines.GUI_TEXTURED, texture, x + border, y + height - border,
-                    border, textureHeight - border, innerWidth, border, innerTextureWidth, border,
-                    textureWidth, textureHeight);
+            graphics.blit(RenderPipelines.GUI_TEXTURED, texture, x + border, y, border, 0, innerWidth, border, innerTextureWidth, border, textureWidth, textureHeight);
+            graphics.blit(RenderPipelines.GUI_TEXTURED, texture, x + border, y + height - border, border, textureHeight - border, innerWidth, border, innerTextureWidth, border, textureWidth, textureHeight);
         }
         if (innerHeight > 0) {
-            graphics.blit(RenderPipelines.GUI_TEXTURED, texture, x, y + border,
-                    0, border, border, innerHeight, border, innerTextureHeight, textureWidth, textureHeight);
-            graphics.blit(RenderPipelines.GUI_TEXTURED, texture, x + width - border, y + border,
-                    textureWidth - border, border, border, innerHeight, border, innerTextureHeight,
-                    textureWidth, textureHeight);
+            graphics.blit(RenderPipelines.GUI_TEXTURED, texture, x, y + border, 0, border, border, innerHeight, border, innerTextureHeight, textureWidth, textureHeight);
+            graphics.blit(RenderPipelines.GUI_TEXTURED, texture, x + width - border, y + border, textureWidth - border, border, border, innerHeight, border, innerTextureHeight, textureWidth, textureHeight);
         }
         if (innerWidth > 0 && innerHeight > 0) {
-            graphics.blit(RenderPipelines.GUI_TEXTURED, texture, x + border, y + border,
-                    border, border, innerWidth, innerHeight, innerTextureWidth, innerTextureHeight,
-                    textureWidth, textureHeight);
+            graphics.blit(RenderPipelines.GUI_TEXTURED, texture, x + border, y + border, border, border, innerWidth, innerHeight, innerTextureWidth, innerTextureHeight, textureWidth, textureHeight);
         }
     }
 
     public static void input(GuiGraphicsExtractor graphics, int x, int y, boolean focused) {
-        graphics.blit(RenderPipelines.GUI_TEXTURED, focused ? INPUT_FOCUS : INPUT, x, y, 0, 0, 96, 12, 96, 12);
+        graphics.blit(RenderPipelines.GUI_TEXTURED, focused ? INPUT_FOCUS : INPUT, x, y, 0, 0, 96, INPUT_HEIGHT, 96, INPUT_HEIGHT);
     }
 
     public static void smallButton(GuiGraphicsExtractor graphics, int x, int y, boolean hovered) {

@@ -34,6 +34,11 @@ repositories {
     mavenCentral()
     maven { name = 'NeoForge'; url = 'https://maven.neoforged.net/releases/' }
     maven { name = 'Latvian'; url = 'https://maven.latvian.dev/releases' }
+    maven {
+        name = 'JadeModrinth'
+        url = 'https://api.modrinth.com/maven'
+        content { includeModule 'maven.modrinth', 'jade' }
+    }
 }
 
 // 可选：把本地 jar 目录当作依赖来源（开发用；CI 不设置该属性）
@@ -49,7 +54,7 @@ def addOptionalMod = { String configuration, String notation, String pattern ->
 // QShop 依赖 jar：路径来自 gradle.properties 的 qshop_jar，可用 -Pqshop_jar=<path> 覆盖。
 // 缺失时立即失败并给出可操作提示，不要退化成"一堆类找不到"的编译错误。
 def qshopJarFile = file(findProperty('qshop_jar') ?:
-        '../../q_shop/neoforge-1.26.1.2/build/libs/qshop-neoforge-26.1.2-1.7.1.jar')
+        '../../../q_shop_multiversion_p1/platforms/neoforge-26.1.2/build/libs/qshop-neoforge-26.1.2-2.3.0.jar')
 if (!qshopJarFile.isFile()) {
     throw new GradleException("未找到 QShop 依赖 jar: ${qshopJarFile}\n" +
             "请先构建 QShop（D:\\projects\\q_shop\\neoforge-1.26.1.2），或用 -Pqshop_jar=<path> 指定。")
@@ -58,7 +63,14 @@ if (!qshopJarFile.isFile()) {
 dependencies {
     compileOnly files(qshopJarFile)
     addOptionalMod('compileOnly', "dev.latvian.mods:kubejs-neoforge:${kubejs_version}", 'kubejs-neoforge-*.jar')
-    addOptionalMod('compileOnly', 'dev.latvian.mods:rhino:2101.2.7-build.85', 'rhino-*.jar')
+    addOptionalMod('compileOnly', 'dev.latvian.mods:rhino:2101.2.8-build.91', 'rhino-*.jar')
+    def jadeJar = providers.gradleProperty('jade_jar')
+    def jadeApi = jadeJar.isPresent() ? files(jadeJar.get()) : 'maven.modrinth:jade:26.1.12+neoforge'
+    compileOnly jadeApi
+    runtimeOnly files(qshopJarFile)
+    if (providers.gradleProperty('sellbox_dev_jade').getOrElse('false') == 'true') {
+        runtimeOnly jadeApi
+    }
 }
 
 configurations {

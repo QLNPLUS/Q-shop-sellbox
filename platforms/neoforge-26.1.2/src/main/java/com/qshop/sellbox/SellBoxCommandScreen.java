@@ -32,7 +32,7 @@ public final class SellBoxCommandScreen extends AbstractContainerScreen<SellBoxC
     public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY,
                                   float partialTick) {
         graphics.fill(0, 0, width, height, 0x66000000);
-        SellBoxTextures.background(graphics, leftPos, topPos);
+        SellBoxTextures.commandBackground(graphics, leftPos, topPos);
     }
 
     @Override

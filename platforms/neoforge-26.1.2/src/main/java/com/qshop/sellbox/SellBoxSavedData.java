@@ -12,8 +12,10 @@ import net.minecraft.world.level.saveddata.SavedDataType;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 
 public final class SellBoxSavedData extends SavedData {
@@ -21,6 +23,7 @@ public final class SellBoxSavedData extends SavedData {
     private final Map<UUID, PlayerRecord> players = new LinkedHashMap<>();
     private final Map<UUID, Map<String, Double>> pending = new LinkedHashMap<>();
     private final Map<UUID, NotificationFlags> pendingNotifications = new LinkedHashMap<>();
+    private final Map<UUID, Set<String>> pendingFences = new LinkedHashMap<>();
     private static final Codec<SellBoxSavedData> CODEC = CompoundTag.CODEC.xmap(
             SellBoxSavedData::load, SellBoxSavedData::saveTag);
     private static final SavedDataType<SellBoxSavedData> TYPE = new SavedDataType<>(
@@ -50,6 +53,12 @@ public final class SellBoxSavedData extends SavedData {
             Map<String, Double> values = new LinkedHashMap<>();
             for (String key : currencies.keySet()) values.put(key, currencies.getDoubleOr(key, 0D));
             data.pending.put(uuid, values);
+            CompoundTag fenced = entry.getCompoundOrEmpty("fencedCurrencies");
+            for (String key : fenced.keySet()) {
+                if (values.containsKey(key) && fenced.getBooleanOr(key, false)) {
+                    data.pendingFences.computeIfAbsent(uuid, ignored -> new LinkedHashSet<>()).add(key);
+                }
+            }
             // Old data only had a chat sync message. Preserve that behavior for migration.
             data.pendingNotifications.put(uuid, new NotificationFlags(
                     entry.getBooleanOr("showActionBarNotification", false),
@@ -78,9 +87,34 @@ public final class SellBoxSavedData extends SavedData {
         setDirty();
     }
 
+    public PendingResult pendingSnapshot(UUID uuid) {
+        Map<String, Double> values = new LinkedHashMap<>(pending.getOrDefault(uuid, Map.of()));
+        pendingFences.getOrDefault(uuid, Set.of()).forEach(values::remove);
+        NotificationFlags notification = pendingNotifications.getOrDefault(uuid, new NotificationFlags(false, true));
+        return new PendingResult(values, notification.showActionBarNotification(), notification.showChatNotification());
+    }
+
+    void commitPending(UUID uuid, String currency, double verifiedAmount) {
+        Map<String, Double> values = pending.get(uuid);
+        if (values == null || !values.remove(currency, verifiedAmount)) return;
+        if (values.isEmpty()) {
+            pending.remove(uuid);
+            pendingNotifications.remove(uuid);
+            pendingFences.remove(uuid);
+        }
+        setDirty();
+    }
+
+    void fencePending(UUID uuid, String currency) {
+        if (pendingFences.computeIfAbsent(uuid, ignored -> new LinkedHashSet<>()).add(currency)) {
+            setDirty();
+        }
+    }
+
     public PendingResult takePending(UUID uuid) {
         Map<String, Double> values = pending.remove(uuid);
         NotificationFlags notifications = pendingNotifications.remove(uuid);
+        pendingFences.remove(uuid);
         if (values != null || notifications != null) setDirty();
         if (values == null) values = Map.of();
         if (notifications == null) notifications = new NotificationFlags(false, true);
@@ -92,7 +126,7 @@ public final class SellBoxSavedData extends SavedData {
         return pending.containsKey(uuid) && !pending.get(uuid).isEmpty();
     }
 
-    private CompoundTag saveTag() {
+    CompoundTag saveTag() {
         ListTag playerList = new ListTag();
         for (PlayerRecord player : players.values()) {
             CompoundTag entry = new CompoundTag();
@@ -110,6 +144,12 @@ public final class SellBoxSavedData extends SavedData {
             CompoundTag currencies = new CompoundTag();
             player.getValue().forEach(currencies::putDouble);
             entry.put("currencies", currencies);
+            Set<String> fenced = pendingFences.getOrDefault(player.getKey(), Set.of());
+            if (!fenced.isEmpty()) {
+                CompoundTag fences = new CompoundTag();
+                fenced.forEach(currency -> fences.putBoolean(currency, true));
+                entry.put("fencedCurrencies", fences);
+            }
             NotificationFlags notifications = pendingNotifications.getOrDefault(
                     player.getKey(), new NotificationFlags(false, true));
             entry.putBoolean("showActionBarNotification", notifications.showActionBarNotification());

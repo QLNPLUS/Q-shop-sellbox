@@ -18,7 +18,7 @@ public final class SellBoxMenu extends AbstractContainerMenu {
     private UUID owner;
     private String ownerName = "";
     private SellMode sellMode = SellMode.INTERVAL;
-    private int saleIntervalTicks = 1200;
+    private int saleIntervalTicks = SellInterval.DEFAULT_TICKS;
     private boolean showActionBarNotification = true;
     private boolean showChatNotification = true;
     private boolean onlyOwnerCanOpen;
@@ -88,7 +88,7 @@ public final class SellBoxMenu extends AbstractContainerMenu {
                                 boolean showActionBarNotification, boolean showChatNotification,
                                 boolean onlyOwnerCanOpen) {
         this.sellMode = mode == null ? SellMode.INTERVAL : mode;
-        this.saleIntervalTicks = Math.max(20, Math.min(intervalTicks, SellBoxBlockEntity.MAX_INTERVAL_TICKS));
+        this.saleIntervalTicks = SellInterval.clamp(intervalTicks);
         this.showActionBarNotification = showActionBarNotification;
         this.showChatNotification = showChatNotification;
         this.onlyOwnerCanOpen = onlyOwnerCanOpen;

@@ -6,9 +6,13 @@ import com.qshop.sellbox.client.SellBoxTextures;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.components.AbstractButton;
 import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.client.gui.narration.NarrationElementOutput;
+import net.minecraft.client.gui.narration.NarratedElementType;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.input.CharacterEvent;
+import net.minecraft.client.input.InputWithModifiers;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.multiplayer.PlayerInfo;
@@ -17,50 +21,35 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Inventory;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 import org.lwjgl.glfw.GLFW;
 
+import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 public final class SellBoxScreen extends AbstractContainerScreen<SellBoxMenu> {
     private static final int TEXT_COLOR = 0xFFFFFFFF;
+    private static final int BUTTON_TEXT_COLOR = 0xFF252525;
+    private static final int DIMMED_BUTTON_TEXT_COLOR = 0xFF9A9A9A;
+    private static final int INTERVAL_FRAME_Y = 122;
+    private static final int EDIT_BOX_GLYPH_HEIGHT = 8;
     private static final int DARK_TEXT_COLOR = 0xFF555555;
     private static final int ONLINE_COLOR = 0xFF2E8B57;
     private static final int OFFLINE_COLOR = 0xFFC0392B;
     private static final int BUTTON_MIN_WIDTH = 20;
     private static final int BUTTON_HEIGHT = 16;
-
-    private enum IntervalUnit {
-        SECONDS("qshop_sellbox.unit.seconds", 20L),
-        MINUTES("qshop_sellbox.unit.minutes", 20L * 60L),
-        HOURS("qshop_sellbox.unit.hours", 20L * 60L * 60L),
-        GAME_DAYS("qshop_sellbox.unit.game_days", 24000L);
-
-        private final String translationKey;
-        private final long ticks;
-
-        IntervalUnit(String translationKey, long ticks) {
-            this.translationKey = translationKey;
-            this.ticks = ticks;
-        }
-
-        private IntervalUnit next() {
-            IntervalUnit[] values = values();
-            return values[(ordinal() + 1) % values.length];
-        }
-
-        private long toTicks(long amount) {
-            return Math.max(1L, amount) * ticks;
-        }
-
-        private long fromTicks(long ticks) {
-            return Math.max(1L, Math.round((double) ticks / this.ticks));
-        }
-    }
+    private static final int OWNER_ROW_INSET = 8;
+    private static final int TAB_MAX_HEIGHT = 22;
+    private static final int TAB_MIN_HEIGHT = 14;
+    private static final int TAB_GAP = 4;
+    private static final int TAB_PANEL_GAP = 2;
+    private static final List<SellBoxLayoutDebug.Widget> OWNER_CHECKBOXES = List.of(
+            SellBoxLayoutDebug.Widget.ACTION_BAR_NOTIFICATION, SellBoxLayoutDebug.Widget.CHAT_NOTIFICATION,
+            SellBoxLayoutDebug.Widget.OWNER_ONLY_OPEN);
 
     private int tab;
-    private IntervalUnit intervalUnit = IntervalUnit.SECONDS;
+    private final ViewTabButton[] tabButtons = new ViewTabButton[2];
+    private final SellInterval.Editor interval;
     private LayeredEditBox intervalInput;
     private boolean settingsCommitted;
 
@@ -85,48 +74,79 @@ public final class SellBoxScreen extends AbstractContainerScreen<SellBoxMenu> {
         }
     }
 
+    private final class ViewTabButton extends AbstractButton {
+        private final int view;
+
+        private ViewTabButton(int view, int x, int y, int width, int height) {
+            super(x, y, width, height, tabLabel(view));
+            this.view = view;
+        }
+
+        @Override
+        public void onPress(InputWithModifiers input) {
+            setTab(view);
+        }
+
+        @Override
+        protected void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+            boolean selected = tab == view;
+            int x = getX(), y = getY(), w = getWidth(), h = getHeight();
+            SellBoxTextures.viewTab(graphics, x, y, w, h, selected, isHoveredOrFocused(), active);
+            String label = fitText(getMessage().getString(), w - 4);
+            graphics.centeredText(font, label, x + w / 2, y + (h - 8) / 2,
+                    active ? TEXT_COLOR : 0xFF9A9A9A);
+        }
+
+        @Override
+        protected void updateWidgetNarration(NarrationElementOutput output) {
+            defaultButtonNarrationText(output);
+            if (tab == view) {
+                output.add(NarratedElementType.HINT, Component.translatable("qshop_sellbox.tab.selected"));
+            }
+        }
+    }
+
     public SellBoxScreen(SellBoxMenu menu, Inventory inventory, Component title) {
         super(menu, inventory, title, 176, 166);
+        interval = new SellInterval.Editor(menu.saleIntervalTicks());
         inventoryLabelY = 74;
     }
 
     @Override
     protected void init() {
+        boolean restoreIntervalFocus = tab == 1 && intervalInput != null && intervalInput.isFocused();
         super.init();
         leftPos = (width - imageWidth) / 2;
-        topPos = (height - imageHeight) / 2;
-        SellBoxLayoutDebug.beginScreen();
+        int spaceAbove = Math.max(0, height - imageHeight);
+        topPos = Math.max((height - imageHeight) / 2, Math.min(spaceAbove, TAB_MAX_HEIGHT + TAB_PANEL_GAP));
+        SellBoxLayoutDebug.beginScreen(imageWidth - 2 * OWNER_ROW_INSET - claimButtonWidth());
+        for (int view = 0; view < tabButtons.length; view++) {
+            // Registered for keyboard focus and narration; render on the explicit GUI layer below.
+            tabButtons[view] = addWidget(new ViewTabButton(view, tabX(view), tabY(view), tabWidth(), tabHeight()));
+        }
         // Keep the widget slightly inside the 96x12 texture, matching Q-shop's input layout.
         intervalInput = new LayeredEditBox(font, screenX(SellBoxLayoutDebug.Widget.INTERVAL_INPUT, 10),
                 screenY(SellBoxLayoutDebug.Widget.INTERVAL_INPUT, 123), 92, 14,
                 Component.translatable("qshop_sellbox.setting.interval_input"));
-        intervalInput.setMaxLength(9);
-        intervalInput.setFilter(value -> value.matches("\\d*"));
+        intervalInput.setMaxLength(16);
+        intervalInput.setFilter(value -> interval.unit().accepts(value));
         intervalInput.setBordered(false);
         intervalInput.setTextColor(TEXT_COLOR);
         intervalInput.setTextColorUneditable(TEXT_COLOR);
         intervalInput.setCanLoseFocus(true);
-        intervalInput.setValue(Long.toString(intervalUnit.fromTicks(menu.saleIntervalTicks())));
+        intervalInput.setValue(interval.text());
+        intervalInput.setResponder(interval::edit);
         // The input overlaps the player inventory's second row on the item tab.
         // Keep it out of the widget hit-test tree until the settings tab is active.
         intervalInput.setVisible(tab == 1);
         addRenderableWidget(intervalInput);
+        if (restoreIntervalFocus) setFocused(intervalInput);
     }
 
     @Override
     public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
         graphics.fill(0, 0, this.width, this.height, 0x66000000);
-        // Match CreativeModeInventoryScreen: unselected top tabs are behind the panel.
-        for (int page = 0; page < 2; page++) {
-            if (page != tab) {
-                SellBoxTextures.tab(graphics, tabX(page), tabY(page), page, false);
-            }
-        }
-        if (tab == 0) {
-            SellBoxTextures.background(graphics, leftPos, topPos);
-        } else {
-            SellBoxTextures.ownerBackground(graphics, leftPos, topPos);
-        }
+        if (tab == 0) SellBoxTextures.background(graphics, leftPos, topPos);
     }
 
     @Override
@@ -142,7 +162,7 @@ public final class SellBoxScreen extends AbstractContainerScreen<SellBoxMenu> {
                     layoutY(SellBoxLayoutDebug.Widget.ITEM_INVENTORY, inventoryLabelY - 1),
                     DARK_TEXT_COLOR, false);
         } else {
-            drawText(graphics, Component.translatable("qshop_sellbox.tab.owner"), 8, 6, TEXT_COLOR);
+            drawText(graphics, Component.translatable("qshop_sellbox.tab.settings"), 8, 6, TEXT_COLOR);
         }
     }
 
@@ -150,88 +170,62 @@ public final class SellBoxScreen extends AbstractContainerScreen<SellBoxMenu> {
     public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
         SellBoxEmiCompat.setSettingsSuppressed(tab == 1);
         syncIntervalInputPosition();
-        if (tab == 0) {
-            // Keep the vanilla container path on the item page, including item tooltips.
-            super.extractRenderState(graphics, mouseX, mouseY, partialTick);
-        }
+        syncTabPositions();
+        if (tab == 0) super.extractRenderState(graphics, mouseX, mouseY, partialTick);
 
-        // The settings page draws its own opaque page on a later stratum.
         graphics.nextStratum();
         if (tab == 1) {
+            SellBoxTextures.ownerBackground(graphics, leftPos, topPos);
             renderOwnerPage(graphics, mouseX, mouseY);
         }
-        renderSelectedTab(graphics);
+        for (ViewTabButton button : tabButtons) button.extractRenderState(graphics, mouseX, mouseY, partialTick);
 
         if (tab == 1 && intervalInput != null) {
             graphics.nextStratum();
+            graphics.pose().pushMatrix();
+            int textY = screenY(SellBoxLayoutDebug.Widget.INTERVAL_INPUT, INTERVAL_FRAME_Y)
+                    + (SellBoxTextures.INPUT_HEIGHT - EDIT_BOX_GLYPH_HEIGHT) / 2;
+            graphics.pose().translate(0, textY - intervalInput.getY());
             intervalInput.renderManually(graphics, mouseX, mouseY, partialTick);
+            graphics.pose().popMatrix();
         }
 
-        if (tab == 1 && menu.owner() != null
-                && inside(mouseX, mouseY,
-                screenX(SellBoxLayoutDebug.Widget.OWNER_AVATAR, 8),
-                screenY(SellBoxLayoutDebug.Widget.OWNER_AVATAR, 20), 160, 20)) {
-            graphics.setTooltipForNextFrame(
-                    Component.literal("UUID: " + menu.owner()), mouseX, mouseY);
-        }
-
+        if (tab == 1) renderOwnerTooltips(graphics, mouseX, mouseY);
         if (tab == 0) {
-            // Render after the custom tab layer so item tooltips cannot be covered by it.
             graphics.nextStratum();
             super.extractTooltip(graphics, mouseX, mouseY);
         }
-
         renderDebugOverlay(graphics, mouseX, mouseY);
     }
 
     @Override
     protected void extractTooltip(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
-        // Rendered from extractRenderState after the custom tab layer instead.
+        // Extracted after the manually drawn tab layer, preserving native item tooltips.
     }
 
-    private void renderSelectedTab(GuiGraphicsExtractor graphics) {
-        int x = tabX(tab);
-        SellBoxTextures.tab(graphics, x, tabY(tab), tab, true);
-        for (int page = 0; page < 2; page++) {
-            graphics.item(tabIcon(page), tabX(page) + 5, tabY(page) + 8);
-        }
-    }
-
-    private ItemStack tabIcon(int page) {
-        return page == 0 ? SellBoxMod.SELL_BOX_ITEM.get().getDefaultInstance()
-                : new ItemStack(Items.PLAYER_HEAD);
+    private static Component tabLabel(int view) {
+        return Component.translatable(view == 0 ? "qshop_sellbox.tab.items" : "qshop_sellbox.tab.settings");
     }
 
     private void renderOwnerPage(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
-        drawText(graphics, Component.translatable("qshop_sellbox.tab.owner"),
+        drawText(graphics, Component.translatable("qshop_sellbox.tab.settings"),
                 screenX(SellBoxLayoutDebug.Widget.OWNER_TITLE, 8),
                 screenY(SellBoxLayoutDebug.Widget.OWNER_TITLE, 6), TEXT_COLOR);
 
         drawAvatar(graphics,
-                screenX(SellBoxLayoutDebug.Widget.OWNER_AVATAR, 8),
+                screenX(SellBoxLayoutDebug.Widget.OWNER_AVATAR, OWNER_ROW_INSET),
                 screenY(SellBoxLayoutDebug.Widget.OWNER_AVATAR, 20), menu.owner());
-        String name = menu.owner() == null || menu.ownerName().isBlank()
-                ? Component.translatable("qshop_sellbox.owner.none").getString() : menu.ownerName();
-        String displayName = trim(name, 13);
-        int nameX = screenX(SellBoxLayoutDebug.Widget.OWNER_INFO, 34);
-        int nameY = screenY(SellBoxLayoutDebug.Widget.OWNER_INFO, 24);
-        drawText(graphics, displayName, nameX, nameY, TEXT_COLOR);
-        boolean online = menu.owner() != null && Minecraft.getInstance().getConnection() != null
-                && Minecraft.getInstance().getConnection().getPlayerInfo(menu.owner()) != null;
-        String status = Component.translatable(online
-                ? "qshop_sellbox.owner.online" : "qshop_sellbox.owner.offline").getString();
-        int statusX = Math.min(nameX + font.width(displayName) + 5, leftPos + 116);
-        drawText(graphics, status, statusX, nameY,
+        // Fit owner details inside the avatar row without drawing beneath the Claim hitbox.
+        DebugBounds info = ownerInfoBounds();
+        drawText(graphics, fitText(ownerName().getString(), info.width()), info.x(), info.y(), TEXT_COLOR);
+        boolean online = ownerOnline();
+        Component status = ownerStatus(online);
+        drawText(graphics, fitText(status.getString(), info.width()), info.x(), info.y() + font.lineHeight + 1,
                 online ? ONLINE_COLOR : OFFLINE_COLOR);
 
-        int ownerButtonX = screenX(SellBoxLayoutDebug.Widget.OWNER_BUTTON, 8);
-        int ownerButtonY = screenY(SellBoxLayoutDebug.Widget.OWNER_BUTTON, 45);
-        Component ownerLabel = Component.translatable("qshop_sellbox.owner.claim");
-        int ownerButtonWidth = buttonWidth(ownerLabel, BUTTON_MIN_WIDTH, imageWidth - 16);
-        drawButton(graphics, ownerButtonX, ownerButtonY,
-                ownerLabel, ownerButtonWidth,
-                inside(mouseX, mouseY, ownerButtonX, ownerButtonY,
-                        ownerButtonWidth, BUTTON_HEIGHT));
+        DebugBounds claim = claimButtonBounds();
+        drawButton(graphics, claim.x(), claim.y(), claimLabel(), claim.width(),
+                inside(mouseX, mouseY, claim.x(), claim.y(), claim.width(), claim.height()));
 
         drawText(graphics, Component.translatable("qshop_sellbox.setting.mode"),
                 screenX(SellBoxLayoutDebug.Widget.MODE_LABEL, 8),
@@ -258,36 +252,110 @@ public final class SellBoxScreen extends AbstractContainerScreen<SellBoxMenu> {
         drawText(graphics, Component.translatable("qshop_sellbox.setting.interval"),
                 intervalLabelX, intervalLabelY, TEXT_COLOR);
         int inputX = screenX(SellBoxLayoutDebug.Widget.INTERVAL_INPUT, 8);
-        int inputY = screenY(SellBoxLayoutDebug.Widget.INTERVAL_INPUT, 122);
+        int inputY = screenY(SellBoxLayoutDebug.Widget.INTERVAL_INPUT, INTERVAL_FRAME_Y);
         SellBoxTextures.input(graphics, inputX, inputY,
                 intervalInput != null && intervalInput.isFocused());
-        Component unitLabel = Component.translatable(intervalUnit.translationKey);
+        Component unitLabel = Component.translatable(interval.unit().translationKey);
         int unitButtonWidth = buttonWidth(unitLabel, BUTTON_MIN_WIDTH, imageWidth - 112);
         int unitButtonX = screenX(SellBoxLayoutDebug.Widget.INTERVAL_UNIT, 104);
         int unitButtonY = screenY(SellBoxLayoutDebug.Widget.INTERVAL_UNIT, 120);
-        SellBoxTextures.button(graphics, unitButtonX, unitButtonY, unitButtonWidth, BUTTON_HEIGHT,
-                inside(mouseX, mouseY, unitButtonX, unitButtonY, unitButtonWidth, BUTTON_HEIGHT), true);
-        drawButtonLabel(graphics, unitLabel, unitButtonX, unitButtonY,
-                unitButtonWidth, BUTTON_HEIGHT);
+        drawButton(graphics, unitButtonX, unitButtonY, unitLabel, unitButtonWidth,
+                inside(mouseX, mouseY, unitButtonX, unitButtonY, unitButtonWidth, BUTTON_HEIGHT));
 
         drawCheckboxRow(graphics, mouseX, mouseY, SellBoxLayoutDebug.Widget.ACTION_BAR_NOTIFICATION,
-                Component.translatable("qshop_sellbox.setting.action_bar"),
                 menu.showActionBarNotification());
         drawCheckboxRow(graphics, mouseX, mouseY, SellBoxLayoutDebug.Widget.CHAT_NOTIFICATION,
-                Component.translatable("qshop_sellbox.setting.chat"),
                 menu.showChatNotification());
         drawCheckboxRow(graphics, mouseX, mouseY, SellBoxLayoutDebug.Widget.OWNER_ONLY_OPEN,
-                Component.translatable("qshop_sellbox.setting.owner_only_open"),
                 menu.onlyOwnerCanOpen());
     }
 
     private void drawCheckboxRow(GuiGraphicsExtractor graphics, int mouseX, int mouseY,
-                                 SellBoxLayoutDebug.Widget widget, Component label, boolean checked) {
+                                 SellBoxLayoutDebug.Widget widget, boolean checked) {
         int x = screenX(widget, 8);
         int y = screenY(widget, checkboxNormalY(widget));
         boolean hovered = inside(mouseX, mouseY, x, y, imageWidth - 16, 12);
         SellBoxTextures.checkbox(graphics, x, y, checked, hovered);
-        drawText(graphics, label, x + 16, y + 2, TEXT_COLOR);
+        String label = checkboxLabel(widget).getString();
+        drawText(graphics, fitText(label, ownerRightEdge() - x - 16), x + 16, y + 2, TEXT_COLOR);
+    }
+
+    private void renderOwnerTooltips(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
+        DebugBounds info = ownerInfoBounds();
+        if (menu.owner() != null && (inside(mouseX, mouseY, info.x(), info.y(), info.width(), info.height())
+                || inside(mouseX, mouseY, screenX(SellBoxLayoutDebug.Widget.OWNER_AVATAR, OWNER_ROW_INSET),
+                        screenY(SellBoxLayoutDebug.Widget.OWNER_AVATAR, 20), 20, 20))) {
+            graphics.setTooltipForNextFrame(font, List.of(ownerName(), ownerStatus(ownerOnline()),
+                    Component.translatable("qshop_sellbox.owner.uuid", menu.owner().toString())),
+                    Optional.empty(), mouseX, mouseY);
+            return;
+        }
+        for (SellBoxLayoutDebug.Widget widget : OWNER_CHECKBOXES) {
+            int x = screenX(widget, 8);
+            int y = screenY(widget, checkboxNormalY(widget));
+            if (!inside(mouseX, mouseY, x, y, imageWidth - 16, 12)) continue;
+            Component label = checkboxLabel(widget);
+            if (widget == SellBoxLayoutDebug.Widget.OWNER_ONLY_OPEN) {
+                label = Component.translatable("qshop_sellbox.setting.owner_only_open");
+            } else if (font.width(label) <= ownerRightEdge() - x - 16) {
+                return;
+            }
+            graphics.setTooltipForNextFrame(font, label, mouseX, mouseY);
+            return;
+        }
+    }
+
+    private Component ownerName() {
+        return menu.owner() == null || menu.ownerName().isBlank()
+                ? Component.translatable("qshop_sellbox.owner.none")
+                : Component.literal(menu.ownerName());
+    }
+
+    private boolean ownerOnline() {
+        return menu.owner() != null && minecraft != null && minecraft.getConnection() != null
+                && minecraft.getConnection().getPlayerInfo(menu.owner()) != null;
+    }
+
+    private static Component ownerStatus(boolean online) {
+        return Component.translatable(online ? "qshop_sellbox.owner.online" : "qshop_sellbox.owner.offline");
+    }
+
+    private int ownerRightEdge() {
+        return leftPos + imageWidth - OWNER_ROW_INSET;
+    }
+
+    private static Component claimLabel() {
+        return Component.translatable("qshop_sellbox.owner.claim");
+    }
+
+    private int claimButtonWidth() {
+        return buttonWidth(claimLabel(), BUTTON_MIN_WIDTH, imageWidth - 2 * OWNER_ROW_INSET);
+    }
+
+    private DebugBounds claimButtonBounds() {
+        return new DebugBounds(screenX(SellBoxLayoutDebug.Widget.OWNER_BUTTON, OWNER_ROW_INSET),
+                screenY(SellBoxLayoutDebug.Widget.OWNER_BUTTON, 45), claimButtonWidth(), BUTTON_HEIGHT);
+    }
+
+    private DebugBounds ownerInfoBounds() {
+        int x = screenX(SellBoxLayoutDebug.Widget.OWNER_INFO, 34);
+        int y = screenY(SellBoxLayoutDebug.Widget.OWNER_INFO, 24);
+        int height = font.lineHeight * 2 + 1;
+        int right = ownerRightEdge();
+        DebugBounds claim = claimButtonBounds();
+        if (claim.y() < y + height && claim.y() + claim.height() > y && claim.x() + claim.width() > x) {
+            right = Math.min(right, claim.x() - 6);
+        }
+        return new DebugBounds(x, y, Math.max(0, right - x), height);
+    }
+
+    private static Component checkboxLabel(SellBoxLayoutDebug.Widget widget) {
+        return Component.translatable(switch (widget) {
+            case ACTION_BAR_NOTIFICATION -> "qshop_sellbox.setting.action_bar";
+            case CHAT_NOTIFICATION -> "qshop_sellbox.setting.chat";
+            case OWNER_ONLY_OPEN -> "qshop_sellbox.setting.owner_only_open.short";
+            default -> throw new IllegalArgumentException("Not a checkbox row: " + widget);
+        });
     }
 
     private static int checkboxNormalY(SellBoxLayoutDebug.Widget widget) {
@@ -302,21 +370,22 @@ public final class SellBoxScreen extends AbstractContainerScreen<SellBoxMenu> {
     private void drawButton(GuiGraphicsExtractor graphics, int x, int y, Component label,
                             int width, boolean hovered) {
         SellBoxTextures.button(graphics, x, y, width, BUTTON_HEIGHT, hovered, true);
-        drawButtonLabel(graphics, label, x, y, width, BUTTON_HEIGHT);
+        drawButtonLabel(graphics, label, x, y, width, BUTTON_HEIGHT, BUTTON_TEXT_COLOR);
     }
 
     private void drawSegment(GuiGraphicsExtractor graphics, int x, int y, Component label,
                              int width, boolean selected, boolean hovered) {
-        SellBoxTextures.button(graphics, x, y, width, BUTTON_HEIGHT, hovered, selected);
-        drawButtonLabel(graphics, label, x, y, width, BUTTON_HEIGHT);
+        // Dimmed means unselected, not unavailable. Both modes still respond to clicks.
+        SellBoxTextures.choiceButton(graphics, x, y, width, BUTTON_HEIGHT, selected, hovered, true);
+        drawButtonLabel(graphics, label, x, y, width, BUTTON_HEIGHT,
+                selected || hovered ? BUTTON_TEXT_COLOR : DIMMED_BUTTON_TEXT_COLOR);
     }
 
     private void drawButtonLabel(GuiGraphicsExtractor graphics, Component label,
-                                 int x, int y, int width, int height) {
-        int maxTextWidth = Math.max(1, width - 8);
-        String text = font.plainSubstrByWidth(label.getString(), maxTextWidth);
-        drawCenteredText(graphics, text, x + width / 2,
-                y + Math.max(0, (height - font.lineHeight) / 2), TEXT_COLOR);
+                                 int x, int y, int width, int height, int color) {
+        String text = fitText(label.getString(), width - 6);
+        graphics.text(font, text, x + (width - font.width(text)) / 2,
+                y + (height - font.lineHeight) / 2 + 1, color, false);
     }
 
     private int buttonWidth(Component label, int minimum, int maximum) {
@@ -357,7 +426,7 @@ public final class SellBoxScreen extends AbstractContainerScreen<SellBoxMenu> {
     }
 
     private void sendSettings(SellMode mode, int intervalTicks) {
-        int normalized = Math.max(20, Math.min(intervalTicks, SellBoxBlockEntity.MAX_INTERVAL_TICKS));
+        int normalized = SellInterval.clamp(intervalTicks);
         menu.setSettingsData(mode, normalized, menu.showActionBarNotification(),
                 menu.showChatNotification(), menu.onlyOwnerCanOpen());
         SellBoxNetwork.sendSettings(menu.pos(), mode, normalized,
@@ -365,37 +434,27 @@ public final class SellBoxScreen extends AbstractContainerScreen<SellBoxMenu> {
                 menu.onlyOwnerCanOpen());
     }
 
-    private int readIntervalTicks() {
-        if (intervalInput == null) return menu.saleIntervalTicks();
-        String value = intervalInput.getValue().trim();
-        long amount;
-        try {
-            amount = value.isEmpty() ? 1L : Long.parseLong(value);
-        } catch (NumberFormatException ignored) {
-            amount = 1L;
-        }
-        return (int) Math.min(intervalUnit.toTicks(amount), SellBoxBlockEntity.MAX_INTERVAL_TICKS);
-    }
-
     private void commitSettings() {
         if (settingsCommitted) return;
         settingsCommitted = true;
-        sendSettings(menu.sellMode(), readIntervalTicks());
-    }
-
-    private void updateIntervalInputFromTicks(int ticks) {
-        if (intervalInput != null && !intervalInput.isFocused()) {
-            intervalInput.setValue(Long.toString(intervalUnit.fromTicks(ticks)));
-        }
+        sendSettings(menu.sellMode(), interval.ticks());
     }
 
     public void refreshIntervalInput() {
-        updateIntervalInputFromTicks(menu.saleIntervalTicks());
+        interval.refresh(menu.saleIntervalTicks());
+        syncIntervalText();
+    }
+
+    private void syncIntervalText() {
+        if (intervalInput != null && !intervalInput.getValue().equals(interval.text())) {
+            intervalInput.setValue(interval.text());
+        }
     }
 
     private void cycleIntervalUnit() {
-        intervalUnit = intervalUnit.next();
-        if (intervalInput != null) intervalInput.setFocused(false);
+        interval.cycle();
+        unfocusIntervalInput();
+        syncIntervalText();
     }
 
     private void setTab(int nextTab) {
@@ -404,8 +463,14 @@ public final class SellBoxScreen extends AbstractContainerScreen<SellBoxMenu> {
         SellBoxLayoutDebug.ensureSelected(tab);
         if (intervalInput != null) {
             intervalInput.setVisible(nextTab == 1);
-            if (nextTab != 1) intervalInput.setFocused(false);
+            if (nextTab != 1) unfocusIntervalInput();
         }
+    }
+
+    private void unfocusIntervalInput() {
+        if (intervalInput == null) return;
+        if (getFocused() == intervalInput) setFocused(null);
+        else intervalInput.setFocused(false);
     }
 
     private int layoutX(SellBoxLayoutDebug.Widget widget, int normalX) {
@@ -427,13 +492,31 @@ public final class SellBoxScreen extends AbstractContainerScreen<SellBoxMenu> {
     private int tabX(int page) {
         SellBoxLayoutDebug.Widget widget = page == 0
                 ? SellBoxLayoutDebug.Widget.TAB_ITEMS : SellBoxLayoutDebug.Widget.TAB_OWNER;
-        return screenX(widget, page * 27);
+        return screenX(widget, TAB_GAP + page * (tabWidth() + TAB_GAP));
     }
 
     private int tabY(int page) {
         SellBoxLayoutDebug.Widget widget = page == 0
                 ? SellBoxLayoutDebug.Widget.TAB_ITEMS : SellBoxLayoutDebug.Widget.TAB_OWNER;
-        return screenY(widget, -28);
+        return screenY(widget, Math.max(-topPos, -tabHeight() - TAB_PANEL_GAP));
+    }
+
+    private int tabWidth() {
+        return (imageWidth - 3 * TAB_GAP) / 2;
+    }
+
+    private int tabHeight() {
+        return Mth.clamp(height - imageHeight - TAB_PANEL_GAP, TAB_MIN_HEIGHT, TAB_MAX_HEIGHT);
+    }
+
+    private void syncTabPositions() {
+        for (int view = 0; view < tabButtons.length; view++) {
+            ViewTabButton button = tabButtons[view];
+            if (button != null) {
+                button.setX(tabX(view));
+                button.setY(tabY(view));
+            }
+        }
     }
 
     private void syncIntervalInputPosition() {
@@ -459,17 +542,13 @@ public final class SellBoxScreen extends AbstractContainerScreen<SellBoxMenu> {
                     font.width(Component.translatable("container.inventory")), font.lineHeight);
             case TAB_ITEMS, TAB_OWNER -> {
                 int page = widget == SellBoxLayoutDebug.Widget.TAB_ITEMS ? 0 : 1;
-                yield new DebugBounds(tabX(page), tabY(page), 26, 32);
+                yield new DebugBounds(tabX(page), tabY(page), tabWidth(), tabHeight());
             }
             case OWNER_TITLE -> new DebugBounds(screenX(widget, 8), screenY(widget, 6),
-                    font.width(Component.translatable("qshop_sellbox.tab.owner")), font.lineHeight);
-            case OWNER_AVATAR -> new DebugBounds(screenX(widget, 8), screenY(widget, 20), 20, 20);
-            case OWNER_INFO -> new DebugBounds(screenX(widget, 34), screenY(widget, 24), 120, font.lineHeight);
-            case OWNER_BUTTON -> {
-                Component label = Component.translatable("qshop_sellbox.owner.claim");
-                yield new DebugBounds(screenX(widget, 8), screenY(widget, 45),
-                        buttonWidth(label, BUTTON_MIN_WIDTH, imageWidth - 16), BUTTON_HEIGHT);
-            }
+                    font.width(Component.translatable("qshop_sellbox.tab.settings")), font.lineHeight);
+            case OWNER_AVATAR -> new DebugBounds(screenX(widget, OWNER_ROW_INSET), screenY(widget, 20), 20, 20);
+            case OWNER_INFO -> ownerInfoBounds();
+            case OWNER_BUTTON -> claimButtonBounds();
             case MODE_LABEL -> new DebugBounds(screenX(widget, 8), screenY(widget, 69),
                     font.width(Component.translatable("qshop_sellbox.setting.mode")), font.lineHeight);
             case MODE_INTERVAL, MODE_CLOSED_GUI -> {
@@ -484,7 +563,7 @@ public final class SellBoxScreen extends AbstractContainerScreen<SellBoxMenu> {
                     font.width(Component.translatable("qshop_sellbox.setting.interval")), font.lineHeight);
             case INTERVAL_INPUT -> new DebugBounds(screenX(widget, 8), screenY(widget, 122), 96, 14);
             case INTERVAL_UNIT -> {
-                Component unit = Component.translatable(intervalUnit.translationKey);
+                Component unit = Component.translatable(interval.unit().translationKey);
                 yield new DebugBounds(screenX(widget, 104), screenY(widget, 120),
                         buttonWidth(unit, BUTTON_MIN_WIDTH, imageWidth - 112), BUTTON_HEIGHT);
             }
@@ -506,7 +585,8 @@ public final class SellBoxScreen extends AbstractContainerScreen<SellBoxMenu> {
     }
 
     private void drawCenteredText(GuiGraphicsExtractor graphics, Component text, int x, int y, int color) {
-        graphics.centeredText(font, text, x, y, color);
+        int halfWidth = font.width(text) / 2;
+        graphics.text(font, text, x - halfWidth, y, color, true);
     }
 
     private void drawCenteredText(GuiGraphicsExtractor graphics, String text, int x, int y, int color) {
@@ -515,24 +595,22 @@ public final class SellBoxScreen extends AbstractContainerScreen<SellBoxMenu> {
 
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
-        double mouseX = event.x();
-        double mouseY = event.y();
+        double mouseX = event.x(), mouseY = event.y();
         int button = event.button();
         syncIntervalInputPosition();
         if (button != 0) {
             // Keep vanilla slot handling, including middle-click clone, on the item page.
             return tab == 0 ? super.mouseClicked(event, doubleClick) : true;
         }
-        if (inside(mouseX, mouseY, tabX(0), tabY(0), 26, 32)) {
-            setTab(0);
-            return true;
-        }
-        if (inside(mouseX, mouseY, tabX(1), tabY(1), 26, 32)) {
-            setTab(1);
-            return true;
+        syncTabPositions();
+        for (ViewTabButton tabButton : tabButtons) {
+            if (tabButton.mouseClicked(event, doubleClick)) {
+                setFocused(tabButton);
+                return true;
+            }
         }
         if (tab == 1) {
-            Component unitLabel = Component.translatable(intervalUnit.translationKey);
+            Component unitLabel = Component.translatable(interval.unit().translationKey);
             int unitButtonWidth = buttonWidth(unitLabel, BUTTON_MIN_WIDTH, imageWidth - 112);
             int unitButtonX = screenX(SellBoxLayoutDebug.Widget.INTERVAL_UNIT, 104);
             int unitButtonY = screenY(SellBoxLayoutDebug.Widget.INTERVAL_UNIT, 120);
@@ -544,14 +622,10 @@ public final class SellBoxScreen extends AbstractContainerScreen<SellBoxMenu> {
                     && !inside(mouseX, mouseY,
                     screenX(SellBoxLayoutDebug.Widget.INTERVAL_INPUT, 8),
                     screenY(SellBoxLayoutDebug.Widget.INTERVAL_INPUT, 122), 96, 12)) {
-                intervalInput.setFocused(false);
+                unfocusIntervalInput();
             }
-            Component ownerLabel = Component.translatable("qshop_sellbox.owner.claim");
-            int ownerButtonWidth = buttonWidth(ownerLabel, BUTTON_MIN_WIDTH, imageWidth - 16);
-            int ownerButtonX = screenX(SellBoxLayoutDebug.Widget.OWNER_BUTTON, 8);
-            int ownerButtonY = screenY(SellBoxLayoutDebug.Widget.OWNER_BUTTON, 45);
-            if (inside(mouseX, mouseY, ownerButtonX, ownerButtonY,
-                    ownerButtonWidth, BUTTON_HEIGHT)) {
+            DebugBounds claim = claimButtonBounds();
+            if (inside(mouseX, mouseY, claim.x(), claim.y(), claim.width(), claim.height())) {
                 SellBoxNetwork.sendClaimOwner(menu.pos());
                 return true;
             }
@@ -606,7 +680,7 @@ public final class SellBoxScreen extends AbstractContainerScreen<SellBoxMenu> {
                 return true;
             }
             if (intervalInput != null && intervalInput.mouseClicked(event, doubleClick)) {
-                intervalInput.setFocused(true);
+                setFocused(intervalInput);
                 return true;
             }
             return true;
@@ -644,10 +718,18 @@ public final class SellBoxScreen extends AbstractContainerScreen<SellBoxMenu> {
         }
         if (tab == 1 && intervalInput != null && intervalInput.isFocused()) {
             if (keyCode == 257 || keyCode == 335) {
-                intervalInput.setFocused(false);
+                unfocusIntervalInput();
                 return true;
             }
             if (intervalInput.keyPressed(event)) return true;
+        }
+        if (getFocused() instanceof ViewTabButton focused
+                && (keyCode == GLFW.GLFW_KEY_LEFT || keyCode == GLFW.GLFW_KEY_RIGHT)) {
+            int direction = keyCode == GLFW.GLFW_KEY_LEFT ? -1 : 1;
+            int next = Mth.clamp(focused.view + direction, 0, tabButtons.length - 1);
+            setTab(next);
+            setFocused(tabButtons[next]);
+            return true;
         }
         return super.keyPressed(event);
     }
@@ -670,15 +752,33 @@ public final class SellBoxScreen extends AbstractContainerScreen<SellBoxMenu> {
 
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double deltaX, double deltaY) {
+        if (deltaY != 0 && !SellBoxLayoutDebug.isEnabled()) {
+            syncTabPositions();
+            for (ViewTabButton button : tabButtons) {
+                if (button.isMouseOver(mouseX, mouseY)) {
+                    int next = Mth.clamp(tab + (deltaY < 0 ? 1 : -1), 0, tabButtons.length - 1);
+                    if (next != tab) {
+                        setTab(next);
+                        if (getFocused() instanceof ViewTabButton) setFocused(tabButtons[next]);
+                        return true;
+                    }
+                    break;
+                }
+            }
+        }
         return super.mouseScrolled(mouseX, mouseY, deltaX, deltaY);
     }
 
-    private String trim(String value, int max) {
-        if (value == null) return "";
-        return value.length() <= max ? value : value.substring(0, Math.max(0, max - 1)) + "...";
+    private String fitText(String value, int width) {
+        if (width <= 0) return "";
+        if (font.width(value) <= width) return value;
+        int ellipsisWidth = font.width("…");
+        return width < ellipsisWidth ? font.plainSubstrByWidth(value, width)
+                : font.plainSubstrByWidth(value, width - ellipsisWidth) + "…";
     }
 
     private static boolean inside(double mouseX, double mouseY, int x, int y, int width, int height) {
         return mouseX >= x && mouseX < x + width && mouseY >= y && mouseY < y + height;
     }
+
 }

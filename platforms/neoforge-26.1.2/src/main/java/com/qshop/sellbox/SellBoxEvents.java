@@ -10,10 +10,13 @@ import net.neoforged.neoforge.event.server.ServerStartingEvent;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 
-import java.util.Map;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 @EventBusSubscriber(modid = SellBoxMod.MODID)
 public final class SellBoxEvents {
+    private static final Logger LOGGER = LoggerFactory.getLogger(SellBoxEvents.class);
+
     private SellBoxEvents() {}
 
     @SubscribeEvent
@@ -39,11 +42,35 @@ public final class SellBoxEvents {
     @SubscribeEvent
     public static void onPlayerLoggedIn(PlayerEvent.PlayerLoggedInEvent event) {
         if (!(event.getEntity() instanceof ServerPlayer player)) return;
-        SellBoxSavedData data = SellBoxSavedData.get(player.level().getServer());
-        data.recordPlayer(player.getUUID(), player.getGameProfile().name());
-        SellBoxSavedData.PendingResult pending = data.takePending(player.getUUID());
+        var server = player.level().getServer();
+        var uuid = player.getUUID();
+        SellBoxSavedData data = SellBoxSavedData.get(server);
+        data.recordPlayer(uuid, player.getGameProfile().name());
+        SellBoxSavedData.PendingResult pending = data.pendingSnapshot(uuid);
+        var currency = QShopAddonApi.currency();
         for (var entry : pending.earnings().entrySet()) {
-            QShopAddonApi.currency().deposit(player, entry.getKey(), entry.getValue(),
+            String id = entry.getKey();
+            double amount = entry.getValue();
+            if (CurrencyRegistry.get(id) == null) continue;
+            SellBoxCredit.Receipt receipt = SellBoxCredit.settle(new SellBoxCredit.Wallet() {
+                public double balance() { return currency.getBalance(server, uuid, id); }
+                public double deposit(double value) {
+                    return currency.deposit(server, uuid, id, value, SellBoxSaleService.SOURCE, null, false);
+                }
+                public double restore(double balance) {
+                    return currency.set(server, uuid, id, balance, SellBoxSaleService.SOURCE, null, false);
+                }
+            }, amount, CurrencyRegistry.decimalsOf(id));
+            if (receipt.status() == SellBoxCredit.Status.UNCONFIRMED) {
+                data.fencePending(uuid, id);
+                LOGGER.error("Sell Box: ambiguous migrated wallet credit for {} ({}); pending claim retained and fenced", uuid, id);
+                continue;
+            }
+            if (receipt.status() != SellBoxCredit.Status.CREDITED) continue;
+            data.commitPending(uuid, id, amount);
+            net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(new com.qshop.api.CurrencyChangedEvent(
+                    player, uuid, id, receipt.before(), receipt.after(), SellBoxSaleService.SOURCE, null));
+            com.qshop.kubejs.QShopCurrencyEvents.post(player, id, receipt.before(), receipt.after(),
                     SellBoxSaleService.SOURCE, null);
             net.minecraft.network.chat.Component message = net.minecraft.network.chat.Component.translatable(
                     "qshop_sellbox.message.synced", format(entry.getValue()),
