@@ -1,6 +1,5 @@
 package com.qshop.sellbox;
 
-import com.mojang.blaze3d.systems.RenderSystem;
 import com.qshop.sellbox.client.SellBoxEmiCompat;
 import com.qshop.sellbox.client.SellBoxClientNetwork;
 import com.qshop.sellbox.client.SellBoxLayoutDebug;
@@ -10,11 +9,12 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractButton;
 import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.client.gui.components.PlayerFaceRenderer;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.narration.NarratedElementType;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.multiplayer.PlayerInfo;
-import net.minecraft.client.renderer.GameRenderer;
+import net.minecraft.client.resources.DefaultPlayerSkin;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
@@ -435,16 +435,15 @@ public final class SellBoxScreen extends AbstractContainerScreen<SellBoxMenu> {
     }
 
     private void drawAvatar(GuiGraphics graphics, int x, int y, UUID owner) {
-        ResourceLocation skin = new ResourceLocation(
-                "minecraft", "textures/entity/steve.png");
-        if (owner != null && Minecraft.getInstance().getConnection() != null) {
-            PlayerInfo info = Minecraft.getInstance().getConnection().getPlayerInfo(owner);
+        ResourceLocation skin = owner == null
+                ? DefaultPlayerSkin.getDefaultSkin()
+                : DefaultPlayerSkin.getDefaultSkin(owner);
+        var connection = Minecraft.getInstance().getConnection();
+        if (owner != null && connection != null) {
+            PlayerInfo info = connection.getPlayerInfo(owner);
             if (info != null) skin = info.getSkinLocation();
         }
-        RenderSystem.setShader(GameRenderer::getPositionTexShader);
-        RenderSystem.setShaderTexture(0, skin);
-        graphics.blit(skin, x, y, 20, 20, 8, 8, 8, 8, 64, 64);
-        graphics.blit(skin, x, y, 20, 20, 40, 8, 8, 8, 64, 64);
+        PlayerFaceRenderer.draw(graphics, skin, x, y, 20);
     }
 
     private void sendSettings(SellMode mode, int intervalTicks) {
