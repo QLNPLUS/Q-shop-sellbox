@@ -11,17 +11,27 @@ Install the matching QShop mod alongside it.
 | `platforms/neoforge-26.1.2` | 25 | Legacy Sell Box `3d32a0e4f92d5f64d61da4d0ad09b0135b034bc5`, ported to the new core and accepted feature model |
 | `platforms/fabric-1.20.1` | 17 | New official-Mojang-mappings Fabric module, based on the accepted Forge 1.20.1 behavior |
 
-From a module, use its own wrapper and the exact QShop artifact for that loader:
+From each module directory, use its own wrapper and the exact QShop artifact
+for that loader:
 
-```bash
-bash ./gradlew check build smokeTest -Pqshop_jar=/absolute/path/to/matching-qshop.jar
-```
+| Target | Gradle tasks |
+| --- | --- |
+| Forge 1.20.1 | check build smokeTest reobfJar |
+| NeoForge 1.21.1 | check build smokeTest |
+| NeoForge 26.1.2 | check build smokeTest |
+| Fabric 1.20.1 | check build remapJar |
 
-Forge also uses `reobfJar`; Fabric uses Loom `remapJar` (built by `build`).
-Use the corresponding JAVA_HOME and `gradlew.bat` on Windows. The newest
-platform modules target QShop 2.3.0; older modules keep their declared QShop
-compatibility. See individual tests and release notes before distribution.
-No release or publication workflow is enabled on this integration branch.
+Append -Pqshop_jar=/absolute/path/to/matching-qshop.jar to the corresponding
+bash ./gradlew command. Use the corresponding JAVA_HOME and gradlew.bat on
+Windows. The newest platform modules target QShop 2.3.x; older modules keep
+their declared QShop compatibility. No release or publication workflow is
+enabled on this integration branch.
+
+Fabric uses config/qshop_sellbox.json (not the Forge/NeoForge TOML) and the
+native Fabric API hopper/transfer path. Forge/NeoForge KubeJS hooks are not
+advertised on this Fabric module. Jade is optional; latest tick and whole-second
+display rules do not affect the actual sale cadence. See docs/neo26-compatibility.md
+for the native legacy-world upgrade scope.
 
 The common tree owns the exact interval editor, sale-credit checks, owner/rule
 policy, and GUI/block assets. Platform adapters own the registry, inventory,
