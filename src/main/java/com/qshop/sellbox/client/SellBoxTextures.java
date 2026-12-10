@@ -1,5 +1,6 @@
 package com.qshop.sellbox.client;
 
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.resources.ResourceLocation;
 
@@ -22,7 +23,32 @@ public final class SellBoxTextures {
     public static final ResourceLocation CHECKBOX_OFF = texture("checkbox_off.png");
     public static final ResourceLocation CHECKBOX_OFF_HOVER = texture("checkbox_off_hover.png");
 
+    // Borrow QShop's actual 56×14, 3px editor-tab sprites; resource packs can replace them live.
+    private static final ResourceLocation VIEW_TAB = qshopTexture("edit_tab.png");
+    private static final ResourceLocation VIEW_TAB_HOVER = qshopTexture("edit_tab_hover.png");
+    private static final ResourceLocation VIEW_TAB_SELECTED = qshopTexture("edit_tab_sel.png");
+    private static final ResourceLocation VIEW_TAB_DISABLED = qshopTexture("button_disabled.png");
+
     private SellBoxTextures() {}
+
+    public static void viewTab(GuiGraphics graphics, int x, int y, int width, int height,
+                               boolean selected, boolean hovered, boolean enabled) {
+        ResourceLocation state = !enabled ? VIEW_TAB_DISABLED
+                : selected ? VIEW_TAB_SELECTED : hovered ? VIEW_TAB_HOVER : VIEW_TAB;
+        if (Minecraft.getInstance().getResourceManager().getResource(state).isPresent()) {
+            blitNineSlice(graphics, state, x, y, width, height,
+                    enabled ? 56 : 60, enabled ? 14 : 16, enabled ? 3 : 4);
+        } else {
+            // An older resource set still renders a complete rail using this mod's native buttons.
+            button(graphics, x, y, width, height, enabled && hovered && !selected, enabled);
+            if (selected && enabled) graphics.fill(x + 4, y + height - 4,
+                    x + width - 4, y + height - 3, 0xFF367D2E);
+        }
+    }
+
+    private static ResourceLocation qshopTexture(String name) {
+        return ResourceLocation.fromNamespaceAndPath("qshop", "textures/gui/" + name);
+    }
 
     public static void background(GuiGraphics graphics, int x, int y) {
         graphics.blit(BACKGROUND, x, y, 0, 0, 176, 166, 176, 166);
