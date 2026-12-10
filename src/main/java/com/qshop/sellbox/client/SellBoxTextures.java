@@ -13,6 +13,7 @@ public final class SellBoxTextures {
     public static final ResourceLocation BUTTON_DISABLED = texture("button_disabled.png");
     public static final ResourceLocation BUTTON_HOVER = texture("button_hover.png");
     public static final ResourceLocation SEGMENT = texture("segment.png");
+    public static final int INPUT_HEIGHT = 12;
     public static final ResourceLocation INPUT = texture("input.png");
     public static final ResourceLocation INPUT_FOCUS = texture("input_focus.png");
     public static final ResourceLocation SMALL_BUTTON = texture("small_button.png");
@@ -28,7 +29,6 @@ public final class SellBoxTextures {
     private static final ResourceLocation VIEW_TAB_HOVER = texture("view_tab_hover.png");
     private static final ResourceLocation VIEW_TAB_SELECTED = texture("view_tab_selected.png");
     private static final ResourceLocation VIEW_TAB_DISABLED = texture("view_tab_disabled.png");
-    private static final ResourceLocation VIEW_TAB_FOCUS = texture("view_tab_focus.png");
 
     private SellBoxTextures() {}
 
@@ -38,11 +38,6 @@ public final class SellBoxTextures {
                 : selected ? VIEW_TAB_SELECTED : hovered ? VIEW_TAB_HOVER : VIEW_TAB;
         blitNineSlice(graphics, state, x, y, width, height,
                 enabled ? 56 : 60, enabled ? 14 : 16, enabled ? 3 : 4);
-    }
-
-    public static void tabFocus(GuiGraphics graphics, int x, int y, int width, int height) {
-        graphics.blit(VIEW_TAB_FOCUS, x + 3, y + 4, 1, height - 8, 0, 0, 1, 1, 1, 1);
-        graphics.blit(VIEW_TAB_FOCUS, x + width - 4, y + 4, 1, height - 8, 0, 0, 1, 1, 1, 1);
     }
 
     public static void background(GuiGraphics graphics, int x, int y) {
@@ -77,7 +72,13 @@ public final class SellBoxTextures {
 
     public static void button(GuiGraphics graphics, int x, int y, int width, int height,
                               boolean hovered, boolean enabled) {
-        ResourceLocation state = !enabled ? BUTTON_DISABLED : hovered ? BUTTON_HOVER : BUTTON;
+        choiceButton(graphics, x, y, width, height, true, hovered, enabled);
+    }
+
+    public static void choiceButton(GuiGraphics graphics, int x, int y, int width, int height,
+                                    boolean selected, boolean hovered, boolean enabled) {
+        ResourceLocation state = !enabled ? BUTTON_DISABLED
+                : hovered ? BUTTON_HOVER : selected ? BUTTON : BUTTON_DISABLED;
         blitNineSlice(graphics, state, x, y, width, height, 60, 16, 4);
     }
 
@@ -120,7 +121,7 @@ public final class SellBoxTextures {
     }
 
     public static void input(GuiGraphics graphics, int x, int y, boolean focused) {
-        graphics.blit(focused ? INPUT_FOCUS : INPUT, x, y, 0, 0, 96, 12, 96, 12);
+        graphics.blit(focused ? INPUT_FOCUS : INPUT, x, y, 0, 0, 96, INPUT_HEIGHT, 96, INPUT_HEIGHT);
     }
 
     public static void smallButton(GuiGraphics graphics, int x, int y, boolean hovered) {

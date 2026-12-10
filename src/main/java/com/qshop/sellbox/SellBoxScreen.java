@@ -4,7 +4,6 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import com.qshop.sellbox.client.SellBoxEmiCompat;
 import com.qshop.sellbox.client.SellBoxLayoutDebug;
 import com.qshop.sellbox.client.SellBoxTextures;
-import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
@@ -27,6 +26,10 @@ import java.util.UUID;
 
 public final class SellBoxScreen extends AbstractContainerScreen<SellBoxMenu> {
     private static final int TEXT_COLOR = 0xFFFFFFFF;
+    private static final int BUTTON_TEXT_COLOR = 0xFF252525;
+    private static final int DIMMED_BUTTON_TEXT_COLOR = 0xFF9A9A9A;
+    private static final int INTERVAL_FRAME_Y = 122;
+    private static final int EDIT_BOX_GLYPH_HEIGHT = 8;
     private static final int DARK_TEXT_COLOR = 0xFF555555;
     private static final int ONLINE_COLOR = 0xFF2E8B57;
     private static final int OFFLINE_COLOR = 0xFFC0392B;
@@ -116,9 +119,6 @@ public final class SellBoxScreen extends AbstractContainerScreen<SellBoxMenu> {
             String label = fitText(getMessage().getString(), w - 4);
             graphics.drawCenteredString(font, label, x + w / 2, y + (h - 8) / 2,
                     active ? TEXT_COLOR : 0xFF9A9A9A);
-            if (active && isFocused()) {
-                SellBoxTextures.tabFocus(graphics, x, y, w, h);
-            }
         }
 
         @Override
@@ -221,7 +221,11 @@ public final class SellBoxScreen extends AbstractContainerScreen<SellBoxMenu> {
 
         if (tab == 1 && intervalInput != null) {
             graphics.pose().pushPose();
-            graphics.pose().translate(0, 0, 400);
+            // Use the bordered EditBox text origin with our existing 96x12 frame.
+            // One pose covers vanilla glyphs, caret and selection without changing the hitbox.
+            int textY = screenY(SellBoxLayoutDebug.Widget.INTERVAL_INPUT, INTERVAL_FRAME_Y)
+                    + (SellBoxTextures.INPUT_HEIGHT - EDIT_BOX_GLYPH_HEIGHT) / 2;
+            graphics.pose().translate(0, textY - intervalInput.getY(), 400);
             intervalInput.renderManually(graphics, mouseX, mouseY, partialTick);
             graphics.flush();
             graphics.pose().popPose();
@@ -299,7 +303,7 @@ public final class SellBoxScreen extends AbstractContainerScreen<SellBoxMenu> {
         drawText(graphics, Component.translatable("qshop_sellbox.setting.interval"),
                 intervalLabelX, intervalLabelY, TEXT_COLOR);
         int inputX = screenX(SellBoxLayoutDebug.Widget.INTERVAL_INPUT, 8);
-        int inputY = screenY(SellBoxLayoutDebug.Widget.INTERVAL_INPUT, 122);
+        int inputY = screenY(SellBoxLayoutDebug.Widget.INTERVAL_INPUT, INTERVAL_FRAME_Y);
         SellBoxTextures.input(graphics, inputX, inputY,
                 intervalInput != null && intervalInput.isFocused());
         Component unitLabel = Component.translatable(intervalUnit.translationKey);
@@ -408,24 +412,22 @@ public final class SellBoxScreen extends AbstractContainerScreen<SellBoxMenu> {
     private void drawButton(GuiGraphics graphics, int x, int y, Component label,
                             int width, boolean hovered) {
         SellBoxTextures.button(graphics, x, y, width, BUTTON_HEIGHT, hovered, true);
-        drawButtonLabel(graphics, label, x, y, width, BUTTON_HEIGHT, false);
+        drawButtonLabel(graphics, label, x, y, width, BUTTON_HEIGHT, BUTTON_TEXT_COLOR);
     }
 
     private void drawSegment(GuiGraphics graphics, int x, int y, Component label,
                              int width, boolean selected, boolean hovered) {
-        // Both modes are available actions. Selection is separate from the button's enabled state.
-        SellBoxTextures.button(graphics, x, y, width, BUTTON_HEIGHT, hovered, true);
-        drawButtonLabel(graphics, label, x, y, width, BUTTON_HEIGHT, selected);
+        // Dimmed means unselected, not unavailable. Both modes still respond to clicks.
+        SellBoxTextures.choiceButton(graphics, x, y, width, BUTTON_HEIGHT, selected, hovered, true);
+        drawButtonLabel(graphics, label, x, y, width, BUTTON_HEIGHT,
+                selected || hovered ? BUTTON_TEXT_COLOR : DIMMED_BUTTON_TEXT_COLOR);
     }
 
     private void drawButtonLabel(GuiGraphics graphics, Component label,
-                                 int x, int y, int width, int height, boolean selected) {
+                                 int x, int y, int width, int height, int color) {
         String text = fitText(label.getString(), width - 6);
-        var message = Component.literal(text);
-        if (selected) message.withStyle(ChatFormatting.UNDERLINE);
-        // The native button PNGs have light centers; use high-contrast text over the sprite.
-        graphics.drawString(font, message, x + (width - font.width(message)) / 2,
-                y + (height - font.lineHeight) / 2 + 1, selected ? 0xFF4D350A : 0xFF252525, false);
+        graphics.drawString(font, text, x + (width - font.width(text)) / 2,
+                y + (height - font.lineHeight) / 2 + 1, color, false);
     }
 
     private int buttonWidth(Component label, int minimum, int maximum) {
