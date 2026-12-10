@@ -13,6 +13,7 @@ public final class SellBoxNbtSmokeTest {
 
     public static void main(String[] args) {
         com.qshop.sellbox.SellBoxCreditSmokeTest.run();
+        com.qshop.sellbox.SellIntervalSmokeTest.run();
         Context context = Context.enter();
         Scriptable scope = context.initStandardObjects();
 

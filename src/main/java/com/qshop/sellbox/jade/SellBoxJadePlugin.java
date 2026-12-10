@@ -3,6 +3,8 @@ package com.qshop.sellbox.jade;
 import com.qshop.sellbox.SellBoxBlock;
 import com.qshop.sellbox.SellBoxBlockEntity;
 import com.qshop.sellbox.SellMode;
+import com.qshop.sellbox.SellInterval;
+import com.qshop.sellbox.SellIntervalText;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -62,13 +64,7 @@ public class SellBoxJadePlugin implements IWailaPlugin {
                 // 这样玩家总能看到倒计时，而不是一行空着的面板。
                 long now = box.getGameTime();
                 long nextSale = box.nextSaleTick();
-                int remainingTicks;
-                if (nextSale > now) {
-                    remainingTicks = (int) (nextSale - now);
-                } else {
-                    remainingTicks = box.saleIntervalTicks();
-                }
-                data.putInt("remainingTicks", remainingTicks);
+                data.putInt("remainingTicks", SellInterval.remainingTicks(box.saleIntervalTicks(), now, nextSale));
             }
         }
     }
@@ -111,12 +107,18 @@ public class SellBoxJadePlugin implements IWailaPlugin {
 
             tooltip.add(Component.translatable("qshop_sellbox.jade.working", statusText));
 
-            // 显示倒计时（仅间隔出售模式）。
-            // Jade 的 theme.seconds(int) 接收的是 tick 数、内部自己换算成秒，这里不能再除 20。
-            int remainingTicks = data.getInt("remainingTicks");
-            if (mode == SellMode.INTERVAL && remainingTicks > 0) {
-                tooltip.add(Component.translatable("qshop_sellbox.jade.countdown",
-                        theme.seconds(remainingTicks)));
+            if (mode == SellMode.INTERVAL) {
+                int intervalTicks = data.getInt("saleIntervalTicks");
+                if (intervalTicks >= SellInterval.MIN_TICKS) {
+                    tooltip.add(Component.translatable("qshop_sellbox.jade.interval",
+                            SellIntervalText.duration(intervalTicks)));
+                }
+                int remainingTicks = data.getInt("remainingTicks");
+                // A redstone-paused box has no known next sale; keep the configured interval visible.
+                if (!powered && remainingTicks > 0) {
+                    tooltip.add(Component.translatable("qshop_sellbox.jade.countdown",
+                            SellIntervalText.duration(remainingTicks)));
+                }
             }
         }
     }

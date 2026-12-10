@@ -1,0 +1,122 @@
+package com.qshop.sellbox;
+
+import io.netty.buffer.Unpooled;
+import net.minecraft.core.BlockPos;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.chat.contents.TranslatableContents;
+
+import java.util.Locale;
+import java.util.Random;
+
+/** Runs through the existing native Sell Box smokeTest task. */
+public final class SellIntervalSmokeTest {
+    private SellIntervalSmokeTest() {}
+
+    public static void run() {
+        equal(1, SellInterval.clamp(Long.MIN_VALUE), "min bound cannot underflow");
+        equal(1, SellInterval.clamp(0), "zero becomes one tick");
+        equal(1, SellInterval.clamp(1), "true one-tick interval");
+        equal(20, SellInterval.clamp(20), "one second is still twenty ticks");
+        equal(21, SellInterval.clamp(21), "no integral-second rounding");
+        equal(12096000, SellInterval.clamp(Long.MAX_VALUE), "existing upper bound");
+        equal(1200, SellInterval.DEFAULT_TICKS, "existing default");
+        equal(1, SellInterval.remainingTicks(1, 100L, 101L), "next eligible server tick");
+        equal(21, SellInterval.remainingTicks(21, -1L, Long.MAX_VALUE), "no initialized clock");
+        equal(21, SellInterval.remainingTicks(21, 100L, Long.MAX_VALUE), "countdown delta stays bounded");
+        equal(19, SellInterval.remainingTicks(21, 100L, 119L), "countdown exact");
+        equal(21, SellInterval.remainingTicks(21, 100L, 100L), "due interval rolls to next sale");
+
+        SellInterval.Editor edit = new SellInterval.Editor(1200);
+        equal(SellInterval.Unit.SECONDS, edit.unit(), "existing default editor");
+        for (int i = 0; i < 4; i++) edit.cycle();
+        equal(SellInterval.Unit.TICKS, edit.unit(), "ticks configurable via normal editor");
+        edit.edit("1");
+        equal(1, edit.ticks(), "one tick typed directly");
+        edit.cycle();
+        equal("0.05", edit.text(), "one tick projected to seconds");
+        equal(1, edit.ticks(), "one tick survives projection");
+        edit.refresh(1200);
+        equal(1, edit.ticks(), "delayed server sync cannot clobber an edit");
+        edit.edit(".");
+        equal(1, edit.ticks(), "incomplete entry retains draft");
+        edit.edit("1.05");
+        equal(21, edit.ticks(), "exact tick equivalent from seconds");
+        edit.edit("9999999999999999");
+        equal(SellInterval.MAX_TICKS, edit.ticks(), "typed upper clamp");
+        edit.edit("0");
+        equal(1, edit.ticks(), "typed zero lower clamp");
+        equal(false, SellInterval.Unit.TICKS.accepts("1t"), "unit suffix is not part of numeric field");
+        equal(false, SellInterval.Unit.TICKS.accepts("1.05"), "ticks require whole numbers");
+        equal(false, SellInterval.Unit.SECONDS.accepts("-1"), "negative input is not accepted");
+
+        edit = new SellInterval.Editor(21);
+        equal(SellInterval.Unit.TICKS, edit.unit(), "non-multiple reopens in ticks");
+        equal("21", edit.text(), "exact reopening");
+        for (int i = 0; i < 5; i++) {
+            edit.cycle();
+            equal(21, edit.ticks(), "unit changes do not change exact pending ticks");
+        }
+        edit.refresh(40);
+        equal(40, edit.ticks(), "untouched draft follows authoritative update");
+
+        Random r = new Random(21);
+        for (int i = 0; i < 2048; i++) {
+            int interval = i < 31 ? i + 1 : r.nextInt(SellInterval.MAX_TICKS) + 1;
+            SellInterval.Editor e = new SellInterval.Editor(interval);
+            for (int j = 0; j < 5; j++) {
+                e.cycle();
+                equal(interval, e.ticks(), "projection round trip");
+                equal(interval, e.unit().read(e.text(), -1), "explicit precision still resolves to exact tick");
+            }
+        }
+
+        CompoundTag persisted = new CompoundTag();
+        equal(1200, SellBoxBlockEntity.readIntervalTicks(persisted), "legacy missing key");
+        persisted.putString("saleIntervalTicks", "invalid");
+        equal(1200, SellBoxBlockEntity.readIntervalTicks(persisted), "wrong NBT type");
+        for (int ticks : new int[]{1, 20, 21, 1200, SellInterval.MAX_TICKS}) {
+            persisted.putInt("saleIntervalTicks", ticks);
+            equal(ticks, SellBoxBlockEntity.readIntervalTicks(persisted.copy()), "native tag exact round trip");
+            packet(ticks);
+        }
+        persisted.putLong("saleIntervalTicks", Long.MAX_VALUE);
+        equal(SellInterval.MAX_TICKS, SellBoxBlockEntity.readIntervalTicks(persisted), "oversized migrated numeric tag clamped");
+        persisted.putLong("saleIntervalTicks", Long.MIN_VALUE);
+        equal(1, SellBoxBlockEntity.readIntervalTicks(persisted), "underflowed migrated numeric tag clamped");
+
+        duration(0, "ticks", 0);
+        duration(1, "one_tick", 1);
+        duration(20, "ticks", 20);
+        duration(21, "seconds", "1.05");
+        duration(39, "seconds", "1.95");
+        duration(40, "seconds", "2");
+        duration(1200, "seconds", "60");
+        System.out.println("Sell Box tick smoke: exact editor, 2048×5 projections, bounds, native tag and packet, and Jade durations passed");
+    }
+
+    private static void duration(int ticks, String key, Object arg) {
+        TranslatableContents text = (TranslatableContents) SellIntervalText.duration(ticks).getContents();
+        equal("qshop_sellbox.duration." + key, text.getKey(), "Jade duration key");
+        equal(arg, text.getArgs()[0], "Jade duration value");
+    }
+
+    private static void packet(int ticks) {
+        SellBoxNetwork.SetSettingsPacket outgoing = new SellBoxNetwork.SetSettingsPacket(
+                BlockPos.ZERO, SellMode.INTERVAL, ticks, true, false, true);
+        FriendlyByteBuf buffer = new FriendlyByteBuf(Unpooled.buffer());
+        try {
+            SellBoxNetwork.SetSettingsPacket.encode(outgoing, buffer);
+            equal(outgoing, SellBoxNetwork.SetSettingsPacket.decode(buffer), "native settings packet round trip");
+            equal(0, buffer.readableBytes(), "no extra protocol fields");
+        } finally {
+            buffer.release();
+        }
+    }
+
+    private static void equal(Object expected, Object actual, String what) {
+        if (!expected.equals(actual)) {
+            throw new AssertionError(String.format(Locale.ROOT, "%s: expected %s, got %s", what, expected, actual));
+        }
+    }
+}

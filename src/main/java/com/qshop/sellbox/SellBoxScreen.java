@@ -36,45 +36,17 @@ public final class SellBoxScreen extends AbstractContainerScreen<SellBoxMenu> {
     private static final int BUTTON_MIN_WIDTH = 20;
     private static final int BUTTON_HEIGHT = 16;
     private static final int OWNER_ROW_INSET = 8;
-    private static final int TAB_WIDTH = 56;
-    private static final int TAB_HEIGHT = 14;
-    private static final int TAB_GAP = 2;
+    private static final int TAB_MAX_HEIGHT = 22;
+    private static final int TAB_MIN_HEIGHT = 14;
+    private static final int TAB_GAP = 4;
     private static final int TAB_PANEL_GAP = 2;
     private static final List<SellBoxLayoutDebug.Widget> OWNER_CHECKBOXES = List.of(
             SellBoxLayoutDebug.Widget.ACTION_BAR_NOTIFICATION, SellBoxLayoutDebug.Widget.CHAT_NOTIFICATION,
             SellBoxLayoutDebug.Widget.OWNER_ONLY_OPEN);
 
-    private enum IntervalUnit {
-        SECONDS("qshop_sellbox.unit.seconds", 20L),
-        MINUTES("qshop_sellbox.unit.minutes", 20L * 60L),
-        HOURS("qshop_sellbox.unit.hours", 20L * 60L * 60L),
-        GAME_DAYS("qshop_sellbox.unit.game_days", 24000L);
-
-        private final String translationKey;
-        private final long ticks;
-
-        IntervalUnit(String translationKey, long ticks) {
-            this.translationKey = translationKey;
-            this.ticks = ticks;
-        }
-
-        private IntervalUnit next() {
-            IntervalUnit[] values = values();
-            return values[(ordinal() + 1) % values.length];
-        }
-
-        private long toTicks(long amount) {
-            return Math.max(1L, amount) * ticks;
-        }
-
-        private long fromTicks(long ticks) {
-            return Math.max(1L, Math.round((double) ticks / this.ticks));
-        }
-    }
-
     private int tab;
     private final ViewTabButton[] tabButtons = new ViewTabButton[2];
-    private IntervalUnit intervalUnit = IntervalUnit.SECONDS;
+    private final SellInterval.Editor interval;
     private LayeredEditBox intervalInput;
     private boolean settingsCommitted;
 
@@ -133,6 +105,7 @@ public final class SellBoxScreen extends AbstractContainerScreen<SellBoxMenu> {
 
     public SellBoxScreen(SellBoxMenu menu, Inventory inventory, Component title) {
         super(menu, inventory, title);
+        interval = new SellInterval.Editor(menu.saleIntervalTicks());
         imageWidth = 176;
         imageHeight = 166;
         inventoryLabelY = 74;
@@ -140,12 +113,11 @@ public final class SellBoxScreen extends AbstractContainerScreen<SellBoxMenu> {
 
     @Override
     protected void init() {
-        String intervalDraft = intervalInput == null ? null : intervalInput.getValue();
         boolean restoreIntervalFocus = tab == 1 && intervalInput != null && intervalInput.isFocused();
         super.init();
         leftPos = (width - imageWidth) / 2;
         int spaceAbove = Math.max(0, height - imageHeight);
-        topPos = Math.max((height - imageHeight) / 2, Math.min(spaceAbove, TAB_HEIGHT + TAB_PANEL_GAP));
+        topPos = Math.max((height - imageHeight) / 2, Math.min(spaceAbove, TAB_MAX_HEIGHT + TAB_PANEL_GAP));
         SellBoxLayoutDebug.beginScreen(imageWidth - 2 * OWNER_ROW_INSET - claimButtonWidth());
         for (int view = 0; view < tabButtons.length; view++) {
             // Registered for keyboard focus and narration; render on the explicit GUI layer below.
@@ -155,13 +127,14 @@ public final class SellBoxScreen extends AbstractContainerScreen<SellBoxMenu> {
         intervalInput = new LayeredEditBox(font, screenX(SellBoxLayoutDebug.Widget.INTERVAL_INPUT, 10),
                 screenY(SellBoxLayoutDebug.Widget.INTERVAL_INPUT, 123), 92, 14,
                 Component.translatable("qshop_sellbox.setting.interval_input"));
-        intervalInput.setMaxLength(9);
-        intervalInput.setFilter(value -> value.matches("\\d*"));
+        intervalInput.setMaxLength(16);
+        intervalInput.setFilter(value -> interval.unit().accepts(value));
         intervalInput.setBordered(false);
         intervalInput.setTextColor(TEXT_COLOR);
         intervalInput.setTextColorUneditable(TEXT_COLOR);
         intervalInput.setCanLoseFocus(true);
-        intervalInput.setValue(intervalDraft != null ? intervalDraft : Long.toString(intervalUnit.fromTicks(menu.saleIntervalTicks())));
+        intervalInput.setValue(interval.text());
+        intervalInput.setResponder(interval::edit);
         // The input overlaps the player inventory's second row on the item tab.
         // Keep it out of the widget hit-test tree until the settings tab is active.
         intervalInput.setVisible(tab == 1);
@@ -298,11 +271,15 @@ public final class SellBoxScreen extends AbstractContainerScreen<SellBoxMenu> {
         int intervalLabelY = screenY(SellBoxLayoutDebug.Widget.INTERVAL_LABEL, 103);
         drawText(graphics, Component.translatable("qshop_sellbox.setting.interval"),
                 intervalLabelX, intervalLabelY, TEXT_COLOR);
+        Component effective = Component.translatable("qshop_sellbox.setting.interval_effective",
+                SellIntervalText.duration(interval.ticks()));
+        drawText(graphics, fitText(effective.getString(), ownerRightEdge() - intervalLabelX),
+                intervalLabelX, intervalLabelY + 10, TEXT_COLOR);
         int inputX = screenX(SellBoxLayoutDebug.Widget.INTERVAL_INPUT, 8);
         int inputY = screenY(SellBoxLayoutDebug.Widget.INTERVAL_INPUT, INTERVAL_FRAME_Y);
         SellBoxTextures.input(graphics, inputX, inputY,
                 intervalInput != null && intervalInput.isFocused());
-        Component unitLabel = Component.translatable(intervalUnit.translationKey);
+        Component unitLabel = Component.translatable(interval.unit().translationKey);
         int unitButtonWidth = buttonWidth(unitLabel, BUTTON_MIN_WIDTH, imageWidth - 112);
         int unitButtonX = screenX(SellBoxLayoutDebug.Widget.INTERVAL_UNIT, 104);
         int unitButtonY = screenY(SellBoxLayoutDebug.Widget.INTERVAL_UNIT, 120);
@@ -474,7 +451,7 @@ public final class SellBoxScreen extends AbstractContainerScreen<SellBoxMenu> {
     }
 
     private void sendSettings(SellMode mode, int intervalTicks) {
-        int normalized = Math.max(20, Math.min(intervalTicks, SellBoxBlockEntity.MAX_INTERVAL_TICKS));
+        int normalized = SellInterval.clamp(intervalTicks);
         menu.setSettingsData(mode, normalized, menu.showActionBarNotification(),
                 menu.showChatNotification(), menu.onlyOwnerCanOpen());
         SellBoxNetwork.sendSettings(menu.pos(), mode, normalized,
@@ -482,37 +459,27 @@ public final class SellBoxScreen extends AbstractContainerScreen<SellBoxMenu> {
                 menu.onlyOwnerCanOpen());
     }
 
-    private int readIntervalTicks() {
-        if (intervalInput == null) return menu.saleIntervalTicks();
-        String value = intervalInput.getValue().trim();
-        long amount;
-        try {
-            amount = value.isEmpty() ? 1L : Long.parseLong(value);
-        } catch (NumberFormatException ignored) {
-            amount = 1L;
-        }
-        return (int) Math.min(intervalUnit.toTicks(amount), SellBoxBlockEntity.MAX_INTERVAL_TICKS);
-    }
-
     private void commitSettings() {
         if (settingsCommitted) return;
         settingsCommitted = true;
-        sendSettings(menu.sellMode(), readIntervalTicks());
-    }
-
-    private void updateIntervalInputFromTicks(int ticks) {
-        if (intervalInput != null && !intervalInput.isFocused()) {
-            intervalInput.setValue(Long.toString(intervalUnit.fromTicks(ticks)));
-        }
+        sendSettings(menu.sellMode(), interval.ticks());
     }
 
     public void refreshIntervalInput() {
-        updateIntervalInputFromTicks(menu.saleIntervalTicks());
+        interval.refresh(menu.saleIntervalTicks());
+        syncIntervalText();
+    }
+
+    private void syncIntervalText() {
+        if (intervalInput != null && !intervalInput.getValue().equals(interval.text())) {
+            intervalInput.setValue(interval.text());
+        }
     }
 
     private void cycleIntervalUnit() {
-        intervalUnit = intervalUnit.next();
+        interval.cycle();
         unfocusIntervalInput();
+        syncIntervalText();
     }
 
     private void setTab(int nextTab) {
@@ -550,7 +517,7 @@ public final class SellBoxScreen extends AbstractContainerScreen<SellBoxMenu> {
     private int tabX(int page) {
         SellBoxLayoutDebug.Widget widget = page == 0
                 ? SellBoxLayoutDebug.Widget.TAB_ITEMS : SellBoxLayoutDebug.Widget.TAB_OWNER;
-        return screenX(widget, 8 + page * (tabWidth() + TAB_GAP));
+        return screenX(widget, TAB_GAP + page * (tabWidth() + TAB_GAP));
     }
 
     private int tabY(int page) {
@@ -560,11 +527,11 @@ public final class SellBoxScreen extends AbstractContainerScreen<SellBoxMenu> {
     }
 
     private int tabWidth() {
-        return TAB_WIDTH;
+        return (imageWidth - 3 * TAB_GAP) / 2;
     }
 
     private int tabHeight() {
-        return TAB_HEIGHT;
+        return Mth.clamp(height - imageHeight - TAB_PANEL_GAP, TAB_MIN_HEIGHT, TAB_MAX_HEIGHT);
     }
 
     private void syncTabPositions() {
@@ -624,7 +591,7 @@ public final class SellBoxScreen extends AbstractContainerScreen<SellBoxMenu> {
                     font.width(Component.translatable("qshop_sellbox.setting.interval")), font.lineHeight);
             case INTERVAL_INPUT -> new DebugBounds(screenX(widget, 8), screenY(widget, 122), 96, 14);
             case INTERVAL_UNIT -> {
-                Component unit = Component.translatable(intervalUnit.translationKey);
+                Component unit = Component.translatable(interval.unit().translationKey);
                 yield new DebugBounds(screenX(widget, 104), screenY(widget, 120),
                         buttonWidth(unit, BUTTON_MIN_WIDTH, imageWidth - 112), BUTTON_HEIGHT);
             }
@@ -674,7 +641,7 @@ public final class SellBoxScreen extends AbstractContainerScreen<SellBoxMenu> {
                 SellBoxNetwork.sendClaimOwner(menu.pos());
                 return true;
             }
-            Component unitLabel = Component.translatable(intervalUnit.translationKey);
+            Component unitLabel = Component.translatable(interval.unit().translationKey);
             int unitButtonWidth = buttonWidth(unitLabel, BUTTON_MIN_WIDTH, imageWidth - 112);
             int unitButtonX = screenX(SellBoxLayoutDebug.Widget.INTERVAL_UNIT, 104);
             int unitButtonY = screenY(SellBoxLayoutDebug.Widget.INTERVAL_UNIT, 120);

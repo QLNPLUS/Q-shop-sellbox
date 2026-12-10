@@ -44,6 +44,12 @@
   "qshop_sellbox.message.synced": "Synced offline sell box earnings: %s %s",
   "qshop_sellbox.kjs.invalid_nbt": "Could not parse sell box price NBT: %s",
   "qshop_sellbox.jade.working": "Working: %s",
+  "qshop_sellbox.unit.ticks": "Ticks",
+  "qshop_sellbox.setting.interval_effective": "Effective: %s",
+  "qshop_sellbox.duration.seconds": "%s seconds",
+  "qshop_sellbox.duration.one_tick": "%s tick",
+  "qshop_sellbox.duration.ticks": "%s ticks",
+  "qshop_sellbox.jade.interval": "Sale interval: %s",
   "qshop_sellbox.jade.countdown": "Next sale: %s",
   "config.jade.plugin_qshop_sellbox.sell_mode": "Show sell box work state",
   "qshop_sellbox.jade.powered": "Redstone off"

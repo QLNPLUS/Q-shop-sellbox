@@ -3,6 +3,7 @@ package com.qshop.sellbox;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.player.Player;
@@ -19,7 +20,7 @@ import javax.annotation.Nullable;
 import java.util.UUID;
 
 public final class SellBoxBlockEntity extends BlockEntity {
-    public static final int MAX_INTERVAL_TICKS = 20 * 60 * 60 * 24 * 7;
+    public static final int MAX_INTERVAL_TICKS = SellInterval.MAX_TICKS;
     private static final int CLOSE_SALE_DELAY_TICKS = 2;
 
     private final ItemStackHandler items = new ItemStackHandler(27) {
@@ -33,7 +34,7 @@ public final class SellBoxBlockEntity extends BlockEntity {
     private UUID owner;
     private String ownerName = "";
     private SellMode sellMode = SellMode.INTERVAL;
-    private int saleIntervalTicks = 1200;
+    private int saleIntervalTicks = SellInterval.DEFAULT_TICKS;
     private boolean actionBarNotifications = true;
     private boolean chatNotifications = true;
     private boolean onlyOwnerCanOpen;
@@ -107,7 +108,7 @@ public final class SellBoxBlockEntity extends BlockEntity {
                             boolean showActionBarNotification, boolean showChatNotification,
                             boolean onlyOwnerCanOpen) {
         sellMode = mode == null ? SellMode.INTERVAL : mode;
-        saleIntervalTicks = Math.max(20, Math.min(intervalTicks, MAX_INTERVAL_TICKS));
+        saleIntervalTicks = SellInterval.clamp(intervalTicks);
         actionBarNotifications = showActionBarNotification;
         chatNotifications = showChatNotification;
         this.onlyOwnerCanOpen = onlyOwnerCanOpen;
@@ -123,6 +124,11 @@ public final class SellBoxBlockEntity extends BlockEntity {
         if (sellMode == SellMode.CLOSED_GUI && level instanceof ServerLevel serverLevel) {
             pendingCloseSaleTick = serverLevel.getGameTime() + CLOSE_SALE_DELAY_TICKS;
         }
+    }
+
+    static int readIntervalTicks(CompoundTag tag) {
+        return tag.contains("saleIntervalTicks", Tag.TAG_ANY_NUMERIC)
+                ? SellInterval.clamp(tag.getLong("saleIntervalTicks")) : SellInterval.DEFAULT_TICKS;
     }
 
     public boolean stillValid(Player player) {
@@ -153,8 +159,7 @@ public final class SellBoxBlockEntity extends BlockEntity {
         owner = tag.hasUUID("owner") ? tag.getUUID("owner") : null;
         ownerName = tag.getString("ownerName");
         sellMode = SellMode.fromId(tag.getInt("sellMode"));
-        saleIntervalTicks = Math.max(20, Math.min(tag.getInt("saleIntervalTicks"), MAX_INTERVAL_TICKS));
-        if (!tag.contains("saleIntervalTicks")) saleIntervalTicks = 1200;
+        saleIntervalTicks = readIntervalTicks(tag);
         actionBarNotifications = !tag.contains("showActionBarNotification")
                 || tag.getBoolean("showActionBarNotification");
         chatNotifications = !tag.contains("showChatNotification")
