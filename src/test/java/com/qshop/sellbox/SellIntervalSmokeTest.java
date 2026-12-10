@@ -97,7 +97,22 @@ public final class SellIntervalSmokeTest {
         duration(1200, 60);
         duration(SellInterval.MAX_TICKS, 604800);
         duration(Integer.MAX_VALUE, 107374183);
+        configured(1, "less_than_one_second");
+        configured(19, "less_than_one_second");
+        configured(20, "second");
+        configured(21, "seconds");
+        equal(false, SellIntervalText.showCountdown(1, 1, false), "hide one-tick countdown");
+        equal(false, SellIntervalText.showCountdown(19, 19, false), "hide configured sub-second countdown");
+        equal(true, SellIntervalText.showCountdown(20, 1, false), "keep final tick of a one-second countdown");
+        equal(true, SellIntervalText.showCountdown(21, 1, false), "threshold is configured interval, not remainder");
+        equal(false, SellIntervalText.showCountdown(21, 0, false), "no elapsed countdown");
+        equal(false, SellIntervalText.showCountdown(21, 21, true), "paused countdown not known");
         System.out.println("Sell Box tick smoke: exact editor, 2048×5 projections, bounds, native tag and packet, and Jade durations passed");
+    }
+
+    private static void configured(int ticks, String key) {
+        TranslatableContents text = (TranslatableContents) SellIntervalText.configuredDuration(ticks).getContents();
+        equal("qshop_sellbox.duration." + key, text.getKey(), "Jade configured interval label");
     }
 
     private static void duration(int ticks, int seconds) {

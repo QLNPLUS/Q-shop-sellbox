@@ -47,6 +47,7 @@
   "qshop_sellbox.unit.ticks": "刻",
   "qshop_sellbox.duration.seconds": "%s 秒",
   "qshop_sellbox.duration.second": "%s 秒",
+  "qshop_sellbox.duration.less_than_one_second": "不足 1 秒",
   "qshop_sellbox.jade.interval": "出售间隔：%s",
   "qshop_sellbox.jade.countdown": "下次出售: %s",
   "config.jade.plugin_qshop_sellbox.sell_mode": "显示出售箱工作状态",

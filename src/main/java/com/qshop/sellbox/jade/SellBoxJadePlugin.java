@@ -111,11 +111,11 @@ public class SellBoxJadePlugin implements IWailaPlugin {
                 int intervalTicks = data.getInt("saleIntervalTicks");
                 if (intervalTicks >= SellInterval.MIN_TICKS) {
                     tooltip.add(Component.translatable("qshop_sellbox.jade.interval",
-                            SellIntervalText.duration(intervalTicks)));
+                            SellIntervalText.configuredDuration(intervalTicks)));
                 }
                 int remainingTicks = data.getInt("remainingTicks");
-                // A redstone-paused box has no known next sale; keep the configured interval visible.
-                if (!powered && remainingTicks > 0) {
+                // Show only the stable configured duration for sub-second intervals or while paused.
+                if (SellIntervalText.showCountdown(intervalTicks, remainingTicks, powered)) {
                     tooltip.add(Component.translatable("qshop_sellbox.jade.countdown",
                             SellIntervalText.duration(remainingTicks)));
                 }

@@ -47,6 +47,7 @@
   "qshop_sellbox.unit.ticks": "Ticks",
   "qshop_sellbox.duration.seconds": "%s seconds",
   "qshop_sellbox.duration.second": "%s second",
+  "qshop_sellbox.duration.less_than_one_second": "Less than 1 second",
   "qshop_sellbox.jade.interval": "Sale interval: %s",
   "qshop_sellbox.jade.countdown": "Next sale: %s",
   "config.jade.plugin_qshop_sellbox.sell_mode": "Show sell box work state",
