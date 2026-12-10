@@ -4,6 +4,36 @@ All notable changes to QShop Sell Box are documented here.
 
 Release notes are grouped by Minecraft loader when a release supports both Forge and NeoForge.
 
+## [2.1.0] - 2026-12-10
+
+### Changed
+
+- Gave the Sell Box a dark oak crate model with iron bands and a recessed loading slot.
+- Matched the Items and Settings tabs and buttons to the native QShop style. The Sell Box graphics and virtual `/sellbox` background can be replaced independently with a resource pack.
+- Aligned Claim with the owner avatar padding, centered the interval input, and made active and inactive-looking sell modes easier to distinguish without changing which buttons can be clicked.
+
+---
+
+### 更新
+
+- 出售箱换成深色橡木贸易箱模型，保留铁箍和有底的凹陷投入口。
+- 物品和设置页签、按钮统一采用 QShop 原生样式。出售箱界面贴图与虚拟 `/sellbox` 背景均可用资源包独立替换。
+- 认领按钮与箱主头像留边对齐，间隔输入文字垂直居中；未选中的出售模式虽显示较暗，仍可点击。
+
+## [2.0.1] - 2026-12-09
+
+### Fixed
+
+- A Sell Box removes priced items only after QShop confirms full payment. If payment is rejected, including when an offline owner has no saved wallet, the items stay in the box.
+- Closing the virtual /sellbox returns items that were not sold. Unconfirmed payment does not automatically retry for that owner during the current server session.
+
+---
+
+### 修复
+
+- 出售箱仅在 QShop 确认全额到账后移除商品。若付款失败，例如离线箱主没有存档钱包，商品会留在箱内。
+- 关闭 /sellbox 虚拟出售界面会退回未售物品。若付款状态未能确认，当前服务器会话不会为该箱主自动重试。
+
 ## [2.0.0] - 2026-12-08
 
 ### Added
