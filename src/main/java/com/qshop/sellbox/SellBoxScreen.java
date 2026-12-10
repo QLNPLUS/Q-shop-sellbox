@@ -35,6 +35,7 @@ public final class SellBoxScreen extends AbstractContainerScreen<SellBoxMenu> {
     private static final int OFFLINE_COLOR = 0xFFC0392B;
     private static final int BUTTON_MIN_WIDTH = 20;
     private static final int BUTTON_HEIGHT = 16;
+    private static final int OWNER_ROW_INSET = 8;
     private static final int TAB_WIDTH = 56;
     private static final int TAB_HEIGHT = 14;
     private static final int TAB_GAP = 2;
@@ -145,7 +146,7 @@ public final class SellBoxScreen extends AbstractContainerScreen<SellBoxMenu> {
         leftPos = (width - imageWidth) / 2;
         int spaceAbove = Math.max(0, height - imageHeight);
         topPos = Math.max((height - imageHeight) / 2, Math.min(spaceAbove, TAB_HEIGHT + TAB_PANEL_GAP));
-        SellBoxLayoutDebug.beginScreen();
+        SellBoxLayoutDebug.beginScreen(imageWidth - 2 * OWNER_ROW_INSET - claimButtonWidth());
         for (int view = 0; view < tabButtons.length; view++) {
             // Registered for keyboard focus and narration; render on the explicit GUI layer below.
             tabButtons[view] = addWidget(new ViewTabButton(view, tabX(view), tabY(view), tabWidth(), tabHeight()));
@@ -264,7 +265,7 @@ public final class SellBoxScreen extends AbstractContainerScreen<SellBoxMenu> {
                 screenY(SellBoxLayoutDebug.Widget.OWNER_TITLE, 6), TEXT_COLOR);
 
         drawAvatar(graphics,
-                screenX(SellBoxLayoutDebug.Widget.OWNER_AVATAR, 8),
+                screenX(SellBoxLayoutDebug.Widget.OWNER_AVATAR, OWNER_ROW_INSET),
                 screenY(SellBoxLayoutDebug.Widget.OWNER_AVATAR, 20), menu.owner());
         // Fit owner details inside the avatar row without drawing beneath the Claim hitbox.
         DebugBounds info = ownerInfoBounds();
@@ -274,14 +275,9 @@ public final class SellBoxScreen extends AbstractContainerScreen<SellBoxMenu> {
         drawText(graphics, fitText(status.getString(), info.width()), info.x(), info.y() + font.lineHeight + 1,
                 online ? ONLINE_COLOR : OFFLINE_COLOR);
 
-        int ownerButtonX = screenX(SellBoxLayoutDebug.Widget.OWNER_BUTTON, 8);
-        int ownerButtonY = screenY(SellBoxLayoutDebug.Widget.OWNER_BUTTON, 45);
-        Component ownerLabel = Component.translatable("qshop_sellbox.owner.claim");
-        int ownerButtonWidth = buttonWidth(ownerLabel, BUTTON_MIN_WIDTH, imageWidth - 16);
-        drawButton(graphics, ownerButtonX, ownerButtonY,
-                ownerLabel, ownerButtonWidth,
-                inside(mouseX, mouseY, ownerButtonX, ownerButtonY,
-                        ownerButtonWidth, BUTTON_HEIGHT));
+        DebugBounds claim = claimButtonBounds();
+        drawButton(graphics, claim.x(), claim.y(), claimLabel(), claim.width(),
+                inside(mouseX, mouseY, claim.x(), claim.y(), claim.width(), claim.height()));
 
         drawText(graphics, Component.translatable("qshop_sellbox.setting.mode"),
                 screenX(SellBoxLayoutDebug.Widget.MODE_LABEL, 8),
@@ -339,7 +335,7 @@ public final class SellBoxScreen extends AbstractContainerScreen<SellBoxMenu> {
     private void renderOwnerTooltips(GuiGraphics graphics, int mouseX, int mouseY) {
         DebugBounds info = ownerInfoBounds();
         if (menu.owner() != null && (inside(mouseX, mouseY, info.x(), info.y(), info.width(), info.height())
-                || inside(mouseX, mouseY, screenX(SellBoxLayoutDebug.Widget.OWNER_AVATAR, 8),
+                || inside(mouseX, mouseY, screenX(SellBoxLayoutDebug.Widget.OWNER_AVATAR, OWNER_ROW_INSET),
                         screenY(SellBoxLayoutDebug.Widget.OWNER_AVATAR, 20), 20, 20))) {
             graphics.renderTooltip(font, List.of(ownerName(), ownerStatus(ownerOnline()),
                     Component.translatable("qshop_sellbox.owner.uuid", menu.owner().toString())),
@@ -379,7 +375,20 @@ public final class SellBoxScreen extends AbstractContainerScreen<SellBoxMenu> {
     }
 
     private int ownerRightEdge() {
-        return leftPos + imageWidth - 8;
+        return leftPos + imageWidth - OWNER_ROW_INSET;
+    }
+
+    private static Component claimLabel() {
+        return Component.translatable("qshop_sellbox.owner.claim");
+    }
+
+    private int claimButtonWidth() {
+        return buttonWidth(claimLabel(), BUTTON_MIN_WIDTH, imageWidth - 2 * OWNER_ROW_INSET);
+    }
+
+    private DebugBounds claimButtonBounds() {
+        return new DebugBounds(screenX(SellBoxLayoutDebug.Widget.OWNER_BUTTON, OWNER_ROW_INSET),
+                screenY(SellBoxLayoutDebug.Widget.OWNER_BUTTON, 45), claimButtonWidth(), BUTTON_HEIGHT);
     }
 
     private DebugBounds ownerInfoBounds() {
@@ -387,11 +396,9 @@ public final class SellBoxScreen extends AbstractContainerScreen<SellBoxMenu> {
         int y = screenY(SellBoxLayoutDebug.Widget.OWNER_INFO, 24);
         int height = font.lineHeight * 2 + 1;
         int right = ownerRightEdge();
-        int claimX = screenX(SellBoxLayoutDebug.Widget.OWNER_BUTTON, 8);
-        int claimY = screenY(SellBoxLayoutDebug.Widget.OWNER_BUTTON, 45);
-        int claimW = buttonWidth(Component.translatable("qshop_sellbox.owner.claim"), BUTTON_MIN_WIDTH, imageWidth - 16);
-        if (claimY < y + height && claimY + BUTTON_HEIGHT > y && claimX + claimW > x) {
-            right = Math.min(right, claimX - 6);
+        DebugBounds claim = claimButtonBounds();
+        if (claim.y() < y + height && claim.y() + claim.height() > y && claim.x() + claim.width() > x) {
+            right = Math.min(right, claim.x() - 6);
         }
         return new DebugBounds(x, y, Math.max(0, right - x), height);
     }
@@ -605,13 +612,9 @@ public final class SellBoxScreen extends AbstractContainerScreen<SellBoxMenu> {
             }
             case OWNER_TITLE -> new DebugBounds(screenX(widget, 8), screenY(widget, 6),
                     font.width(Component.translatable("qshop_sellbox.tab.settings")), font.lineHeight);
-            case OWNER_AVATAR -> new DebugBounds(screenX(widget, 8), screenY(widget, 20), 20, 20);
+            case OWNER_AVATAR -> new DebugBounds(screenX(widget, OWNER_ROW_INSET), screenY(widget, 20), 20, 20);
             case OWNER_INFO -> ownerInfoBounds();
-            case OWNER_BUTTON -> {
-                Component label = Component.translatable("qshop_sellbox.owner.claim");
-                yield new DebugBounds(screenX(widget, 8), screenY(widget, 45),
-                        buttonWidth(label, BUTTON_MIN_WIDTH, imageWidth - 16), BUTTON_HEIGHT);
-            }
+            case OWNER_BUTTON -> claimButtonBounds();
             case MODE_LABEL -> new DebugBounds(screenX(widget, 8), screenY(widget, 69),
                     font.width(Component.translatable("qshop_sellbox.setting.mode")), font.lineHeight);
             case MODE_INTERVAL, MODE_CLOSED_GUI -> {
@@ -685,12 +688,8 @@ public final class SellBoxScreen extends AbstractContainerScreen<SellBoxMenu> {
                     screenY(SellBoxLayoutDebug.Widget.INTERVAL_INPUT, 122), 96, 12)) {
                 unfocusIntervalInput();
             }
-            Component ownerLabel = Component.translatable("qshop_sellbox.owner.claim");
-            int ownerButtonWidth = buttonWidth(ownerLabel, BUTTON_MIN_WIDTH, imageWidth - 16);
-            int ownerButtonX = screenX(SellBoxLayoutDebug.Widget.OWNER_BUTTON, 8);
-            int ownerButtonY = screenY(SellBoxLayoutDebug.Widget.OWNER_BUTTON, 45);
-            if (inside(mouseX, mouseY, ownerButtonX, ownerButtonY,
-                    ownerButtonWidth, BUTTON_HEIGHT)) {
+            DebugBounds claim = claimButtonBounds();
+            if (inside(mouseX, mouseY, claim.x(), claim.y(), claim.width(), claim.height())) {
                 SellBoxNetwork.sendClaimOwner(menu.pos());
                 return true;
             }

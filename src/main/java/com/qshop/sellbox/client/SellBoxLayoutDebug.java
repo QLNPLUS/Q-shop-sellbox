@@ -70,7 +70,10 @@ public final class SellBoxLayoutDebug {
 
     private SellBoxLayoutDebug() {}
 
-    public static void beginScreen() {
+    public static void beginScreen(int defaultClaimOffsetX) {
+        // Size the default for the localized label; explicit offsets from older files still win.
+        Widget claim = Widget.OWNER_BUTTON;
+        DEFAULT_POSITIONS.put(claim, new Position(defaultClaimOffsetX, DEFAULT_POSITIONS.get(claim).y()));
         loaded = false;
         load();
     }
@@ -170,7 +173,7 @@ public final class SellBoxLayoutDebug {
         positions.put(Widget.OWNER_TITLE, new Position(0, 0));
         positions.put(Widget.OWNER_AVATAR, new Position(0, 0));
         positions.put(Widget.OWNER_INFO, new Position(-1, -4));
-        positions.put(Widget.OWNER_BUTTON, new Position(129, -23));
+        positions.put(Widget.OWNER_BUTTON, new Position(0, -23)); // X is set by beginScreen.
         positions.put(Widget.MODE_LABEL, new Position(0, -24));
         positions.put(Widget.MODE_INTERVAL, new Position(-1, -22));
         positions.put(Widget.MODE_CLOSED_GUI, new Position(0, -22));
