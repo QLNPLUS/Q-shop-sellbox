@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "qshop_sellbox",
+  "version": "${version}",
+  "name": "QShop Sell Box",
+  "description": "QShop addon that automatically sells priced items from a container.",
+  "authors": [
+    "QShop"
+  ],
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "com.qshop.sellbox.SellBoxMod"
+    ],
+    "client": ["com.qshop.sellbox.client.SellBoxClient"],
+    "jade": ["com.qshop.sellbox.jade.SellBoxJadePlugin"]
+  },
+  "depends": {
+    "minecraft": "26.1.2",
+    "java": ">=25",
+    "fabricloader": ">=0.20.1",
+    "fabric-api": ">=0.155.3+26.1.2",
+    "qshop": ">=2.3.0 <3.0.0"
+  },
+  "accessWidener": "qshop_sellbox.classtweaker",
+  "suggests": {"jade": ">=26.1.2"}
+}

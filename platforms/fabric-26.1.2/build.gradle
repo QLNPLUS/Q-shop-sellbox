@@ -1,0 +1,81 @@
+plugins { id 'net.fabricmc.fabric-loom' version '1.17.21' }
+group = 'com.qshop'
+version = project.mod_version
+base { archivesName = 'qshop-sellbox-fabric-26.1.2' }
+repositories {
+    mavenCentral()
+    exclusiveContent {
+        forRepository { maven { url = 'https://api.modrinth.com/maven' } }
+        filter { includeModule 'maven.modrinth', 'jade' }
+    }
+}
+def jadePath = providers.gradleProperty('jade_jar')
+def jadeApi = 'maven.modrinth:jade:23eHNK54' // Jade 26.1.2+fabric, MC 26.1.2
+if (jadePath.isPresent()) {
+    def localJade = file(jadePath.get())
+    if (!localJade.isFile()) throw new GradleException('Fabric Jade jar does not exist')
+    def sha = java.security.MessageDigest.getInstance('SHA-512').digest(localJade.bytes).encodeHex().toString()
+    if (sha != '41f0357c1c23406d92e64c300aba8b07d264d94bc89467b6a1bb2982facc1187c94f681790a173fb106f1411061b38ba3c7fb68f195c3e75cb9b74321487552e') {
+        throw new GradleException('Fabric Jade override does not match official 23eHNK54 SHA-512')
+    }
+    jadeApi = files(localJade)
+}
+def qshopPath = providers.gradleProperty('qshop_jar').orElse(providers.environmentVariable('QSHOP_JAR'))
+if (!qshopPath.isPresent() || !file(qshopPath.get()).isFile()) {
+    throw new GradleException('Pass -Pqshop_jar=<matching QShop Fabric 26.1.2 plain native jar> or QSHOP_JAR.')
+}
+dependencies {
+    minecraft 'com.mojang:minecraft:' + project.minecraft_version
+    implementation 'net.fabricmc:fabric-loader:' + project.loader_version
+    implementation 'net.fabricmc.fabric-api:fabric-api:' + project.fabric_api_version
+    // Independent plain native QShop JAR; never bundle or remap it.
+    implementation files(qshopPath.get())
+    compileOnly jadeApi
+    if (providers.gradleProperty('qshopDevJade').orElse('false').get().toBoolean()) localRuntime jadeApi
+    compileOnly 'com.google.code.findbugs:jsr305:3.0.2'
+}
+java { toolchain { languageVersion = JavaLanguageVersion.of(25) } }
+tasks.withType(JavaCompile).configureEach {
+    options.release = 25
+    options.encoding = 'UTF-8'
+}
+loom {
+    splitEnvironmentSourceSets()
+    accessWidenerPath = file("src/main/resources/qshop_sellbox.classtweaker")
+    mods {
+        qshop_sellbox {
+            sourceSet sourceSets.main
+            sourceSet sourceSets.client
+        }
+    }
+    runs {
+        client { runDir 'run/client' }
+        server { runDir 'run/server' }
+    }
+}
+apply from: '../../common/gradle/sellbox-shared.gradle'
+tasks.named('processResources') {
+    inputs.property 'version', version
+    filesMatching('fabric.mod.json') { expand(version: project.version) }
+}
+tasks.named('jar') {
+    preserveFileTimestamps = false
+    reproducibleFileOrder = true
+    from rootProject.file('../../LICENSE.md')
+}
+
+sourceSets.test {
+    compileClasspath += sourceSets.main.output + sourceSets.main.compileClasspath
+    runtimeClasspath += sourceSets.main.runtimeClasspath + sourceSets.main.compileClasspath
+}
+tasks.register('qshopFabricSellBoxChecks', JavaExec) {
+    group = 'verification'
+    dependsOn tasks.named('testClasses')
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'com.qshop.sellbox.FabricSellBoxChecks'
+    args layout.buildDirectory.dir('tmp/fabric-sellbox-checks').get().asFile.absolutePath
+}
+tasks.named('check') { dependsOn tasks.named('qshopFabricSellBoxChecks') }
+
+// These fixtures are a JavaExec main (above), not JUnit test methods.
+tasks.named('test') { failOnNoDiscoveredTests = false }
