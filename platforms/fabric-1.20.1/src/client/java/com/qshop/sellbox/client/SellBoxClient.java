@@ -40,6 +40,7 @@ public final class SellBoxClient implements ClientModInitializer {
     private static final Map<String, List<Consumer<PriceQuote>>> PRICE_CALLBACKS = new HashMap<>();
 
     @Override public void onInitializeClient() {
+        com.qshop.sellbox.SellBoxClientPriceQuery.register(SellBoxClient::queryPrice);
         ScreenRegistry.register(SellBoxMod.SELL_BOX_MENU, SellBoxScreen::new);
         ScreenRegistry.register(SellBoxMod.SELL_BOX_COMMAND_MENU, SellBoxCommandScreen::new);
         SellBoxClientNetwork.init();

@@ -28,8 +28,14 @@ their declared QShop compatibility. No release or publication workflow is
 enabled on this integration branch.
 
 Fabric uses config/qshop_sellbox.json (not the Forge/NeoForge TOML) and the
-native Fabric API hopper/transfer path. Forge/NeoForge KubeJS hooks are not
-advertised on this Fabric module. Jade is optional; latest tick and whole-second
+native Fabric API hopper/transfer path. This development candidate supports the
+optional KubeJS 6 Fabric integration: server-side `SellBox.price`, NBT price
+builders and multipliers, dynamic price callbacks, `SellBoxEvents.afterSell`,
+and client-script `SellBox.queryPrice`. The published 2.1.0 Fabric file predates
+this addition. KubeJS/Rhino/Architectury are optional and not embedded.
+For an isolated test with three copper ingots, see
+`platforms/fabric-1.20.1/src/test/fixtures/kubejs/server_scripts/sellbox_smoke.js`.
+Jade is optional; latest tick and whole-second
 display rules do not affect the actual sale cadence. See docs/neo26-compatibility.md
 for the native legacy-world upgrade scope.
 
