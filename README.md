@@ -1,5 +1,8 @@
 # QShop Sell Box
 
+> **[Downloads by Minecraft version & loader / 各平台正式版下载](RELEASES.md)** · CurseForge · SHA-256
+> The documentation below describes an older branch. / 下文对应历史分支，最新版本请看上方索引。
+
 QShop 1.7.0 的 Forge 1.20.1 附属模组。`qshop-sellbox-forge-1.20.1-1.7.1.jar` 需要和 QShop 一起放入 `mods`。
 
 ## 功能
