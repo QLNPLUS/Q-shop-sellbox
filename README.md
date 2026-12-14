@@ -10,6 +10,10 @@ Install the matching QShop mod alongside it.
 | `platforms/neoforge-1.21.1` | 21 | Sell Box `1d3d02a831dd999296beb80a12d741fbbaf8a34e` |
 | `platforms/neoforge-26.1.2` | 25 | Legacy Sell Box `3d32a0e4f92d5f64d61da4d0ad09b0135b034bc5`, ported to the new core and accepted feature model |
 | `platforms/fabric-1.20.1` | 17 | New official-Mojang-mappings Fabric module, based on the accepted Forge 1.20.1 behavior |
+| `platforms/fabric-1.21.1` | 21 | `04033d20e8bc0442e37f3f84dc70995cb05887da` |
+| `platforms/fabric-26.1.2` | 25 | `a1c1174a4ec11230d4acbad9101476ccc90da3fe` |
+| `platforms/fabric-26.{2,3,4}` | 25 | Native 26.x ports from `a1c1174a4ec11230d4acbad9101476ccc90da3fe` |
+| `platforms/neoforge-26.{2,3,4}` | 25 | Same settlement/menus as the new Fabric ports; native NeoForge registration and TOML from `4bc6afa71ce94c208edc65ad55f36fbcabdea064` |
 
 From each module directory, use its own wrapper and the exact QShop artifact
 for that loader:
@@ -20,6 +24,11 @@ for that loader:
 | NeoForge 1.21.1 | check build smokeTest |
 | NeoForge 26.1.2 | check build smokeTest |
 | Fabric 1.20.1 | check build remapJar |
+| Fabric 1.21.1 | check build remapJar |
+| Fabric 26.1.2 | check build |
+| Fabric and NeoForge 26.2 / 26.3 / 26.4 | check build |
+
+See [native-26x](docs/native-26x.md) for exact 26.2–26.4 dependencies, stores and QA limits.
 
 Append -Pqshop_jar=/absolute/path/to/matching-qshop.jar to the corresponding
 bash ./gradlew command. Use the corresponding JAVA_HOME and gradlew.bat on

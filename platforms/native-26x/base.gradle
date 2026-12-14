@@ -1,0 +1,93 @@
+// The 26.x adapters use Mojang's native names on both loaders. Never package a dependency.
+group = 'com.qshop'
+version = project.mod_version
+base { archivesName = "qshop-sellbox-$nativeLoader-$minecraft_version" }
+repositories {
+    mavenCentral()
+    exclusiveContent {
+        forRepository { maven { url = 'https://api.modrinth.com/maven' } }
+        filter { includeModule 'maven.modrinth', 'jade' }
+    }
+}
+def jadePath = providers.gradleProperty('jade_jar')
+def jadeApi = "maven.modrinth:jade:$jade_id"
+if (jadePath.isPresent()) {
+    def localJade = file(jadePath.get())
+    if (!localJade.isFile()) throw new GradleException('Jade jar does not exist')
+    def sha = java.security.MessageDigest.getInstance('SHA-512').digest(localJade.bytes).encodeHex().toString()
+    if (sha != jade_sha512) throw new GradleException("Jade override does not match official $jade_id SHA-512")
+    jadeApi = files(localJade)
+}
+
+def core = providers.gradleProperty('qshop_jar').orElse(providers.environmentVariable('QSHOP_JAR'))
+if (!core.isPresent() || !file(core.get()).isFile()) {
+    throw new GradleException("Pass -Pqshop_jar=<QShop $nativeLoader $minecraft_version JAR> or QSHOP_JAR.")
+}
+def coreJar = file(core.get())
+// Do not let a same-named 26.1.2 (or opposite-loader) core silently compile against these APIs.
+def expectedCore = providers.gradleProperty('qshop_version').getOrElse('2.3.3-dev.1')
+def coreSha = java.security.MessageDigest.getInstance('SHA-256').digest(coreJar.bytes).encodeHex().toString()
+if (project.hasProperty('qshop_sha256') && !coreSha.equalsIgnoreCase(project.property('qshop_sha256').toString())) {
+    throw new GradleException('QShop core SHA-256 mismatch')
+}
+new java.util.zip.ZipFile(coreJar).withCloseable { zip ->
+    def invalid = { throw new GradleException("Expected QShop $expectedCore for $nativeLoader $minecraft_version") }
+    def entry = { String name ->
+        def fileEntry = zip.getEntry(name)
+        if (!fileEntry) invalid()
+        zip.getInputStream(fileEntry)
+    }
+    def cls = new DataInputStream(entry('com/qshop/QShopMod.class'))
+    if (cls.readInt() != (int) 0xCAFEBABE || cls.readInt() != 69) invalid()
+    if (nativeLoader == 'fabric') {
+        def meta = new groovy.json.JsonSlurper().parse(entry('fabric.mod.json'))
+        if (meta.id != 'qshop' || meta.version != expectedCore || meta.depends.minecraft != minecraft_version) invalid()
+    } else {
+        def meta = entry('META-INF/neoforge.mods.toml').getText('UTF-8').replaceAll(/\s+/, '')
+        if (!meta.contains('[[mods]]modId="qshop"version="' + expectedCore + '"')
+                || !meta.contains('modId="minecraft"type="required"versionRange="[' + minecraft_version + ']"')) invalid()
+    }
+}
+logger.lifecycle("QShop $expectedCore $nativeLoader $minecraft_version SHA256=$coreSha")
+dependencies {
+    implementation files(coreJar)
+    compileOnly jadeApi
+    if (providers.gradleProperty('sellbox_dev_jade').getOrElse('false').toBoolean()) runtimeOnly jadeApi
+    compileOnly 'com.google.code.findbugs:jsr305:3.0.2'
+}
+java { toolchain { languageVersion = JavaLanguageVersion.of(25) } }
+tasks.withType(JavaCompile).configureEach {
+    options.release = 25
+    options.encoding = 'UTF-8'
+}
+apply from: '../../common/gradle/sellbox-shared.gradle'
+def shared = file('../native-26x')
+def target = minecraft_version.replace('.', '')
+def side = nativeLoader == 'fabric' ? sourceSets.client : sourceSets.main
+def variants = ['shared', nativeLoader, "v$target", "$nativeLoader-$target"]
+if (target != '264') variants.addAll(['v262-263', "$nativeLoader-262-263"])
+variants.each { variant ->
+    sourceSets.main.java.srcDir(new File(shared, "$variant/main/java"))
+    side.java.srcDir(new File(shared, "$variant/client/java"))
+    sourceSets.test.java.srcDir(new File(shared, "$variant/test/java"))
+    sourceSets.main.resources.srcDir(new File(shared, "$variant/main/resources"))
+}
+tasks.named('jar') {
+    preserveFileTimestamps = false
+    reproducibleFileOrder = true
+    from rootProject.file('../../LICENSE.md')
+}
+sourceSets.test {
+    compileClasspath += sourceSets.main.output + sourceSets.main.compileClasspath
+    runtimeClasspath += sourceSets.main.runtimeClasspath + sourceSets.main.compileClasspath
+}
+tasks.register('sellBoxChecks', JavaExec) {
+    group = 'verification'
+    dependsOn tasks.named('testClasses')
+    classpath = sourceSets.test.runtimeClasspath
+    // NeoForge's patched Minecraft requires a running FML loader for registry bootstrap.
+    mainClass = nativeLoader == 'fabric' ? 'com.qshop.sellbox.NativeSellBoxChecks' : 'com.qshop.sellbox.SellBoxCreditSmokeTest'
+    args layout.buildDirectory.dir('tmp/sellbox-checks').get().asFile.absolutePath
+}
+tasks.named('check') { dependsOn tasks.named('sellBoxChecks') }
+tasks.named('test') { failOnNoDiscoveredTests = false }

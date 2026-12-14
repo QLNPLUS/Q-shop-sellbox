@@ -8,3 +8,9 @@ gradlew text eol=lf
 *.bat text eol=crlf
 *.jar binary
 *.png binary
+
+# Keep native JAR resources byte-stable across Windows and Unix checkouts.
+/LICENSE.md text eol=crlf
+/platforms/native-26x/**/*.cfg text eol=lf
+/platforms/*-26.[234]/**/*.mcmeta text eol=lf
+/platforms/*-26.[234]/**/*.classtweaker text eol=lf
