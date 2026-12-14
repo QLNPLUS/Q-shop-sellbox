@@ -4,6 +4,24 @@ All notable changes to QShop Sell Box are documented here.
 
 Release notes are grouped by Minecraft loader when a release supports both Forge and NeoForge.
 
+## [2.1.2-beta.1]
+
+### QShop Sell Box 2.1.2-beta.1
+
+- Adds Fabric and NeoForge builds for Minecraft 26.2, 26.3 and 26.4. The Sell Box and its settings, hopper transfers, and the virtual /sellbox menu are available on all six targets.
+- Install the matching Sell Box and QShop 2.3.3-beta.1 JARs on both client and server. Requires Java 25. Fabric also requires Fabric API.
+- **NeoForge 26.4.0.31-beta:** leave Jade 26.4.1 out of the client. That combination crashes during Jade initialization. Jade is optional.
+- These builds do not add KubeJS or FTB integration. Cross-version saves are not supported.
+
+---
+
+### QShop 自动售货箱 2.1.2-beta.1
+
+- 新增 Minecraft 26.2、26.3、26.4 的 Fabric 和 NeoForge 版本。六个平台均支持自动售货箱、设置页、漏斗传输和 /sellbox 虚拟出售界面。
+- 客户端和服务端都需安装对应的自动售货箱和 QShop 2.3.3-beta.1 本体，使用 Java 25。Fabric 还需要 Fabric API。
+- **NeoForge 26.4.0.31-beta** 客户端请勿搭配 Jade 26.4.1，该组合会在 Jade 初始化时崩溃。Jade 为可选依赖。
+- 本次未加入 KubeJS 或 FTB 联动，不支持跨版本存档迁移。
+
 ## [2.1.0] - 2026-12-10
 
 ### Changed

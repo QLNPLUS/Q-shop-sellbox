@@ -1,8 +1,12 @@
 # QShop Sell Box: Multiversion integration
 
-This local integration candidate builds **a separate Sell Box JAR per loader and
+This branch builds **a separate Sell Box JAR per loader and
 Minecraft version**, not a universal JAR and not part of the QShop core JAR.
 Install the matching QShop mod alongside it.
+
+**2.1.2-beta.1** supports Minecraft 26.2, 26.3 and 26.4 on Fabric and NeoForge.
+Use Java 25 and QShop 2.3.3-beta.1 or newer in the 2.x line. Fabric also requires Fabric API.
+On NeoForge 26.4.0.31-beta, omit Jade 26.4.1 because it prevents client startup.
 
 | Module | Java | Exact imported source |
 | --- | ---: | --- |

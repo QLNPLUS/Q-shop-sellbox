@@ -1,6 +1,6 @@
-# Sell Box 2.1.2-dev.1 · 26.2–26.4
+# Sell Box 2.1.2-beta.1 · 26.2–26.4
 
-Six independent development artifacts for Minecraft Java 26.2, 26.3, 26.4. Not a release.
+Six beta builds for Minecraft Java 26.2, 26.3 and 26.4. Each requires Java 25 and QShop 2.3.3-beta.1 or later in the 2.x series.
 No cross-version world migration, NeoForge to Fabric data transfer, or legacy KubeJS behavior
 is implied. Keep real saves separate. Install one matching QShop core and one matching
 Sell Box on both sides. Requester is independent and optional.
@@ -11,7 +11,7 @@ Sell Box on both sides. Requester is independent and optional.
 | 26.3 | 0.169.4+26.3 | 26.3.0.118 | 26.3.5 / 26.3.5 |
 | 26.4 | 0.169.4+26.4 | 26.4.0.31-beta | 26.4.1 / 26.4.1 |
 
-**NeoForge 26.4 client:** leave Jade 26.4.1 out of this development profile.
+**NeoForge 26.4 client:** leave Jade 26.4.1 out of this profile.
 That Jade build loads on the dedicated server, but its own client initialization
 references the unavailable `CustomizeGuiOverlayEvent$BossEventProgress` type
 on NeoForge 26.4.0.31-beta. No Jade binary is included in Sell Box.
@@ -21,12 +21,12 @@ on NeoForge 26.4.0.31-beta. No Jade binary is included in Sell Box.
 Use JDK 25 and each module's wrapper. Example in `platforms/fabric-26.4`:
 
 ```text
-./gradlew --no-daemon check build -Pqshop_jar=/absolute/path/qshop-fabric-26.4-2.3.3-dev.1.jar
+./gradlew --no-daemon check build -Pqshop_jar=/absolute/path/qshop-fabric-26.4-2.3.3-beta.1.jar
 ```
 
 On Windows use `gradlew.bat`. For NeoForge, `CI=true` selects ModDev's patched binary
 workflow. The build checks native loader/MC metadata, JDK 25 bytecode and exact core version
-(default 2.3.3-dev.1, overridable with `-Pqshop_version=...`); an optional
+(default 2.3.3-beta.1, overridable with `-Pqshop_version=...`); an optional
 `-Pqshop_sha256=...` locks its bytes. Jade is compile-only, pinned by Modrinth version ID.
 An optional `-Pjade_jar=/absolute/path/...` must match the pinned SHA-512. No dependency
 is embedded. No JEI, KubeJS, FTB or EMI integration is required or certified by this matrix.

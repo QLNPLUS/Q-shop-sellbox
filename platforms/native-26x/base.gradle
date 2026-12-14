@@ -25,7 +25,7 @@ if (!core.isPresent() || !file(core.get()).isFile()) {
 }
 def coreJar = file(core.get())
 // Do not let a same-named 26.1.2 (or opposite-loader) core silently compile against these APIs.
-def expectedCore = providers.gradleProperty('qshop_version').getOrElse('2.3.3-dev.1')
+def expectedCore = providers.gradleProperty('qshop_version').getOrElse('2.3.3-beta.1')
 def coreSha = java.security.MessageDigest.getInstance('SHA-256').digest(coreJar.bytes).encodeHex().toString()
 if (project.hasProperty('qshop_sha256') && !coreSha.equalsIgnoreCase(project.property('qshop_sha256').toString())) {
     throw new GradleException('QShop core SHA-256 mismatch')
