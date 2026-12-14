@@ -1,4 +1,25 @@
-# QShop Sell Box · Releases / 正式版索引
+# QShop Sell Box · Releases / 版本索引
+
+## Beta · 2.1.2-beta.1
+
+[GitHub prerelease / 预发布](https://github.com/QLNPLUS/Q-shop-sellbox/releases/tag/v2.1.2-beta.1) · [Source / 源码](https://github.com/QLNPLUS/Q-shop-sellbox/commit/dc78be6b78f710885a5c8bb8bc3deea07d6270a2) · [SHA-256](https://github.com/QLNPLUS/Q-shop-sellbox/releases/download/v2.1.2-beta.1/SHA256SUMS.txt)
+
+Requires Java 25 and [QShop 2.3.3-beta.1](https://github.com/QLNPLUS/Q-shop/releases/tag/v2.3.3-beta.1) on the same Minecraft version and loader. Fabric also requires Fabric API. On NeoForge 26.4.0.31-beta, do not install Jade 26.4.1: the client crashes during Jade initialization.
+
+请安装 Java 25 和对应版本、加载器的 QShop 2.3.3-beta.1 本体；Fabric 另需 Fabric API。NeoForge 26.4.0.31-beta 客户端请勿安装 Jade 26.4.1，其初始化会导致崩溃。
+
+CurseForge file IDs confirm submission, not approval. Public links may be unavailable during review. / 文件编号仅表示 CurseForge 已受理，审核通过之前公开链接可能不可用。
+
+| Minecraft | Loader | File / 文件 | CurseForge |
+| --- | --- | --- | --- |
+| 26.2 | Fabric | [qshop-sellbox-fabric-26.2-2.1.2-beta.1.jar](https://github.com/QLNPLUS/Q-shop-sellbox/releases/download/v2.1.2-beta.1/qshop-sellbox-fabric-26.2-2.1.2-beta.1.jar) | [#10305902](https://www.curseforge.com/minecraft/mc-mods/q-shop-addon-sellbox/files/10305902) |
+| 26.2 | NeoForge | [qshop-sellbox-neoforge-26.2-2.1.2-beta.1.jar](https://github.com/QLNPLUS/Q-shop-sellbox/releases/download/v2.1.2-beta.1/qshop-sellbox-neoforge-26.2-2.1.2-beta.1.jar) | [#10305905](https://www.curseforge.com/minecraft/mc-mods/q-shop-addon-sellbox/files/10305905) |
+| 26.3 | Fabric | [qshop-sellbox-fabric-26.3-2.1.2-beta.1.jar](https://github.com/QLNPLUS/Q-shop-sellbox/releases/download/v2.1.2-beta.1/qshop-sellbox-fabric-26.3-2.1.2-beta.1.jar) | [#10305908](https://www.curseforge.com/minecraft/mc-mods/q-shop-addon-sellbox/files/10305908) |
+| 26.3 | NeoForge | [qshop-sellbox-neoforge-26.3-2.1.2-beta.1.jar](https://github.com/QLNPLUS/Q-shop-sellbox/releases/download/v2.1.2-beta.1/qshop-sellbox-neoforge-26.3-2.1.2-beta.1.jar) | [#10305910](https://www.curseforge.com/minecraft/mc-mods/q-shop-addon-sellbox/files/10305910) |
+| 26.4 | Fabric | [qshop-sellbox-fabric-26.4-2.1.2-beta.1.jar](https://github.com/QLNPLUS/Q-shop-sellbox/releases/download/v2.1.2-beta.1/qshop-sellbox-fabric-26.4-2.1.2-beta.1.jar) | [#10305912](https://www.curseforge.com/minecraft/mc-mods/q-shop-addon-sellbox/files/10305912) |
+| 26.4 | NeoForge | [qshop-sellbox-neoforge-26.4-2.1.2-beta.1.jar](https://github.com/QLNPLUS/Q-shop-sellbox/releases/download/v2.1.2-beta.1/qshop-sellbox-neoforge-26.4-2.1.2-beta.1.jar) | [#10305914](https://www.curseforge.com/minecraft/mc-mods/q-shop-addon-sellbox/files/10305914) |
+
+## Stable releases / 正式版
 
 Latest stable file per target, verified 2026-12-13 (UTC). / 按平台列出截至 2026-12-13（UTC）核验的最新正式版。
 
