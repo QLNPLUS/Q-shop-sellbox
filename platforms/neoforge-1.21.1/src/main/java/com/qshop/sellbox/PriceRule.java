@@ -16,9 +16,18 @@ public final class PriceRule {
     private final String currency;
     private final Kind kind;
     private final boolean kubeJs;
+    private final String marketId;
+    private final int bundleSize;
 
     public PriceRule(String itemId, CompoundTag nbt, double value, String currency,
                      Kind kind, boolean kubeJs) {
+        this(itemId, nbt, value, currency, kind, kubeJs, "", 1);
+    }
+
+    public PriceRule(String itemId, CompoundTag nbt, double value, String currency,
+                     Kind kind, boolean kubeJs, String marketId, int bundleSize) {
+        this.marketId = marketId;
+        this.bundleSize = bundleSize;
         this.itemId = itemId == null ? "" : itemId;
         this.nbt = nbt == null ? new CompoundTag() : nbt.copy();
         this.value = value;
@@ -33,6 +42,8 @@ public final class PriceRule {
     public String currency() { return currency; }
     public Kind kind() { return kind; }
     public boolean kubeJs() { return kubeJs; }
+    public String marketId() { return marketId; }
+    public int bundleSize() { return bundleSize; }
     public int specificity() { return nbt.getAllKeys().size(); }
 
     public boolean matches(ItemStack stack) {
@@ -59,12 +70,13 @@ public final class PriceRule {
                 && Double.compare(value, other.value) == 0
                 && Objects.equals(currency, other.currency)
                 && kind == other.kind
-                && kubeJs == other.kubeJs;
+                && kubeJs == other.kubeJs && marketId.equals(other.marketId)
+                && bundleSize == other.bundleSize;
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(itemId, nbt, value, currency, kind, kubeJs);
+        return Objects.hash(itemId, nbt, value, currency, kind, kubeJs, marketId, bundleSize);
     }
 
     private static final class NbtMatcher {

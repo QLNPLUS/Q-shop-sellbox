@@ -53,6 +53,8 @@ public final class SellBoxSaleService {
         MinecraftServer server = level.getServer();
         if (server == null || !server.isSameThread() || !ACTIVE.get().add(items)) return;
         try {
+            MarketGuard guard = box.takeCloseGuard();
+            if (guard != null && !guard.current(items)) return;
             ServerPlayer online = server.getPlayerList().getPlayer(owner);
             SalePlan plan = new SalePlan();
             for (int slot = 0; slot < items.getSlots(); slot++) {
@@ -83,6 +85,8 @@ public final class SellBoxSaleService {
         try {
             Settlement sale;
             try {
+                if (items instanceof SellBoxCommandMenu.TemporaryItems temporary
+                        && temporary.guard != null && !temporary.guard.current(items)) return;
                 SalePlan plan = new SalePlan();
                 for (int slot = 0; slot < items.getSlots(); slot++) {
                     ItemStack stack = items.getStackInSlot(slot).copy();
@@ -114,22 +118,36 @@ public final class SellBoxSaleService {
         Set<UUID> stopped = UNCONFIRMED_OWNERS.computeIfAbsent(server, ignored -> Collections.synchronizedSet(new HashSet<>()));
         if (stopped.contains(owner)) return result;
 
+        plan.complete();
         var currency = QShopAddonApi.currency();
         for (var entry : plan.batches.entrySet()) {
             if (!stillOwned.getAsBoolean()) break;
             String id = entry.getKey();
             Batch batch = entry.getValue();
             if (!Double.isFinite(batch.amount) || batch.lines.stream().anyMatch(line ->
-                    !ItemStack.matches(line.item(), items.getStackInSlot(line.slot())))) continue;
+                    !ItemStack.matches(line.original(), items.getStackInSlot(line.slot())))) continue;
+            var reserved = new LinkedHashMap<String, SellBoxMarkets.Snapshot>();
+            for (var entryCount : batch.marketCounts.entrySet()) {
+                var snap = SellBoxMarkets.snapshot(entryCount.getKey());
+                if (snap == null || snap.remaining() < entryCount.getValue()) break;
+                reserved.put(entryCount.getKey(), snap);
+            }
+            if (reserved.size() != batch.marketCounts.size()) continue;
 
             // The native handler and ledger run on the server thread. Do not dispatch external
             // currency callbacks while the paid-for inventory is still present.
             SellBoxCredit.Receipt receipt = SellBoxCredit.settle(new SellBoxCredit.Wallet() {
                 public double balance() { return currency.getBalance(server, owner, id); }
-                public double deposit(double amount) { return currency.deposit(server, owner, id, amount, SOURCE, pos, false); }
+                public double deposit(double amount) {
+                    for (var market : reserved.entrySet()) {
+                        if (!MarketFence.arm(market.getKey(), market.getValue().data())) return balance();
+                    }
+                    return currency.deposit(server, owner, id, amount, SOURCE, pos, false);
+                }
                 public double restore(double balance) { return currency.set(server, owner, id, balance, SOURCE, pos, false); }
             }, batch.amount, batch.decimals);
             if (receipt.status() == SellBoxCredit.Status.UNCONFIRMED) {
+                reserved.keySet().forEach(MarketFence::uncertain);
                 stopped.add(owner);
                 suspend.run();
                 LOGGER.error("Sell Box: ambiguous credit for {} ({}, {}) at {}; items retained and automatic retry stopped",
@@ -140,11 +158,13 @@ public final class SellBoxSaleService {
 
             for (SoldItem line : batch.lines) {
                 // This is the mod-owned ItemStackHandler, not an arbitrary automation capability.
-                // Clearing its unchanged, fully paid slot calls the original dirty-mark hook.
-                items.setStackInSlot(line.slot(), ItemStack.EMPTY);
+                // Keep leftovers (including incomplete bundles) and preserve all item components.
+                int left = line.original().getCount() - line.item().getCount();
+                items.setStackInSlot(line.slot(), left == 0 ? ItemStack.EMPTY : line.original().copyWithCount(left));
                 result.quantity += line.item().getCount();
                 result.soldItems.add(line);
             }
+            reserved.forEach((market, snapshot) -> snapshot.sell(market, batch.marketCounts.get(market)));
             result.earnings.put(id, batch.amount);
             result.credits.put(id, receipt);
         }
@@ -204,7 +224,13 @@ public final class SellBoxSaleService {
     private static final class SalePlan {
         private final Map<String, Batch> batches = new LinkedHashMap<>();
 
+        private final MarketBatch markets = new MarketBatch();
+
         void add(int slot, ItemStack stack, PriceQuote quote) {
+            if (quote != null && quote.market()) {
+                markets.add(slot, stack, quote);
+                return;
+            }
             if (quote == null || !Double.isFinite(quote.price()) || quote.price() <= 0D
                     || quote.currency() == null || CurrencyRegistry.get(quote.currency()) == null) return;
             int decimals = CurrencyRegistry.decimalsOf(quote.currency());
@@ -212,12 +238,31 @@ public final class SellBoxSaleService {
             if (!Double.isFinite(gain) || gain <= 0D) return;
             Batch batch = batches.computeIfAbsent(quote.currency(), ignored -> new Batch(decimals));
             batch.amount = SellBoxCredit.exactSum(batch.amount, gain, decimals);
-            batch.lines.add(new SoldItem(slot, stack, quote.price(), quote.currency()));
+            batch.lines.add(new SoldItem(slot, stack, stack, quote.price(), quote.currency()));
+        }
+
+        void complete() {
+            markets.complete(fill -> {
+                PriceQuote q = fill.quote();
+                int decimals = CurrencyRegistry.decimalsOf(q.currency());
+                Batch batch = batches.computeIfAbsent(q.currency(), ignored -> new Batch(decimals));
+                batch.amount = SellBoxCredit.exactSum(batch.amount, q.proceeds(), decimals);
+                batch.marketCounts.merge(q.marketId(), fill.count(), Integer::sum);
+                int left = fill.count() * q.bundleSize();
+                for (var input : fill.slots()) {
+                    int quantity = Math.min(left, input.original().getCount());
+                    batch.lines.add(new SoldItem(input.slot(), input.original(), input.original().copyWithCount(quantity),
+                            q.price() / q.bundleSize(), q.currency()));
+                    left -= quantity;
+                    if (left == 0) break;
+                }
+            });
         }
     }
 
     private static final class Batch {
         private final int decimals;
+        private final Map<String, Integer> marketCounts = new LinkedHashMap<>();
         private final List<SoldItem> lines = new ArrayList<>();
         private double amount;
         private Batch(int decimals) { this.decimals = decimals; }
@@ -230,5 +275,5 @@ public final class SellBoxSaleService {
         private int quantity;
     }
 
-    private record SoldItem(int slot, ItemStack item, double itemPrice, String currency) {}
+    private record SoldItem(int slot, ItemStack original, ItemStack item, double itemPrice, String currency) {}
 }

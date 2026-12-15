@@ -1,0 +1,4 @@
+# Merge these top-level entries into config/qshop_sellbox-common.toml. Do not duplicate keys.
+# Prices are per completed bundle. Recovery and random intervals use 20-tick seconds.
+markets = ['{"marketId":"lastone:iron_ingot","referenceTrades":100,"dropPercent":5,"minPricePercent":40,"recoveryInterval":1800,"recoveryPercent":5,"randomAmplitudePercent":3,"randomInterval":1800}']
+marketRules = ['minecraft:iron_ingot|100|coins|lastone:iron_ingot|16']

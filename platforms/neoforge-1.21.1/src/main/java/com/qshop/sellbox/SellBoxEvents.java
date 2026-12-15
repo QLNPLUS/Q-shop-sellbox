@@ -23,17 +23,29 @@ public final class SellBoxEvents {
 
     @SubscribeEvent
     public static void onServerStarting(ServerStartingEvent event) {
+        MarketFence.start(event.getServer());
         SellBoxConfig.refresh();
         SellBoxNetwork.broadcastPrices(event.getServer());
     }
 
     @SubscribeEvent
+    public static void onServerStopping(net.neoforged.neoforge.event.server.ServerStoppingEvent event) {
+        MarketFence.stopping();
+    }
+
+    @SubscribeEvent
+    public static void onServerStopped(net.neoforged.neoforge.event.server.ServerStoppedEvent event) {
+        MarketFence.stopped();
+        SellBoxMarkets.stop();
+    }
+
     public static void onConfigReload(ModConfigEvent.Reloading event) {
         if (event.getConfig().getSpec() != SellBoxConfig.SPEC) return;
-        SellBoxConfig.refresh();
-        if (net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer() != null) {
-            SellBoxNetwork.broadcastPrices(net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer());
-        }
+        var server = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
+        if (server != null) server.execute(() -> {
+            SellBoxConfig.refresh();
+            SellBoxNetwork.broadcastPrices(server);
+        });
     }
 
     @SubscribeEvent

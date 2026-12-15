@@ -37,6 +37,7 @@ public final class SellBoxClient {
     private static final Map<String, Currency> CURRENCIES = new HashMap<>();
     private static final Set<String> PRICE_TOOLTIP_CURRENCIES = new HashSet<>();
     private static final Map<String, PriceQuote> DYNAMIC_PRICE_CACHE = new HashMap<>();
+    private static final Map<String, Long> MARKET_REFRESH = new HashMap<>();
     private static final Set<String> DYNAMIC_NO_PRICE = new HashSet<>();
     private static final Map<Integer, String> PENDING_PRICE_REQUESTS = new HashMap<>();
     private static final Map<String, List<Consumer<PriceQuote>>> PRICE_CALLBACKS = new HashMap<>();
@@ -73,6 +74,7 @@ public final class SellBoxClient {
         PRICE_TOOLTIP_CURRENCIES.clear();
         PRICE_TOOLTIP_CURRENCIES.addAll(packet.priceTooltipCurrencies());
         DYNAMIC_PRICE_CACHE.clear();
+        MARKET_REFRESH.clear();
         DYNAMIC_NO_PRICE.clear();
         PENDING_PRICE_REQUESTS.clear();
         PRICE_CALLBACKS.clear();
@@ -81,9 +83,8 @@ public final class SellBoxClient {
     public static void applyPriceResult(SellBoxNetwork.PriceResultPacket packet) {
         String key = PENDING_PRICE_REQUESTS.remove(packet.requestId());
         if (key == null) return;
-        PriceQuote quote = null;
-        if (packet.found()) {
-            quote = new PriceQuote(packet.price(), packet.currency());
+        PriceQuote quote = packet.quote();
+        if (quote != null) {
             DYNAMIC_PRICE_CACHE.put(key, quote);
         } else {
             DYNAMIC_NO_PRICE.add(key);
@@ -99,10 +100,12 @@ public final class SellBoxClient {
         if (stack == null || stack.isEmpty() || callback == null) return;
         ItemStack copy = stack.copy();
         String key = priceKey(copy);
-        if (!hasDynamicPriceFunction) {
+        boolean market = SellBoxPrices.needsMarketQuote(copy);
+        if (!hasDynamicPriceFunction && !market) {
             callback.accept(SellBoxPrices.resolveClient(copy));
             return;
         }
+        if (market) expireMarketQuote(key);
         PriceQuote cached = DYNAMIC_PRICE_CACHE.get(key);
         if (cached != null) {
             callback.accept(cached);
@@ -132,7 +135,7 @@ public final class SellBoxClient {
     @SubscribeEvent
     public static void onItemTooltip(ItemTooltipEvent event) {
         if (!showPriceTooltip) return;
-        if (hasDynamicPriceFunction) {
+        if (hasDynamicPriceFunction || SellBoxPrices.needsMarketQuote(event.getItemStack())) {
             addDynamicPriceTooltip(event);
             return;
         }
@@ -142,9 +145,25 @@ public final class SellBoxClient {
         }
     }
 
+    private static void expireMarketQuote(String key) {
+        long now = net.minecraft.Util.getMillis();
+        if (now < MARKET_REFRESH.getOrDefault(key, 0L)) return;
+        if (MARKET_REFRESH.size() >= 512) {
+            for (String old : MARKET_REFRESH.keySet()) {
+                DYNAMIC_PRICE_CACHE.remove(old);
+                DYNAMIC_NO_PRICE.remove(old);
+            }
+            MARKET_REFRESH.clear();
+        }
+        MARKET_REFRESH.put(key, now + 750L);
+        DYNAMIC_PRICE_CACHE.remove(key);
+        DYNAMIC_NO_PRICE.remove(key);
+    }
+
     private static void addDynamicPriceTooltip(ItemTooltipEvent event) {
         ItemStack stack = event.getItemStack();
         String key = priceKey(stack);
+        if (SellBoxPrices.needsMarketQuote(stack)) expireMarketQuote(key);
         PriceQuote quote = DYNAMIC_PRICE_CACHE.get(key);
         if (quote != null) {
             addPriceTooltip(event, quote);
@@ -165,6 +184,32 @@ public final class SellBoxClient {
         if (!shouldShowPriceTooltip(quote.currency())) return;
         Currency cur = CURRENCIES.get(quote.currency());
         String fallbackName = currencyDisplayName(quote.currency());
+        if (quote.market()) {
+            var tip = event.getToolTip();
+            if (quote.available() == -2) {
+                tip.add(net.minecraft.network.chat.Component.translatable("qshop_sellbox.market.refresh")
+                        .withStyle(net.minecraft.ChatFormatting.YELLOW));
+                return;
+            }
+            if (!(quote.price() > 0)) {
+                tip.add(net.minecraft.network.chat.Component.translatable("qshop_sellbox.market.paused")
+                        .withStyle(net.minecraft.ChatFormatting.RED));
+                return;
+            }
+            var amount = CurrencyDisplays.format(cur, quote.currency(), quote.price(), false, 0, fallbackName);
+            tip.add(net.minecraft.network.chat.Component.translatable("qshop_sellbox.market.unit", quote.bundleSize(), amount)
+                    .withStyle(net.minecraft.ChatFormatting.GOLD));
+            var player = Minecraft.getInstance().player;
+            boolean inBox = player != null && (player.containerMenu instanceof com.qshop.sellbox.SellBoxMenu
+                    || player.containerMenu instanceof com.qshop.sellbox.SellBoxCommandMenu);
+            tip.add(net.minecraft.network.chat.Component.translatable(inBox
+                    ? "qshop_sellbox.market.box" : "qshop_sellbox.market.stack", quote.available(), quote.batch())
+                    .withStyle(net.minecraft.ChatFormatting.GRAY));
+            var proceeds = CurrencyDisplays.format(cur, quote.currency(), quote.proceeds(), false, 0, fallbackName);
+            tip.add(net.minecraft.network.chat.Component.translatable("qshop_sellbox.market.payout", proceeds)
+                    .withStyle(net.minecraft.ChatFormatting.GREEN));
+            return;
+        }
         if (cur != null && cur.hasSymbol()) {
             String number = cur.formatNumber(quote.price(), false);
             String sep = cur.symbolSpace ? " " : "";
@@ -195,7 +240,11 @@ public final class SellBoxClient {
     }
 
     private static String priceKey(ItemStack stack) {
-        return stack.save(RegistryAccess.fromRegistryOfRegistries(BuiltInRegistries.REGISTRY)).toString();
+        var player = Minecraft.getInstance().player;
+        String context = player != null && SellBoxPrices.needsMarketQuote(stack)
+                ? player.containerMenu.containerId + ":" : "";
+        return context + stack.save(player == null
+                ? RegistryAccess.fromRegistryOfRegistries(BuiltInRegistries.REGISTRY) : player.registryAccess()).toString();
     }
 
     @SubscribeEvent
@@ -207,6 +256,7 @@ public final class SellBoxClient {
         CURRENCIES.clear();
         PRICE_TOOLTIP_CURRENCIES.clear();
         DYNAMIC_PRICE_CACHE.clear();
+        MARKET_REFRESH.clear();
         DYNAMIC_NO_PRICE.clear();
         PENDING_PRICE_REQUESTS.clear();
         PRICE_CALLBACKS.clear();

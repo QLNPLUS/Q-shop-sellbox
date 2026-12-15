@@ -28,6 +28,27 @@ public final class SellBoxPrices {
         broadcast();
     }
 
+    public static synchronized boolean setKubeJsPrice(String itemId, CompoundTag nbt, double price,
+                                                        String currency, String marketId, int bundleSize) {
+        if (!valid(itemId, price) || itemId.length() > 256 || price <= 0 || !SellBoxMarkets.validId(marketId)
+                || bundleSize < 1 || bundleSize > 1_000_000 || (currency != null && currency.length() > 64)) return false;
+        PriceRule rule = new PriceRule(itemId, nbt, price,
+                currency == null || currency.isBlank() ? SellBoxConfig.defaultCurrency() : currency,
+                PriceRule.Kind.PRICE, true, marketId, bundleSize);
+        KJS_RULES.put(rule.key(), rule);
+        broadcast();
+        return true;
+    }
+
+    static synchronized void clearScriptMarkets() {
+        if (KJS_RULES.values().removeIf(rule -> !rule.marketId().isEmpty())) broadcast();
+    }
+
+    static synchronized void serverStopped() {
+        KJS_RULES.clear();
+        KJS_DYNAMIC_RESOLVER = null;
+    }
+
     public static synchronized void setKubeJsMultiplier(String itemId, CompoundTag nbt,
                                                          double multiplier, String currency) {
         if (!valid(itemId, multiplier) || multiplier < 0) return;
@@ -66,10 +87,17 @@ public final class SellBoxPrices {
         synchronized (SellBoxPrices.class) {
             resolver = KJS_DYNAMIC_RESOLVER;
         }
-        if (resolver != null) {
+        var rules = serverRules();
+        PriceRule base = bestPrice(stack, rules, true);
+        if (resolver != null && (base == null || base.marketId().isEmpty())) {
             return resolver.resolve(stack.copy());
         }
-        return resolve(stack, serverRules(), SellBoxConfig.defaultCurrency());
+        return resolve(stack, rules, SellBoxConfig.defaultCurrency(), base);
+    }
+
+    public static synchronized boolean needsMarketQuote(ItemStack stack) {
+        PriceRule base = bestPrice(stack, CLIENT_RULES, true);
+        return base != null && !base.marketId().isEmpty();
     }
 
     public static synchronized PriceQuote resolveClient(ItemStack stack) {
@@ -77,7 +105,21 @@ public final class SellBoxPrices {
     }
 
     public static PriceQuote resolve(ItemStack stack, List<PriceRule> rules, String defaultCurrency) {
+        return resolve(stack, rules, defaultCurrency, bestPrice(stack, rules, true));
+    }
+
+    static PriceQuote marketQuote(ItemStack stack) {
+        var rules = serverRules();
         PriceRule base = bestPrice(stack, rules, true);
+        if (base == null || base.marketId().isEmpty()) return null;
+        return resolve(stack, rules, SellBoxConfig.defaultCurrency(), base);
+    }
+
+    static synchronized boolean hasMarkets() {
+        return serverRules().stream().anyMatch(rule -> !rule.marketId().isEmpty());
+    }
+
+    private static PriceQuote resolve(ItemStack stack, List<PriceRule> rules, String defaultCurrency, PriceRule base) {
         if (base == null) return null;
         double value = base.value();
         String currency = base.currency().isBlank() ? defaultCurrency : base.currency();
@@ -91,7 +133,8 @@ public final class SellBoxPrices {
             if (!multiplier.currency().isBlank()) currency = multiplier.currency();
         }
         if (!Double.isFinite(value) || value <= 0) return null;
-        return new PriceQuote(value, currency);
+        return base.marketId().isEmpty() ? new PriceQuote(value, currency)
+                : SellBoxMarkets.quote(base, value, currency);
     }
 
     private static PriceRule bestPrice(ItemStack stack, List<PriceRule> rules, boolean preferKjs) {
@@ -123,6 +166,9 @@ public final class SellBoxPrices {
 
     private static void broadcast() {
         MinecraftServer server = ServerLifecycleHooks.getCurrentServer();
-        if (server != null) SellBoxNetwork.broadcastPrices(server);
+        if (server != null && server.getPlayerList() != null) {
+            if (server.isSameThread()) SellBoxNetwork.broadcastPrices(server);
+            else server.execute(() -> SellBoxNetwork.broadcastPrices(server));
+        }
     }
 }

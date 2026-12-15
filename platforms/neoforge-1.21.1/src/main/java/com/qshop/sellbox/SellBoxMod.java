@@ -75,6 +75,7 @@ public final class SellBoxMod {
         modContainer.registerConfig(ModConfig.Type.COMMON, SellBoxConfig.SPEC,
                 "qshop_sellbox-common.toml");
         SellBoxNetwork.init(bus);
+        bus.addListener(SellBoxEvents::onConfigReload);
         bus.addListener(SellBoxMod::registerCapabilities);
         if (FMLEnvironment.dist == Dist.CLIENT) {
             bus.addListener(com.qshop.sellbox.client.SellBoxClient::registerMenuScreens);
