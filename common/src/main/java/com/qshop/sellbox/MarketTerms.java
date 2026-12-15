@@ -6,11 +6,11 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Set;
 
-/** A market is a throughput counter, not a shop entry. Monetary math is rounded once per bundle. */
+/** A market is a throughput counter, not a shop entry. Monetary math is rounded once per item. */
 public record MarketTerms(int referenceTrades, int drop, int floor, int recoveryInterval,
                           int recovery, int amplitude, int randomInterval) {
     public static final int PAR = 10_000; // percentage points x 100
-    private static final Set<String> FIELDS = Set.of("referenceTrades", "dropPercent", "minPricePercent",
+    private static final Set<String> FIELDS = Set.of("referenceItems", "referenceTrades", "dropPercent", "minPricePercent",
             "recoveryInterval", "recoveryPercent", "randomAmplitudePercent", "randomInterval");
     public static final MarketTerms DEFAULT = new MarketTerms(100, 500, 4000, 1800, 500, 0, 1800);
 
@@ -22,7 +22,11 @@ public record MarketTerms(int referenceTrades, int drop, int floor, int recovery
 
     public MarketTerms with(Map<String, ?> changes) {
         if (!FIELDS.containsAll(changes.keySet())) throw new IllegalArgumentException("Unknown market parameter");
-        return new MarketTerms(number(changes, "referenceTrades", referenceTrades, 0),
+        if (changes.containsKey("referenceItems") && changes.containsKey("referenceTrades")
+                && number(changes, "referenceItems", 0, 0) != number(changes, "referenceTrades", 0, 0))
+            throw new IllegalArgumentException("Conflicting item thresholds");
+        return new MarketTerms(number(changes, changes.containsKey("referenceItems")
+                ? "referenceItems" : "referenceTrades", referenceTrades, 0),
                 number(changes, "dropPercent", drop, 2), number(changes, "minPricePercent", floor, 2),
                 number(changes, "recoveryInterval", recoveryInterval, 0),
                 number(changes, "recoveryPercent", recovery, 2),
@@ -38,7 +42,8 @@ public record MarketTerms(int referenceTrades, int drop, int floor, int recovery
 
     public Map<String, Object> fields() {
         var values = new LinkedHashMap<String, Object>();
-        values.put("referenceTrades", referenceTrades);
+        values.put("referenceItems", referenceTrades);
+        values.put("referenceTrades", referenceTrades); // Legacy name; also measured in items.
         values.put("dropPercent", drop / 100D);
         values.put("minPricePercent", floor / 100D);
         values.put("recoveryInterval", recoveryInterval);
@@ -88,16 +93,16 @@ public record MarketTerms(int referenceTrades, int drop, int floor, int recovery
         }
 
         // A lower referenceTrades after reload may already be met. Do not retroactively
-        // reprice accepted sales: trigger at most one step on the next successful bundle.
+        // reprice accepted sales: trigger at most one step on the next successful item.
         public int remaining(MarketTerms t) { return Math.max(1, t.referenceTrades - progress); }
 
-        public State sell(MarketTerms t, long now, int bundles) {
-            if (bundles < 1 || bundles > remaining(t)) throw new IllegalArgumentException("Batch crosses a price step");
+        public State sell(MarketTerms t, long now, int items) {
+            if (items < 1 || items > remaining(t)) throw new IllegalArgumentException("Batch crosses a price step");
             State current = at(t, now);
-            boolean step = bundles == remaining(t);
+            boolean step = items == remaining(t);
             int rate = step ? Math.max(t.floor, current.trend - t.drop) : current.trend;
-            long count = total > Long.MAX_VALUE - bundles ? Long.MAX_VALUE : total + bundles;
-            return new State(count, step ? 0 : progress + bundles, rate, now);
+            long count = total > Long.MAX_VALUE - items ? Long.MAX_VALUE : total + items;
+            return new State(count, step ? 0 : progress + items, rate, now);
         }
     }
 }

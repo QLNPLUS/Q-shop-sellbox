@@ -56,10 +56,7 @@
   "qshop_sellbox.market.unknown": "Market not found: %s",
   "qshop_sellbox.market.stale": "Quote changed. Nothing sold. Check the new price.",
   "qshop_sellbox.market.paused": "Market unavailable. Sale paused.",
-  "qshop_sellbox.market.unit": "%s items per bundle: %s",
-  "qshop_sellbox.market.box": "In box: %s bundles | Selling: %s",
-  "qshop_sellbox.market.stack": "In stack: %s bundles | Sellable: %s",
-  "qshop_sellbox.market.payout": "Estimated payout: %s",
+  "qshop_sellbox.market.original": "Original: %s (%s)",
   "qshop_sellbox.market.not_paused": "Cannot resume market %s: check the pause status and storage permissions.",
   "qshop_sellbox.market.acknowledged": "Market %s resumed. No wallet or inventory changes were made.",
   "qshop_sellbox.market.refresh": "Quote changed. Sale paused; reopen to review."

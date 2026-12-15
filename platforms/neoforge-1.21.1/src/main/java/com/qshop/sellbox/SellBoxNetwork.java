@@ -21,7 +21,7 @@ import java.util.Map;
 import java.util.UUID;
 
 public final class SellBoxNetwork {
-    private static final String PROTOCOL = "6";
+    private static final String PROTOCOL = "7";
 
     private SellBoxNetwork() {}
 
@@ -278,7 +278,6 @@ public final class SellBoxNetwork {
                 buf.writeEnum(rule.kind());
                 buf.writeBoolean(rule.kubeJs());
                 buf.writeUtf(rule.marketId(), 128);
-                buf.writeVarInt(rule.bundleSize());
             }
         }
 
@@ -321,7 +320,7 @@ public final class SellBoxNetwork {
                 String ruleCurrency = buf.readUtf(64);
                 PriceRule.Kind kind = buf.readEnum(PriceRule.Kind.class);
                 boolean kubeJs = buf.readBoolean();
-                rules.add(new PriceRule(item, nbt, value, ruleCurrency, kind, kubeJs, buf.readUtf(128), buf.readVarInt()));
+                rules.add(new PriceRule(item, nbt, value, ruleCurrency, kind, kubeJs, buf.readUtf(128)));
             }
             return new SyncPricesPacket(currency, rules, showPriceTooltip,
                     hasDynamicPriceFunction, currencyDisplayNames, currencies, priceTooltipCurrencies);
@@ -358,7 +357,7 @@ public final class SellBoxNetwork {
                 context.enqueueWork(() -> {
                     PriceQuote quote = SellBoxPrices.resolve(packet.stack);
                     PacketDistributor.sendToPlayer(sender,
-                            PriceResultPacket.from(packet.requestId, MarketBatch.preview(sender.containerMenu, packet.stack, quote)));
+                            PriceResultPacket.from(packet.requestId, MarketBatch.preview(sender.containerMenu, quote)));
                 });
             }
         }
@@ -388,11 +387,8 @@ public final class SellBoxNetwork {
             buf.writeUtf(q.currency(), 64);
             buf.writeUtf(q.marketId(), 128);
             if (q.market()) {
-                buf.writeVarInt(q.bundleSize());
-                buf.writeVarInt(q.remaining());
-                buf.writeVarInt(q.available());
-                buf.writeVarInt(q.batch());
-                buf.writeDouble(q.proceeds());
+                buf.writeDouble(q.originalPrice());
+                buf.writeBoolean(q.stale());
             }
         }
 
@@ -402,8 +398,7 @@ public final class SellBoxNetwork {
             double price = buf.readDouble();
             String currency = buf.readUtf(64), id = buf.readUtf(128);
             return new PriceResultPacket(requestId, id.isEmpty() ? new PriceQuote(price, currency)
-                    : new PriceQuote(price, currency, id, buf.readVarInt(), buf.readVarInt(),
-                    0, buf.readVarInt(), buf.readVarInt(), buf.readDouble()));
+                    : new PriceQuote(price, currency, id, buf.readDouble(), 0, 0, buf.readBoolean()));
         }
 
         public static void handle(PriceResultPacket packet, IPayloadContext context) {

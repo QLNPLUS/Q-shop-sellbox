@@ -17,11 +17,11 @@ public final class SellBoxConfig {
             .comment("item|price|currency[|nbt], for example minecraft:diamond|100|coins")
             .defineList("priceRules", List.of(), value -> value instanceof String s && !s.isBlank());
     public static final ModConfigSpec.ConfigValue<List<? extends String>> MARKETS = BUILDER
-            .comment("JSON objects: marketId, referenceTrades, dropPercent, minPricePercent, recoveryInterval,",
+            .comment("JSON objects: marketId, referenceItems, dropPercent, minPricePercent, recoveryInterval,",
                     "recoveryPercent, randomAmplitudePercent and randomInterval. Intervals in seconds.")
             .defineListAllowEmpty("markets", List.of(), value -> value instanceof String s && !s.isBlank());
     public static final ModConfigSpec.ConfigValue<List<? extends String>> MARKET_RULES = BUILDER
-            .comment("item|price per bundle|currency|marketId|bundleSize[|nbt]. A missing market pauses this rule.")
+            .comment("item|unit price|currency|marketId[|nbt]. A missing market pauses this rule.")
             .defineListAllowEmpty("marketRules", List.of(), value -> value instanceof String s && !s.isBlank());
     public static final ModConfigSpec.ConfigValue<List<? extends String>> NBT_MULTIPLIERS = BUILDER
             .comment("nbt|multiplier applies to every item; item|nbt|multiplier targets one item")
@@ -112,17 +112,22 @@ public final class SellBoxConfig {
     }
 
     private static PriceRule parseMarketRule(String raw) {
-        String[] parts = raw.split("\\|", 6);
-        if (parts.length < 5) throw new IllegalArgumentException("Expected at least 5 fields");
+        String[] parts = raw.split("\\|", 5);
+        if (parts.length < 4) throw new IllegalArgumentException("Expected item|unitPrice|currency|marketId[|nbt]");
         String item = parts[0].trim(), id = parts[3].trim();
         double price = Double.parseDouble(parts[1].trim());
-        int bundleSize = Integer.parseInt(parts[4].trim());
         String currency = parts[2].isBlank() ? defaultCurrency() : parts[2].trim();
         if (!valid(item, price) || price <= 0 || item.length() > 256 || currency.length() > 64
-                || !SellBoxMarkets.validId(id) || bundleSize < 1 || bundleSize > 1_000_000)
+                || !SellBoxMarkets.validId(id))
             throw new IllegalArgumentException("Invalid market rule for " + item);
-        var nbt = parts.length == 6 ? NbtStrings.parse(parts[5].trim()) : new CompoundTag();
-        return new PriceRule(item, nbt, price, currency, PriceRule.Kind.PRICE, false, id, bundleSize);
+        if (parts.length == 5 && !parts[4].trim().startsWith("{")) {
+            // Suppress a fallback fixed price for this item while keeping unrelated entries available.
+            org.slf4j.LoggerFactory.getLogger(SellBoxConfig.class).error(
+                    "Sell Box rule {} disabled. Convert dev.1 price to a unit price and remove quantity before optional NBT.", item);
+            return new PriceRule(item, new CompoundTag(), 0, currency, PriceRule.Kind.PRICE, false, id);
+        }
+        var nbt = parts.length == 5 ? NbtStrings.parse(parts[4].trim()) : new CompoundTag();
+        return new PriceRule(item, nbt, price, currency, PriceRule.Kind.PRICE, false, id);
     }
 
     private static void parsePriceRule(String raw, List<PriceRule> rules) {

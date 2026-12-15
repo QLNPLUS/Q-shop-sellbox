@@ -57,6 +57,8 @@ public final class SellBoxMarkets {
     public static synchronized boolean override(String id, Map<String, ?> patch) {
         if (!validId(id) || patch == null || patch.isEmpty()) return false;
         var merged = new LinkedHashMap<String, Object>(scripts.getOrDefault(id, Map.of()));
+        if (patch.containsKey("referenceItems")) merged.remove("referenceTrades");
+        if (patch.containsKey("referenceTrades")) merged.remove("referenceItems");
         merged.putAll(patch);
         try {
             files.getOrDefault(id, MarketTerms.DEFAULT).with(merged);
@@ -119,7 +121,8 @@ public final class SellBoxMarkets {
         values.put("paused", paused);
         values.put("valid", snap != null && !paused);
         if (snap != null) {
-            values.put("totalTrades", snap.state.total());
+            values.put("totalItems", snap.state.total());
+            values.put("totalTrades", snap.state.total()); // Old field name; counts items.
             values.put("progress", snap.state.progress());
             values.put("trendPercent", snap.state.trend() / 100D);
             values.put("randomPercent", snap.noise / 100D);
@@ -136,10 +139,11 @@ public final class SellBoxMarkets {
                 if (warned.add(id)) LOG.error("Pausing Sell Box rule {}: unavailable market {} or currency {}",
                         rule.itemId(), id, currency);
             }
-            return new PriceQuote(0, currency, id, rule.bundleSize(), 0, -1, -1, 0, 0);
+            return new PriceQuote(0, currency, id, base, 0, -1, false);
         }
-        double value = snap.terms.price(base, snap.state.trend(), snap.noise, CurrencyRegistry.decimalsOf(currency));
-        return new PriceQuote(value, currency, id, rule.bundleSize(), snap.remaining(),
-                snap.state.total(), -1, 0, 0);
+        int decimals = CurrencyRegistry.decimalsOf(currency);
+        double original = snap.terms.price(base, MarketTerms.PAR, 0, decimals);
+        double value = snap.terms.price(base, snap.state.trend(), snap.noise, decimals);
+        return new PriceQuote(value, currency, id, original, snap.remaining(), snap.state.total(), false);
     }
 }

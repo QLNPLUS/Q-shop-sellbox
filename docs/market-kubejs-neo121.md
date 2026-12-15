@@ -7,11 +7,11 @@
 停服后在 `config/qshop_sellbox-common.toml` 中替换同名列表。保留文件的其他设置，不要重复定义键，也不要将配置片段直接覆盖整个文件。
 
 ```toml
-markets = ['{"marketId":"lastone:iron_ingot","referenceTrades":100,"dropPercent":5,"minPricePercent":40,"recoveryInterval":1800,"recoveryPercent":5,"randomAmplitudePercent":3,"randomInterval":1800}']
-marketRules = ['minecraft:iron_ingot|100|coins|lastone:iron_ingot|16']
+markets = ['{"marketId":"lastone:iron_ingot","referenceItems":100,"dropPercent":5,"minPricePercent":40,"recoveryInterval":1800,"recoveryPercent":5,"randomAmplitudePercent":3,"randomInterval":1800}']
+marketRules = ['minecraft:iron_ingot|100|coins|lastone:iron_ingot']
 ```
 
-`marketRules` 每条依次是 **物品 ID | 每份基准价 | 币种 | 市场 ID | 每份物品数 | 可选匹配 NBT**。上面是 16 个铁锭一份，整份合计 100 coins，而非每个 100。旧 `priceRules` 可继续写固定价。为避免歧义，不要对同一匹配条件同时声明互相冲突的固定价和市场价。
+`marketRules` 的字段为 **物品 ID | 基准单价 | 币种 | 市场 ID | 可选匹配 NBT**。这里每个铁锭的原价是 100 coins；没有数量字段。旧 `priceRules` 继续写固定单价。不要为同一匹配条件重复声明不同基础价。
 
 ## B. 只用脚本
 
@@ -20,24 +20,24 @@ marketRules = ['minecraft:iron_ingot|100|coins|lastone:iron_ingot|16']
 ```js
 const id = 'lastone:iron_ingot'
 if (!SellBox.market(id, {
-  referenceTrades: 100, dropPercent: 5, minPricePercent: 40,
+  referenceItems: 100, dropPercent: 5, minPricePercent: 40,
   recoveryInterval: 1800, recoveryPercent: 5,
   randomAmplitudePercent: 3, randomInterval: 1800
 })) throw Error('Invalid market: ' + id)
 
-if (!SellBox.item('minecraft:iron_ingot').price(100, 'coins').market(id, 16).add()) {
+if (!SellBox.item('minecraft:iron_ingot').price(100, 'coins').market(id).add()) {
   throw Error('Invalid Sell Box binding')
 }
 ```
 
-`.market(id)` 不写数量时默认每份 1 个；`.market(id, 16)` 的数量必须是正整数，不能写 1.5。市场挂在 `.price(...)` 基准价上，不能直接挂在 `.multiplier(...)` 上。原有的 NBT 子集和倍率匹配仍然适用。绑定市场的条目使用市场定价，不再由旧全局 `SellBox.priceFunction(...)` 回调覆盖。
+`.market(id)` 绑定 `.price(...)` 的单件基准价，不能直接挂在 `.multiplier(...)` 上。支持原来的 NBT 子集和倍率匹配。市场条目不再由旧全局 `SellBox.priceFunction(...)` 覆盖。dev.1 的含数量写法会被拒绝；请先换算单价和调价门槛，见[试装说明](market-install-neo121-zh.md)。
 
 ## C. 文件 + 脚本混用
 
-例如在 A 的基础上，只把跌价门槛改成 200 份，其余六个参数和物品绑定沿用文件：
+例如在 A 的基础上，只把跌价门槛改成 200 件，其余六个参数和物品绑定沿用文件：
 
 ```js
-SellBox.market('lastone:iron_ingot', { referenceTrades: 200 })
+SellBox.market('lastone:iron_ingot', { referenceItems: 200 })
 ```
 
 - `SellBox.market(id, patch)`：新增或按字段更新。未设置的字段沿用同 ID 已生效的脚本字段、文件值或默认值。提交成功返回 `true`；空对象、未知参数、非数字或越界值返回 `false`，本次调用不替换已生效的字段。
@@ -50,17 +50,17 @@ SellBox.market('lastone:iron_ingot', { referenceTrades: 200 })
 SellBoxEvents.afterSell(e => {
   if (e.item.id !== 'minecraft:iron_ingot') return
   let s = SellBox.marketState('lastone:iron_ingot')
-  if (s.valid) console.info(s.marketId + ': ' + s.totalTrades + ' bundles, trend ' + s.trendPercent + '%, random ' + s.randomPercent + '%')
+  if (s.valid) console.info(s.marketId + ': ' + s.totalItems + ' items, trend ' + s.trendPercent + '%, random ' + s.randomPercent + '%')
 })
 ```
 
-`afterSell` 是已售物品通知，不是每份只触发一次的市场统计事件。应读取 `s.totalTrades`，不要另加一次成交计数。
+`afterSell` 是已售物品通知。读取 `s.totalItems` 即可获取累计件数，不要再按回调次数加总。
 
 ## 参数速查
 
 | 字段 | 默认值 | 解释 |
 |---|---:|---|
-| `referenceTrades` | 100 | 每档成交份数，正整数 |
+| `referenceItems` | 100 | 每档售出件数，正整数。接受旧名 `referenceTrades`，单位也是件 |
 | `dropPercent` | 5 | 满一档减少的基准价百分点，0 至 100 |
 | `minPricePercent` | 40 | 最终报价下限，占基准价的 0.01% 至 100% |
 | `recoveryInterval` | 1800 | 无成交多久恢复一次，正整数秒 |
@@ -70,20 +70,20 @@ SellBoxEvents.afterSell(e => {
 
 百分数最多两位小数，例：`3` 表示 3%。时长按每 20 个游戏 tick 为一秒，关服不推进。随机数按世界、市场 ID 和时段计算，不因玩家、箱子、维度、查询次数或重启重抽。时间段切换或修改随机参数后允许出现新值。
 
-状态里除了参数还有 `marketId`、`valid`、`paused`（暂停时不要依据此快照结算）、`totalTrades`（总成交份数）、`progress`（本档已成交份数）、`remaining`（本档还可卖多少份）、`trendPercent`（趋势价相对基准价的百分比）和 `randomPercent`（本期随机浮动百分比）。
+状态中除了参数，还有 `marketId`、`valid`、`paused`（暂停时不要据此结算）、`totalItems`（总售出件数，旧别名 `totalTrades`）、`progress`（本档已售件数）、`remaining`（本档剩余件数）、`trendPercent`（趋势价相对基准价的百分比）和 `randomPercent`（本期随机浮动百分比）。
 
-客户端 `SellBox.queryPrice(stack, callback)` 仍然返回 `price` 和 `currency`。若回调参数带 `marketId`，`price` 为每份单价，还可读 `bundleSize`（每份物品数）、`remaining`（本档剩余份数）、`available`（可凑的整份数）、`batch`（预计本批实际成交份数）和 `proceeds`（本批预计总收益）。`stale` 为真时等待新报价，`paused` 为真时不展示可售收益。该查询只用于预览，不锁价、不扣物品。
+客户端 `SellBox.queryPrice(stack, callback)` 回调提供 `price`（单价）和 `currency`。若带 `marketId`，还可读 `originalPrice`、`changePercent`（以实际可付单价和原价计算，例：-5 表示跌 5%）、`stale` 和 `paused`。报价过期或暂停时不要展示可售收益。查询只用于预览，不锁价、不扣货。
 
 ## 数量与结算示例
 
-假定关闭随机，16 个铁锭一份，每份基准 100，4 份一档、每档跌 5 个百分点。全服共用同一个市场：
+假设随机关闭，铁锭原价每个 100，64 件调价一次，每次下跌 5 个百分点。玩家 A、B 共用同一市场：
 
-1. 箱 A 放 50 个，成交 3 份，到账 300，剩 2 个。
-2. 箱 B 放 34 个，虽然能凑 2 份，但离跌价只差 1 份。本批成交 1 份，到账 100，剩 18 个。
-3. 定时箱下次执行时，剩余 18 个成交 1 份，到账 95，余 2 个。输入、预览或失败交易不会累加成交量。
+1. 箱 A 卖 50 个，到账 5,000。离调价还差 14 件。
+2. 箱 B 放 34 个。本批按 100 卖出 14 个，到账 1,400，剩 20 个。
+3. 箱 B 下次执行按 95 卖出 20 个，到账 1,900。没有最低出售数量，单个也能卖。
 
-相同 ID 只共享档位、进度和随机倍率，不强制每条规则使用相同单价或每份数量。若想让不同交易对市场造成相当的影响，请按相同价值量设计每份数量。不同市场可分开定价。
+同一 ID 共享进度、趋势和随机倍率，但各物品可设不同单价。每个成功售出的物品贡献 1 件；不同市场可单独定价。原价与现价均按货币精度计算后再比较，涨跌幅最多显示两位小数。
 
 ## English quick reference
 
-On NeoForge 1.21.1, either edit the two top-level TOML lists above or install the standalone example under `kubejs/server_scripts/`. You still need QShop for wallet settlement. The base amount is **per bundle**. Use `SellBox.market(id, patch)` to define or partially override numeric terms. The interval unit is 20 server ticks, not wall-clock time. `SellBox.clearMarketOverride(id)` removes all scripted terms for this ID, not its history. `SellBox.marketState(id)` returns a snapshot: check `valid` before reading live values. Scripted terms and market bindings are rebuilt at server-script reload. All boxes in the same save share each market ID. The file is never rewritten by the script API.
+On NeoForge 1.21.1, either edit the two top-level TOML lists above or install the standalone example under `kubejs/server_scripts/`. You still need QShop for wallet settlement. The base amount is **per individual item**. The volume threshold is `referenceItems`; `totalItems` counts successful sales by item count, not stacks or clicks. Use `SellBox.market(id, patch)` to define or partially override numeric terms. The interval unit is 20 server ticks, not wall-clock time. `SellBox.clearMarketOverride(id)` removes all scripted terms for this ID, not its history. `SellBox.marketState(id)` returns a snapshot: check `valid` before reading live values. Scripted terms and market bindings are rebuilt at server-script reload. All boxes in the same save share each market ID. The file is never rewritten by the script API.

@@ -50,6 +50,15 @@ public final class MarketTermsSmokeTest {
         reject(() -> p.with(Map.of("randomAmplitudePercent", 1.111)));
         reject(() -> p.with(Map.of("dropPercent", -1)));
         check(MarketTerms.DEFAULT.with(p.fields()).equals(p));
+        check(p.with(Map.of("referenceItems", 4)).equals(p));
+        reject(() -> p.with(Map.of("referenceItems", 2, "referenceTrades", 4)));
+        var hundred = MarketTerms.DEFAULT.with(Map.of("referenceItems", 100));
+        var odd = MarketTerms.State.EMPTY.sell(hundred, 1, 1).sell(hundred, 2, 49);
+        check(odd.progress() == 50 && odd.total() == 50 && odd.remaining(hundred) == 50);
+        check(odd.sell(hundred, 3, 50).trend() == 9500);
+        check(new PriceQuote(95,"coins","qa:i",100,1,1,false).percentChange().toPlainString().equals("-5"));
+        check(new PriceQuote(101,"coins","qa:i",99,1,1,false).percentChange().toPlainString().equals("2.02"));
+        check(new PriceQuote(1,"coins","qa:i",1,1,1,false).percentChange().signum() == 0);
         boolean varied = false;
         for (int i = 0; i < 20000; i++) {
             long tick = 36000L * i;

@@ -29,12 +29,12 @@ public final class SellBoxPrices {
     }
 
     public static synchronized boolean setKubeJsPrice(String itemId, CompoundTag nbt, double price,
-                                                        String currency, String marketId, int bundleSize) {
+                                                        String currency, String marketId) {
         if (!valid(itemId, price) || itemId.length() > 256 || price <= 0 || !SellBoxMarkets.validId(marketId)
-                || bundleSize < 1 || bundleSize > 1_000_000 || (currency != null && currency.length() > 64)) return false;
+                || (currency != null && currency.length() > 64)) return false;
         PriceRule rule = new PriceRule(itemId, nbt, price,
                 currency == null || currency.isBlank() ? SellBoxConfig.defaultCurrency() : currency,
-                PriceRule.Kind.PRICE, true, marketId, bundleSize);
+                PriceRule.Kind.PRICE, true, marketId);
         KJS_RULES.put(rule.key(), rule);
         broadcast();
         return true;

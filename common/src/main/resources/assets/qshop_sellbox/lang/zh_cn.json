@@ -56,10 +56,7 @@
   "qshop_sellbox.market.unknown": "找不到市场：%s",
   "qshop_sellbox.market.stale": "报价已变，本次未出售。请重新确认。",
   "qshop_sellbox.market.paused": "市场不可用，已暂停出售",
-  "qshop_sellbox.market.unit": "每份 %s 个：%s",
-  "qshop_sellbox.market.box": "箱内 %s 份 · 本批可卖 %s 份",
-  "qshop_sellbox.market.stack": "该组 %s 份 · 本批可卖 %s 份",
-  "qshop_sellbox.market.payout": "预计到账：%s",
+  "qshop_sellbox.market.original": "原价: %s（%s）",
   "qshop_sellbox.market.not_paused": "无法恢复市场 %s，请检查暂停状态和存档写入权限。",
   "qshop_sellbox.market.acknowledged": "市场 %s 已恢复，钱包和库存均未改动。",
   "qshop_sellbox.market.refresh": "报价已变，本次不出售。请重新打开界面确认。"

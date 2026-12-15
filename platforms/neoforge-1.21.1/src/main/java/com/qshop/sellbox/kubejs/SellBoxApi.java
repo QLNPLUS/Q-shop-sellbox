@@ -181,13 +181,10 @@ public final class SellBoxApi {
                 object.put(context, "currency", object, quote.currency());
                 if (quote.market()) {
                     object.put(context, "marketId", object, quote.marketId());
-                    object.put(context, "bundleSize", object, quote.bundleSize());
-                    object.put(context, "remaining", object, quote.remaining());
-                    object.put(context, "available", object, quote.available());
-                    object.put(context, "batch", object, quote.batch());
-                    object.put(context, "proceeds", object, quote.proceeds());
-                    object.put(context, "stale", object, quote.available() == -2);
-                    object.put(context, "paused", object, quote.available() == -1 || !(quote.price() > 0));
+                    object.put(context, "originalPrice", object, quote.originalPrice());
+                    object.put(context, "changePercent", object, quote.percentChange().doubleValue());
+                    object.put(context, "stale", object, quote.stale());
+                    object.put(context, "paused", object, !(quote.price() > 0));
                 }
                 result = object;
             }

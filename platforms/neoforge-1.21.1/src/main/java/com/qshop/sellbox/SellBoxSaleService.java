@@ -158,7 +158,7 @@ public final class SellBoxSaleService {
 
             for (SoldItem line : batch.lines) {
                 // This is the mod-owned ItemStackHandler, not an arbitrary automation capability.
-                // Keep leftovers (including incomplete bundles) and preserve all item components.
+                // Keep any units beyond the current price tier intact, including all components.
                 int left = line.original().getCount() - line.item().getCount();
                 items.setStackInSlot(line.slot(), left == 0 ? ItemStack.EMPTY : line.original().copyWithCount(left));
                 result.quantity += line.item().getCount();
@@ -246,16 +246,10 @@ public final class SellBoxSaleService {
                 PriceQuote q = fill.quote();
                 int decimals = CurrencyRegistry.decimalsOf(q.currency());
                 Batch batch = batches.computeIfAbsent(q.currency(), ignored -> new Batch(decimals));
-                batch.amount = SellBoxCredit.exactSum(batch.amount, q.proceeds(), decimals);
+                batch.amount = SellBoxCredit.exactSum(batch.amount, fill.proceeds(), decimals);
                 batch.marketCounts.merge(q.marketId(), fill.count(), Integer::sum);
-                int left = fill.count() * q.bundleSize();
-                for (var input : fill.slots()) {
-                    int quantity = Math.min(left, input.original().getCount());
-                    batch.lines.add(new SoldItem(input.slot(), input.original(), input.original().copyWithCount(quantity),
-                            q.price() / q.bundleSize(), q.currency()));
-                    left -= quantity;
-                    if (left == 0) break;
-                }
+                batch.lines.add(new SoldItem(fill.slot(), fill.original(), fill.original().copyWithCount(fill.count()),
+                        q.price(), q.currency()));
             });
         }
     }

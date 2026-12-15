@@ -12,7 +12,6 @@ public final class PriceBuilder {
     private final boolean serverScript;
     private boolean marketRequested;
     private String marketId;
-    private int bundleSize = 1;
     private CompoundTag nbt = new CompoundTag();
     private double value;
     private String currency = "";
@@ -28,15 +27,18 @@ public final class PriceBuilder {
     }
 
     public PriceBuilder market(String id) {
-        return market(id, 1);
-    }
-
-    /** The price is paid for the entire bundle, not for each constituent item. */
-    public PriceBuilder market(String id, double quantity) {
         marketRequested = true;
         marketId = id;
-        bundleSize = quantity >= 1 && quantity <= Integer.MAX_VALUE && quantity == Math.rint(quantity)
-                ? (int) quantity : 0;
+        return this;
+    }
+
+    /** Reject old dev.1 scripts explicitly: a pack price must never become a unit price. */
+    @Deprecated
+    public PriceBuilder market(String id, double obsoleteQuantity) {
+        marketRequested = true;
+        marketId = null;
+        org.slf4j.LoggerFactory.getLogger(PriceBuilder.class).warn(
+                "Rejected obsolete Sell Box rule for {}. Use .price(unitPrice).market(id), without quantity.", itemId);
         return this;
     }
 
@@ -101,9 +103,9 @@ public final class PriceBuilder {
     public boolean add() {
         if (marketRequested) {
             // Never let an invalid market declaration fall back to an unbound, fixed-price rule.
-            if (!serverScript || marketId == null || marketId.isBlank() || bundleSize < 1
+            if (!serverScript || marketId == null || marketId.isBlank()
                     || kind != PriceRule.Kind.PRICE || !Double.isFinite(value) || value <= 0) return false;
-            return SellBoxPrices.setKubeJsPrice(itemId, nbt, value, currency, marketId, bundleSize);
+            return SellBoxPrices.setKubeJsPrice(itemId, nbt, value, currency, marketId);
         }
         if (kind == PriceRule.Kind.MULTIPLIER) {
             SellBoxPrices.setKubeJsMultiplier(itemId, nbt, value, currency);
