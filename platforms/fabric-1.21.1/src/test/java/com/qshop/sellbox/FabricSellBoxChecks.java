@@ -90,6 +90,39 @@ public final class FabricSellBoxChecks {
         equal("{", Files.readString(path));
         equal("fixture", SellBoxConfig.defaultCurrency());
         equal(3, SellBoxConfig.rules().size());
+        // A market binding overrides the same fixed selector, without changing unrelated prices.
+        Files.writeString(path, """
+                {"markets":[{"marketId":"qa:iron","referenceItems":8,"dropPercent":5}],
+                 "marketRules":["minecraft:iron_ingot|100|coins|qa:iron"],
+                 "priceRules":["minecraft:iron_ingot|1|coins","minecraft:apple|7|coins"]}
+                """);
+        SellBoxConfig.refresh(path);
+        equal(3, SellBoxConfig.rules().size());
+        equal("qa:iron", SellBoxConfig.rules().get(0).marketId());
+        equal(100D, SellBoxConfig.rules().get(0).value());
+        equal("", SellBoxConfig.rules().get(1).marketId());
+        equal(7D, SellBoxPrices.resolve(new ItemStack(Items.APPLE)).price());
+        // No running server in this harness. Fail closed; do not fall through to the fixed price.
+        equal(0D, SellBoxPrices.resolve(new ItemStack(Items.IRON_INGOT)).price());
+        SellBoxPrices.setClientRules("coins", SellBoxConfig.rules());
+        ok(SellBoxPrices.needsMarketQuote(new ItemStack(Items.IRON_INGOT)), "client price via server");
+        ok(!SellBoxPrices.needsMarketQuote(new ItemStack(Items.APPLE)), "local fixed tooltip");
+        SellBoxPrices.clearClientRules();
+        var previous = SellBoxConfig.rules();
+        Files.writeString(path, "{\"marketRules\":[\"not a rule\"]}");
+        SellBoxConfig.refresh(path);
+        equal(previous, SellBoxConfig.rules());
+        Files.writeString(path, "{\"markets\":[{\"marketId\":\"qa:iron\",\"badParameter\":4}]}");
+        SellBoxConfig.refresh(path);
+        equal(previous, SellBoxConfig.rules());
+        var state = MarketTerms.State.EMPTY;
+        var terms = MarketTerms.DEFAULT.with(Map.of("referenceItems", 8, "dropPercent", 5));
+        equal(8, state.remaining(terms));
+        var next = state.sell(terms, 100, 8);
+        equal(8L, next.total());
+        equal(9500, next.trend());
+        equal("-5", new PriceQuote(95, "coins", "qa:iron", 100, 8, 8, false).percentChange().toPlainString());
+        equal("2.3", new PriceQuote(102.3, "coins", "qa:iron", 100, 8, 8, false).percentChange().toPlainString());
     }
 
     private static void pricingAndRecovery() {
@@ -160,11 +193,23 @@ public final class FabricSellBoxChecks {
             equal(ownerPacket, SellBoxNetwork.SyncOwnersPacket.CODEC.decode(wire));
             ok(!wire.isReadable(), "owner body leaves no trailing bytes");
             wire.clear();
-            var prices = new SellBoxNetwork.SyncPricesPacket("coins", List.of(), true,
+            var prices = new SellBoxNetwork.SyncPricesPacket("coins", SellBoxConfig.rules(), true,
                     Map.of("coins", "Coins"), List.of(), List.of("coins"));
             SellBoxNetwork.SyncPricesPacket.CODEC.encode(wire, prices);
             equal(prices, SellBoxNetwork.SyncPricesPacket.CODEC.decode(wire));
             ok(!wire.isReadable(), "price snapshot leaves no trailing bytes");
+            wire.clear();
+            var market = new PriceQuote(95, "coins", "qa:iron", 100, 0, 0, true);
+            var result = new SellBoxNetwork.PriceResultPacket(8, market);
+            SellBoxNetwork.PriceResultPacket.CODEC.encode(wire, result);
+            equal(result, SellBoxNetwork.PriceResultPacket.CODEC.decode(wire));
+            wire.clear();
+            var query = new SellBoxNetwork.QueryPricePacket(12, new ItemStack(Items.IRON_INGOT));
+            SellBoxNetwork.QueryPricePacket.CODEC.encode(wire, query);
+            var decoded = SellBoxNetwork.QueryPricePacket.CODEC.decode(wire);
+            equal(12, decoded.requestId());
+            equal(Items.IRON_INGOT, decoded.stack().getItem());
+            ok(!wire.isReadable(), "value via market codec");
             wire.clear();
             wire.writeUtf("coins", 64).writeBoolean(true);
             wire.writeVarInt(1025);

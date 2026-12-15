@@ -8,13 +8,37 @@ import net.minecraft.nbt.CompoundTag;
 /** Fluent KubeJS price declaration. */
 public final class PriceBuilder {
     private final String itemId;
+    private final boolean serverScript;
+    private boolean marketRequested;
+    private String marketId;
     private CompoundTag nbt = new CompoundTag();
     private double value;
     private String currency = "";
     private PriceRule.Kind kind = PriceRule.Kind.PRICE;
 
     public PriceBuilder(String itemId) {
+        this(itemId, false);
+    }
+
+    PriceBuilder(String itemId, boolean serverScript) {
         this.itemId = itemId;
+        this.serverScript = serverScript;
+    }
+
+    public PriceBuilder market(String id) {
+        marketRequested = true;
+        marketId = id;
+        return this;
+    }
+
+    /** Reject old dev.1 scripts explicitly: a pack price must never become a unit price. */
+    @Deprecated
+    public PriceBuilder market(String id, double obsoleteQuantity) {
+        marketRequested = true;
+        marketId = null;
+        org.slf4j.LoggerFactory.getLogger(PriceBuilder.class).warn(
+                "Rejected obsolete Sell Box rule for {}. Use .price(unitPrice).market(id), without quantity.", itemId);
+        return this;
     }
 
     public PriceBuilder price(double value) {
@@ -76,6 +100,12 @@ public final class PriceBuilder {
     }
 
     public boolean add() {
+        if (marketRequested) {
+            // Never let an invalid market declaration fall back to an unbound, fixed-price rule.
+            if (!serverScript || marketId == null || marketId.isBlank()
+                    || kind != PriceRule.Kind.PRICE || !Double.isFinite(value) || value <= 0) return false;
+            return SellBoxPrices.setKubeJsPrice(itemId, nbt, value, currency, marketId);
+        }
         if (kind == PriceRule.Kind.MULTIPLIER) {
             SellBoxPrices.setKubeJsMultiplier(itemId, nbt, value, currency);
         } else {

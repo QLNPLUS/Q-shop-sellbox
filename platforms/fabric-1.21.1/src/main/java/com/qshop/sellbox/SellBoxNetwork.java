@@ -25,7 +25,7 @@ import java.util.function.Function;
 /** Native Fabric play channels, disjoint from the Forge/NeoForge envelopes. */
 public final class SellBoxNetwork {
     public static final int MAX_SNAPSHOT = 512 * 1024;
-    private static final int MAX_RULES = 2048;
+    private static final int MAX_RULES = 3072;
     private static final int MAX_CURRENCIES = 1024;
 
     private SellBoxNetwork() {}
@@ -34,6 +34,15 @@ public final class SellBoxNetwork {
 
     static void init() {
         PayloadTypeRegistry.playC2S().register(ClaimOwnerPacket.TYPE, ClaimOwnerPacket.CODEC);
+        PayloadTypeRegistry.playC2S().register(QueryPricePacket.TYPE, QueryPricePacket.CODEC);
+        PayloadTypeRegistry.playS2C().register(PriceResultPacket.TYPE, PriceResultPacket.CODEC);
+        ServerPlayNetworking.registerGlobalReceiver(QueryPricePacket.TYPE, (packet, context) -> {
+            var player = context.player();
+            if (player.isRemoved() || packet.requestId < 0 || packet.stack.isEmpty()) return;
+            var quote = SellBoxPrices.marketQuote(packet.stack);
+            send(player, new PriceResultPacket(packet.requestId,
+                    MarketBatch.preview(player.containerMenu, quote)), PriceResultPacket.CODEC);
+        });
         PayloadTypeRegistry.playC2S().register(SetSettingsPacket.TYPE, SetSettingsPacket.CODEC);
         PayloadTypeRegistry.playS2C().register(SyncOwnersPacket.TYPE, SyncOwnersPacket.CODEC);
         PayloadTypeRegistry.playS2C().register(SyncPricesPacket.TYPE, SyncPricesPacket.CODEC);
@@ -222,7 +231,7 @@ public final class SellBoxNetwork {
                                    Map<String, String> currencyDisplayNames,
                                    List<Currency> currencies,
                                    List<String> priceTooltipCurrencies) implements CustomPacketPayload {
-        public static final Type<SyncPricesPacket> TYPE = new Type<>(channel("prices"));
+        public static final Type<SyncPricesPacket> TYPE = new Type<>(channel("market/prices"));
         public static final StreamCodec<RegistryFriendlyByteBuf, SyncPricesPacket> CODEC =
                 bounded(MAX_SNAPSHOT, SyncPricesPacket::encode, SyncPricesPacket::decode);
         @Override public Type<SyncPricesPacket> type() { return TYPE; }
@@ -257,6 +266,7 @@ public final class SellBoxNetwork {
                 buf.writeDouble(rule.value());
                 buf.writeUtf(rule.currency(), 64);
                 buf.writeEnum(rule.kind());
+                buf.writeUtf(rule.marketId(), 128);
             }
         }
 
@@ -296,10 +306,66 @@ public final class SellBoxNetwork {
                 double value = buf.readDouble();
                 String ruleCurrency = buf.readUtf(64);
                 PriceRule.Kind kind = buf.readEnum(PriceRule.Kind.class);
-                rules.add(new PriceRule(item, nbt, value, ruleCurrency, kind));
+                rules.add(new PriceRule(item, nbt, value, ruleCurrency, kind, buf.readUtf(128)));
             }
             return new SyncPricesPacket(currency, rules, showPriceTooltip,
                     currencyDisplayNames, currencies, priceTooltipCurrencies);
+        }
+
+    }
+
+    /** Only the item and custom data affect Fabric component price rules. */
+    public record QueryPricePacket(int requestId, net.minecraft.world.item.ItemStack stack) implements CustomPacketPayload {
+        public static final Type<QueryPricePacket> TYPE = new Type<>(channel("market/query"));
+        public static final StreamCodec<RegistryFriendlyByteBuf, QueryPricePacket> CODEC =
+                bounded(32 * 1024, QueryPricePacket::encode, QueryPricePacket::decode);
+        @Override public Type<QueryPricePacket> type() { return TYPE; }
+
+        private static void encode(QueryPricePacket packet, FriendlyByteBuf buf) {
+            buf.writeVarInt(packet.requestId);
+            buf.writeResourceLocation(net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(packet.stack.getItem()));
+            var data = packet.stack.get(net.minecraft.core.component.DataComponents.CUSTOM_DATA);
+            buf.writeNbt(data == null ? null : data.copyTag());
+        }
+
+        private static QueryPricePacket decode(FriendlyByteBuf buf) {
+            int requestId = buf.readVarInt();
+            var item = net.minecraft.core.registries.BuiltInRegistries.ITEM.get(buf.readResourceLocation());
+            var stack = new net.minecraft.world.item.ItemStack(item);
+            var nbt = buf.readNbt();
+            if (!stack.isEmpty() && nbt != null) stack.set(net.minecraft.core.component.DataComponents.CUSTOM_DATA,
+                    net.minecraft.world.item.component.CustomData.of(nbt));
+            return new QueryPricePacket(requestId, stack);
+        }
+    }
+
+    public record PriceResultPacket(int requestId, PriceQuote quote) implements CustomPacketPayload {
+        public static final Type<PriceResultPacket> TYPE = new Type<>(channel("market/price"));
+        public static final StreamCodec<RegistryFriendlyByteBuf, PriceResultPacket> CODEC =
+                bounded(1024, PriceResultPacket::encode, PriceResultPacket::decode);
+        @Override public Type<PriceResultPacket> type() { return TYPE; }
+
+        public static void encode(PriceResultPacket packet, FriendlyByteBuf buf) {
+            buf.writeVarInt(packet.requestId);
+            var q = packet.quote;
+            buf.writeBoolean(q != null);
+            if (q == null) return;
+            buf.writeDouble(q.price());
+            buf.writeUtf(q.currency(), 64);
+            buf.writeUtf(q.marketId(), 128);
+            if (q.market()) {
+                buf.writeDouble(q.originalPrice());
+                buf.writeBoolean(q.stale());
+            }
+        }
+
+        public static PriceResultPacket decode(FriendlyByteBuf buf) {
+            int requestId = buf.readVarInt();
+            if (!buf.readBoolean()) return new PriceResultPacket(requestId, null);
+            double price = buf.readDouble();
+            String currency = buf.readUtf(64), id = buf.readUtf(128);
+            return new PriceResultPacket(requestId, id.isEmpty() ? new PriceQuote(price, currency)
+                    : new PriceQuote(price, currency, id, buf.readDouble(), 0, 0, buf.readBoolean()));
         }
 
     }
