@@ -5,7 +5,10 @@ import static com.qshop.sellbox.SellBoxCredit.Status.*;
 public final class SellBoxCreditSmokeTest {
     private SellBoxCreditSmokeTest() {}
 
-    public static void main(String[] args) { run(); }
+    public static void main(String[] args) {
+        MarketTermsSmokeTest.run();
+        run();
+    }
 
     public static void run() {
         Ledger valid = new Ledger(10, 21, false, false);

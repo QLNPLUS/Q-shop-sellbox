@@ -9,6 +9,10 @@ import net.minecraft.core.BlockPos;
 public final class SellBoxClientNetwork {
     private SellBoxClientNetwork() {}
 
+    static void query(com.qshop.sellbox.SellBoxNetwork.QueryPricePacket packet) {
+        ClientPacketDistributor.sendToServer(packet);
+    }
+
     public static void sendClaimOwner(int menu, BlockPos pos) {
         ClientPacketDistributor.sendToServer(new ClaimOwnerPacket(menu, pos));
     }

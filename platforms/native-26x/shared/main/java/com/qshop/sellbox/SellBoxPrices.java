@@ -26,10 +26,26 @@ public final class SellBoxPrices {
     }
 
     public static synchronized PriceQuote resolveClient(ItemStack stack) {
-        return resolve(stack, clientRules, clientCurrency);
+        return needsMarketQuote(stack) ? null : resolve(stack, clientRules, clientCurrency);
     }
 
-    public static PriceQuote resolve(ItemStack stack, List<PriceRule> rules, String defaultCurrency) {
+    public static synchronized boolean needsMarketQuote(ItemStack stack) {
+        PriceRule rule = bestPrice(stack, clientRules);
+        return rule != null && !rule.marketId().isEmpty();
+    }
+
+    static boolean hasMarkets() {
+        return serverRules().stream().anyMatch(rule -> !rule.marketId().isEmpty());
+    }
+
+    static PriceQuote marketQuote(ItemStack stack) {
+        var rules = serverRules();
+        var rule = bestPrice(stack, rules);
+        if (rule == null || rule.marketId().isEmpty()) return null;
+        return resolve(stack, rules, SellBoxConfig.defaultCurrency());
+    }
+
+    private static PriceRule bestPrice(ItemStack stack, List<PriceRule> rules) {
         PriceRule base = null;
         for (PriceRule rule : rules) {
             if (rule.kind() == PriceRule.Kind.PRICE && rule.matches(stack)
@@ -37,6 +53,11 @@ public final class SellBoxPrices {
                 base = rule;
             }
         }
+        return base;
+    }
+
+    public static PriceQuote resolve(ItemStack stack, List<PriceRule> rules, String defaultCurrency) {
+        PriceRule base = bestPrice(stack, rules);
         if (base == null) return null;
         double value = base.value();
         String currency = base.currency().isBlank() ? defaultCurrency : base.currency();
@@ -45,6 +66,12 @@ public final class SellBoxPrices {
             value *= multiplier.value();
             if (!multiplier.currency().isBlank()) currency = multiplier.currency();
         }
-        return Double.isFinite(value) && value > 0 ? new PriceQuote(value, currency) : null;
+        // A disabled binding is still a binding. Do not let fallback providers sell
+        // invalid bundle rules or zero-valued NBT overrides at another price.
+        if (!Double.isFinite(value) || value <= 0) return base.marketId().isEmpty() ? null
+                : new PriceQuote(0, currency, base.marketId(), 0, 0, -1, false);
+        return base.marketId().isEmpty() ? new PriceQuote(value, currency)
+                : SellBoxMarkets.quote(base, value, currency);
     }
+
 }

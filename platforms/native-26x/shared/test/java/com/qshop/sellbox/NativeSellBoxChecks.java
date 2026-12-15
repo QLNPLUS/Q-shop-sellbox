@@ -37,6 +37,7 @@ public final class NativeSellBoxChecks {
             var holder = item.builtInRegistryHolder();
             if (!holder.areComponentsBound()) holder.bindComponents(fixtureComponents);
         }
+        MarketTermsSmokeTest.run();
         inventory();
         NativeConfigChecks.run(Path.of(args[0]));
         pricingAndRecovery();

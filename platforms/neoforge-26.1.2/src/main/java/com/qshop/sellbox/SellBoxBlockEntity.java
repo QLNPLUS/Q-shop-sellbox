@@ -38,6 +38,7 @@ public final class SellBoxBlockEntity extends BlockEntity implements Container {
     private boolean onlyOwnerCanOpen;
     private long nextSaleTick = -1L;
     private long pendingCloseSaleTick = -1L;
+    private MarketGuard pendingGuard;
     private boolean powered;
     private boolean saleSettlementSuspended;
 
@@ -159,7 +160,10 @@ public final class SellBoxBlockEntity extends BlockEntity implements Container {
         actionBarNotifications = showActionBarNotification;
         chatNotifications = showChatNotification;
         this.onlyOwnerCanOpen = onlyOwnerCanOpen;
-        if (sellMode != SellMode.CLOSED_GUI) pendingCloseSaleTick = -1L;
+        if (sellMode != SellMode.CLOSED_GUI) {
+            pendingCloseSaleTick = -1L;
+            pendingGuard = null;
+        }
         nextSaleTick = level == null ? -1L : level.getGameTime() + saleIntervalTicks;
         setChanged();
         if (level != null) {
@@ -167,8 +171,17 @@ public final class SellBoxBlockEntity extends BlockEntity implements Container {
         }
     }
 
-    public void onMenuClosed() {
+    MarketGuard takeCloseGuard() {
+        var guard = pendingGuard;
+        pendingGuard = null;
+        return guard;
+    }
+
+    public void onMenuClosed() { onMenuClosed(null); }
+
+    void onMenuClosed(MarketGuard guard) {
         if (sellMode == SellMode.CLOSED_GUI && level instanceof ServerLevel serverLevel) {
+            pendingGuard = guard;
             pendingCloseSaleTick = serverLevel.getGameTime() + CLOSE_SALE_DELAY_TICKS;
         }
     }

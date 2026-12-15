@@ -15,7 +15,17 @@ import net.neoforged.neoforge.items.SlotItemHandler;
  * interval settings: the 27 slots are temporary, and the contents are settled when it closes.
  */
 public final class SellBoxCommandMenu extends AbstractContainerMenu {
-    private final ItemStackHandler items;
+    static final class TemporaryItems extends ItemStackHandler {
+        final MarketGuard guard;
+        TemporaryItems(Player player) {
+            super(27);
+            guard = player instanceof ServerPlayer server ? new MarketGuard(server) : null;
+        }
+        @Override protected void onContentsChanged(int slot) {
+            if (guard != null) guard.observe(this);
+        }
+    }
+    private final TemporaryItems items;
 
     /** Client-side factory constructor; the slot contents arrive through the vanilla container sync. */
     public SellBoxCommandMenu(int id, Inventory inventory, FriendlyByteBuf data) {
@@ -24,7 +34,7 @@ public final class SellBoxCommandMenu extends AbstractContainerMenu {
 
     public SellBoxCommandMenu(int id, Inventory inventory) {
         super(SellBoxMod.SELL_BOX_COMMAND_MENU.get(), id);
-        this.items = new ItemStackHandler(27);
+        this.items = new TemporaryItems(inventory.player);
         for (int row = 0; row < 3; row++) {
             for (int col = 0; col < 9; col++) {
                 addSlot(new SlotItemHandler(items, col + row * 9,
@@ -40,6 +50,15 @@ public final class SellBoxCommandMenu extends AbstractContainerMenu {
         for (int col = 0; col < 9; col++) {
             addSlot(new Slot(inventory, col, 8 + col * 18, 142));
         }
+    }
+
+    boolean staleQuote() {
+        return items.guard != null && !items.guard.matches(items);
+    }
+
+    @Override public void broadcastChanges() {
+        super.broadcastChanges();
+        if (items.guard != null) items.guard.observe(items);
     }
 
     @Override

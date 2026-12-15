@@ -8,7 +8,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 
 final class SellBoxTransport {
-    static final String CHANNEL = "neo/v6/";
+    static final String CHANNEL = "neo/v7/";
     private SellBoxTransport() {}
 
     static boolean canSend(ServerPlayer player, CustomPacketPayload.Type<?> type) {
@@ -24,7 +24,7 @@ final class SellBoxTransport {
     }
 
     private static void registerPayloads(RegisterPayloadHandlersEvent event) {
-        var registrar = event.registrar("6");
+        var registrar = event.registrar("7");
         registrar.playToServer(ClaimOwnerPacket.TYPE, ClaimOwnerPacket.CODEC, (packet, context) -> {
             if (context.player() instanceof ServerPlayer sender && !sender.isRemoved())
                 SellBoxNetwork.claim(sender, packet);
@@ -35,6 +35,11 @@ final class SellBoxTransport {
         });
         registrar.playToClient(SyncOwnersPacket.TYPE, SyncOwnersPacket.CODEC,
                 (packet, context) -> com.qshop.sellbox.client.SellBoxClient.applyOwners(packet));
+        registrar.playToServer(QueryPricePacket.TYPE, QueryPricePacket.CODEC, (packet, context) -> {
+            if (context.player() instanceof ServerPlayer sender) SellBoxNetwork.query(sender, packet);
+        });
+        registrar.playToClient(PriceResultPacket.TYPE, PriceResultPacket.CODEC,
+                (packet, context) -> com.qshop.sellbox.client.SellBoxClient.applyPriceResult(packet));
         registrar.playToClient(SyncPricesPacket.TYPE, SyncPricesPacket.CODEC,
                 (packet, context) -> com.qshop.sellbox.client.SellBoxClient.applyPrices(packet));
     }
