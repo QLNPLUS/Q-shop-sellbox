@@ -9,13 +9,35 @@ import net.minecraft.nbt.CompoundTag;
 public final class PriceBuilder {
     private static final com.google.gson.Gson GSON = new com.google.gson.Gson();
     private final String itemId;
+    private final boolean serverScript;
+    private boolean marketRequested;
+    private String marketId;
+    private int bundleSize = 1;
     private CompoundTag nbt = new CompoundTag();
     private double value;
     private String currency = "";
     private PriceRule.Kind kind = PriceRule.Kind.PRICE;
 
     public PriceBuilder(String itemId) {
+        this(itemId, false);
+    }
+
+    PriceBuilder(String itemId, boolean serverScript) {
         this.itemId = itemId;
+        this.serverScript = serverScript;
+    }
+
+    public PriceBuilder market(String id) {
+        return market(id, 1);
+    }
+
+    /** The price is paid for the entire bundle, not for each constituent item. */
+    public PriceBuilder market(String id, double quantity) {
+        marketRequested = true;
+        marketId = id;
+        bundleSize = quantity >= 1 && quantity <= Integer.MAX_VALUE && quantity == Math.rint(quantity)
+                ? (int) quantity : 0;
+        return this;
     }
 
     public PriceBuilder price(double value) {
@@ -77,6 +99,12 @@ public final class PriceBuilder {
     }
 
     public boolean add() {
+        if (marketRequested) {
+            // Never let an invalid market declaration fall back to an unbound, fixed-price rule.
+            if (!serverScript || marketId == null || marketId.isBlank() || bundleSize < 1
+                    || kind != PriceRule.Kind.PRICE || !Double.isFinite(value) || value <= 0) return false;
+            return SellBoxPrices.setKubeJsPrice(itemId, nbt, value, currency, marketId, bundleSize);
+        }
         if (kind == PriceRule.Kind.MULTIPLIER) {
             SellBoxPrices.setKubeJsMultiplier(itemId, nbt, value, currency);
         } else {
