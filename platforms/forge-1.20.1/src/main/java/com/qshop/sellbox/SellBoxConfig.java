@@ -16,6 +16,13 @@ public final class SellBoxConfig {
     public static final ForgeConfigSpec.ConfigValue<List<? extends String>> PRICE_RULES = BUILDER
             .comment("item|price|currency[|nbt], for example minecraft:diamond|100|coins")
             .defineList("priceRules", List.of(), value -> value instanceof String s && !s.isBlank());
+    public static final ForgeConfigSpec.ConfigValue<List<? extends String>> MARKETS = BUILDER
+            .comment("JSON objects: marketId, referenceItems, dropPercent, minPricePercent, recoveryInterval,",
+                    "recoveryPercent, randomAmplitudePercent and randomInterval. Intervals in seconds.")
+            .defineListAllowEmpty("markets", List.of(), value -> value instanceof String s && !s.isBlank());
+    public static final ForgeConfigSpec.ConfigValue<List<? extends String>> MARKET_RULES = BUILDER
+            .comment("item|unit price|currency|marketId[|nbt]. A missing market pauses this rule.")
+            .defineListAllowEmpty("marketRules", List.of(), value -> value instanceof String s && !s.isBlank());
     public static final ForgeConfigSpec.ConfigValue<List<? extends String>> NBT_MULTIPLIERS = BUILDER
             .comment("nbt|multiplier applies to every item; item|nbt|multiplier targets one item")
             .defineList("nbtMultipliers", List.of(), value -> value instanceof String s && !s.isBlank());
@@ -48,9 +55,19 @@ public final class SellBoxConfig {
 
     public static synchronized void refresh() {
         List<PriceRule> rules = new ArrayList<>();
+        // When a market and an old fixed rule have the same specificity the explicit market wins.
+        for (String raw : MARKET_RULES.get()) {
+            try { rules.add(parseMarketRule(raw)); }
+            catch (RuntimeException error) {
+                org.slf4j.LoggerFactory.getLogger(SellBoxConfig.class).error(
+                        "Invalid marketRules entry: {}. Keeping last valid price rules.", error.getMessage());
+                return;
+            }
+        }
         for (String raw : PRICE_RULES.get()) parsePriceRule(raw, rules);
         for (String raw : NBT_MULTIPLIERS.get()) parseMultiplier(raw, rules);
-        cachedRules = List.copyOf(rules);
+        // A bad reload must not replace just one half of the pricing table.
+        if (SellBoxMarkets.configure(MARKETS.get())) cachedRules = List.copyOf(rules);
     }
 
     public static synchronized List<PriceRule> rules() {
@@ -92,6 +109,25 @@ public final class SellBoxConfig {
 
     public static boolean blockSellSoundEnabled() {
         return BLOCK_SELL_SOUND.get();
+    }
+
+    private static PriceRule parseMarketRule(String raw) {
+        String[] parts = raw.split("\\|", 5);
+        if (parts.length < 4) throw new IllegalArgumentException("Expected item|unitPrice|currency|marketId[|nbt]");
+        String item = parts[0].trim(), id = parts[3].trim();
+        double price = Double.parseDouble(parts[1].trim());
+        String currency = parts[2].isBlank() ? defaultCurrency() : parts[2].trim();
+        if (!valid(item, price) || price <= 0 || item.length() > 256 || currency.length() > 64
+                || !SellBoxMarkets.validId(id))
+            throw new IllegalArgumentException("Invalid market rule for " + item);
+        if (parts.length == 5 && !parts[4].trim().startsWith("{")) {
+            // Suppress a fallback fixed price for this item while keeping unrelated entries available.
+            org.slf4j.LoggerFactory.getLogger(SellBoxConfig.class).error(
+                    "Sell Box rule {} disabled. Convert dev.1 price to a unit price and remove quantity before optional NBT.", item);
+            return new PriceRule(item, new CompoundTag(), 0, currency, PriceRule.Kind.PRICE, false, id);
+        }
+        var nbt = parts.length == 5 ? NbtStrings.parse(parts[4].trim()) : new CompoundTag();
+        return new PriceRule(item, nbt, price, currency, PriceRule.Kind.PRICE, false, id);
     }
 
     private static void parsePriceRule(String raw, List<PriceRule> rules) {

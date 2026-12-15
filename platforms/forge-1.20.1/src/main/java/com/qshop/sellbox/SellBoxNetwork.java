@@ -21,7 +21,7 @@ import java.util.UUID;
 import java.util.function.Supplier;
 
 public final class SellBoxNetwork {
-    private static final String PROTOCOL = "5";
+    private static final String PROTOCOL = "7";
     private static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             ResourceLocation.fromNamespaceAndPath(SellBoxMod.MODID, "main"),
             () -> PROTOCOL, PROTOCOL::equals, PROTOCOL::equals);
@@ -251,6 +251,7 @@ public final class SellBoxNetwork {
                 buf.writeUtf(rule.currency(), 64);
                 buf.writeEnum(rule.kind());
                 buf.writeBoolean(rule.kubeJs());
+                buf.writeUtf(rule.marketId(), 128);
             }
         }
 
@@ -292,7 +293,7 @@ public final class SellBoxNetwork {
                 String ruleCurrency = buf.readUtf(64);
                 PriceRule.Kind kind = buf.readEnum(PriceRule.Kind.class);
                 boolean kubeJs = buf.readBoolean();
-                rules.add(new PriceRule(item, nbt, value, ruleCurrency, kind, kubeJs));
+                rules.add(new PriceRule(item, nbt, value, ruleCurrency, kind, kubeJs, buf.readUtf(128)));
             }
             return new SyncPricesPacket(currency, rules, showPriceTooltip,
                     hasDynamicPriceFunction, currencyDisplayNames, currencies, priceTooltipCurrencies);
@@ -323,33 +324,39 @@ public final class SellBoxNetwork {
                 context.enqueueWork(() -> {
                     PriceQuote quote = SellBoxPrices.resolve(packet.stack);
                     CHANNEL.send(net.minecraftforge.network.PacketDistributor.PLAYER.with(() -> sender),
-                            PriceResultPacket.from(packet.requestId, quote));
+                            PriceResultPacket.from(packet.requestId, MarketBatch.preview(sender.containerMenu, quote)));
                 });
             }
             context.setPacketHandled(true);
         }
     }
 
-    public record PriceResultPacket(int requestId, boolean found, double price, String currency) {
+    public record PriceResultPacket(int requestId, PriceQuote quote) {
         private static PriceResultPacket from(int requestId, PriceQuote quote) {
-            return quote == null
-                    ? new PriceResultPacket(requestId, false, 0D, "")
-                    : new PriceResultPacket(requestId, true, quote.price(), quote.currency());
+            return new PriceResultPacket(requestId, quote);
         }
 
         public static void encode(PriceResultPacket packet, FriendlyByteBuf buf) {
             buf.writeVarInt(packet.requestId);
-            buf.writeBoolean(packet.found);
-            if (packet.found) {
-                buf.writeDouble(packet.price);
-                buf.writeUtf(packet.currency, 64);
+            var q = packet.quote;
+            buf.writeBoolean(q != null);
+            if (q == null) return;
+            buf.writeDouble(q.price());
+            buf.writeUtf(q.currency(), 64);
+            buf.writeUtf(q.marketId(), 128);
+            if (q.market()) {
+                buf.writeDouble(q.originalPrice());
+                buf.writeBoolean(q.stale());
             }
         }
 
         public static PriceResultPacket decode(FriendlyByteBuf buf) {
             int requestId = buf.readVarInt();
-            if (!buf.readBoolean()) return new PriceResultPacket(requestId, false, 0D, "");
-            return new PriceResultPacket(requestId, true, buf.readDouble(), buf.readUtf(64));
+            if (!buf.readBoolean()) return new PriceResultPacket(requestId, null);
+            double price = buf.readDouble();
+            String currency = buf.readUtf(64), id = buf.readUtf(128);
+            return new PriceResultPacket(requestId, id.isEmpty() ? new PriceQuote(price, currency)
+                    : new PriceQuote(price, currency, id, buf.readDouble(), 0, 0, buf.readBoolean()));
         }
 
         public static void handle(PriceResultPacket packet, Supplier<NetworkEvent.Context> supplier) {

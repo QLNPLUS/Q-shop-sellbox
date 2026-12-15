@@ -1,4 +1,4 @@
-# Sell Box 1.21.1 NeoForge｜独立市场与 KubeJS
+# Sell Box 1.20.1 Forge / 1.21.1 NeoForge｜独立市场与 KubeJS
 
 这是开发版接口，其他版本不能直接照搬。只想改价用方式 A；整合包作者需要脚本控制用方式 B。两种方式都能**独立建市场和绑定收购规则**。无需 QShop 商店条目、Requester 或在线玩家来维护市场，钱包结算仍由 QShop 负责。
 
@@ -30,7 +30,7 @@ if (!SellBox.item('minecraft:iron_ingot').price(100, 'coins').market(id).add()) 
 }
 ```
 
-`.market(id)` 绑定 `.price(...)` 的单件基准价，不能直接挂在 `.multiplier(...)` 上。支持原来的 NBT 子集和倍率匹配。市场条目不再由旧全局 `SellBox.priceFunction(...)` 覆盖。dev.1 的含数量写法会被拒绝；请先换算单价和调价门槛，见[试装说明](market-install-neo121-zh.md)。
+`.market(id)` 绑定 `.price(...)` 的单件基准价，不能直接挂在 `.multiplier(...)` 上。支持原来的 NBT 子集和倍率匹配。市场条目不再由旧全局 `SellBox.priceFunction(...)` 覆盖。dev.1 的含数量写法会被拒绝；请先换算单价和调价门槛，见 [Forge 试装说明](market-install-forge120-zh.md) 或 [NeoForge 试装说明](market-install-neo121-zh.md)。
 
 ## C. 文件 + 脚本混用
 
@@ -86,4 +86,4 @@ SellBoxEvents.afterSell(e => {
 
 ## English quick reference
 
-On NeoForge 1.21.1, either edit the two top-level TOML lists above or install the standalone example under `kubejs/server_scripts/`. You still need QShop for wallet settlement. The base amount is **per individual item**. The volume threshold is `referenceItems`; `totalItems` counts successful sales by item count, not stacks or clicks. Use `SellBox.market(id, patch)` to define or partially override numeric terms. The interval unit is 20 server ticks, not wall-clock time. `SellBox.clearMarketOverride(id)` removes all scripted terms for this ID, not its history. `SellBox.marketState(id)` returns a snapshot: check `valid` before reading live values. Scripted terms and market bindings are rebuilt at server-script reload. All boxes in the same save share each market ID. The file is never rewritten by the script API.
+On Forge 1.20.1 or NeoForge 1.21.1, either edit the two top-level TOML lists above or install the standalone example under `kubejs/server_scripts/`. You still need QShop for wallet settlement. The base amount is **per individual item**. The volume threshold is `referenceItems`; `totalItems` counts successful sales by item count, not stacks or clicks. Use `SellBox.market(id, patch)` to define or partially override numeric terms. The interval unit is 20 server ticks, not wall-clock time. `SellBox.clearMarketOverride(id)` removes all scripted terms for this ID, not its history. `SellBox.marketState(id)` returns a snapshot: check `valid` before reading live values. Scripted terms and market bindings are rebuilt at server-script reload. All boxes in the same save share each market ID. The file is never rewritten by the script API.

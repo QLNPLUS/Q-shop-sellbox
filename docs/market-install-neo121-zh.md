@@ -1,6 +1,6 @@
 # QShop Sell Box 动态市场试装版 · 2.2.0-dev.2
 
-适用：Minecraft 1.21.1 / NeoForge 21.1.248 / Java 21。验证搭配 QShop 2.3.2。只在测试副本试装；这个版本没有移植到其他加载器。
+适用：Minecraft 1.21.1 / NeoForge 21.1.248 / Java 21。验证搭配 QShop 2.3.2。只在测试副本试装；Forge 1.20.1 请使用[独立构建](market-install-forge120-zh.md)。
 
 ## 先装 JAR
 

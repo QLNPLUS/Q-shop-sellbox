@@ -75,6 +75,7 @@ public final class SellBoxMod {
         net.minecraftforge.fml.ModLoadingContext.get().registerConfig(
                 ModConfig.Type.COMMON, SellBoxConfig.SPEC, "qshop_sellbox-common.toml");
         SellBoxNetwork.init();
+        bus.addListener(SellBoxEvents::onConfigReload);
         DistExecutor.unsafeRunWhenOn(Dist.CLIENT,
                 () -> () -> bus.addListener(com.qshop.sellbox.client.SellBoxClient::onClientSetup));
     }

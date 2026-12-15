@@ -1,4 +1,4 @@
-// NeoForge 1.21.1 / KubeJS 2101: kubejs/server_scripts/sellbox_market.js
+// Forge 1.20.1 / KubeJS 2001 or NeoForge 1.21.1 / KubeJS 2101: kubejs/server_scripts/sellbox_market.js
 // These are server-only declarations. No QShop shop entry or TOML market is required.
 const ironMarket = 'lastone:iron_ingot'
 if (!SellBox.market(ironMarket, {

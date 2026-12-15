@@ -4,6 +4,7 @@ import com.qshop.sellbox.NbtStrings;
 import com.qshop.sellbox.PriceQuote;
 import com.qshop.sellbox.SellBoxConfig;
 import com.qshop.sellbox.SellBoxPrices;
+import com.qshop.sellbox.SellBoxMarkets;
 import dev.latvian.mods.kubejs.item.ItemStackJS;
 import dev.latvian.mods.rhino.Context;
 import dev.latvian.mods.rhino.Function;
@@ -15,10 +16,40 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.fml.DistExecutor;
 
-public final class SellBoxApi {
-    public static final SellBoxApi INSTANCE = new SellBoxApi();
+import java.util.LinkedHashMap;
+import java.util.Map;
 
-    private SellBoxApi() {}
+public final class SellBoxApi {
+    public static final SellBoxApi INSTANCE = new SellBoxApi(false);
+    static final SellBoxApi SERVER = new SellBoxApi(true);
+    private final boolean serverScript;
+
+    private SellBoxApi(boolean serverScript) {
+        this.serverScript = serverScript;
+    }
+
+    /** Server script only. Copy primitive values; do not hold a Rhino scope across reloads. */
+    public boolean market(String id, Object fields) {
+        if (!serverScript || !(Wrapper.unwrapped(fields) instanceof Map<?, ?> map)) return false;
+        Map<String, Object> patch = new LinkedHashMap<>();
+        for (var entry : map.entrySet()) {
+            if (!(entry.getKey() instanceof String key)) return false;
+            Object value = Wrapper.unwrapped(entry.getValue());
+            if (!(value instanceof Number number) || !Double.isFinite(number.doubleValue())) return false;
+            patch.put(key, number.doubleValue());
+        }
+        return !patch.isEmpty() && SellBoxMarkets.override(id, patch);
+    }
+
+    /** Drop this script overlay, not the saved market's history or its price bindings. */
+    public boolean clearMarketOverride(String id) {
+        return serverScript && SellBoxMarkets.clear(id);
+    }
+
+    /** A detached, informational snapshot. Unknown market IDs return an empty object. */
+    public Map<String, Object> marketState(String id) {
+        return serverScript ? new LinkedHashMap<>(SellBoxMarkets.state(id)) : new LinkedHashMap<>();
+    }
 
     /** Sets a KubeJS exact price, overriding the JSON config for this item. */
     public void price(String itemId, double price, String currency) {
@@ -46,11 +77,11 @@ public final class SellBoxApi {
 
     /** Builder shorthand for a rule that applies to every item. */
     public PriceBuilder anyItem() {
-        return new PriceBuilder("*");
+        return new PriceBuilder("*", serverScript);
     }
 
     public PriceBuilder item(String itemId) {
-        return new PriceBuilder(itemId);
+        return new PriceBuilder(itemId, serverScript);
     }
 
     /** Short form: SellBox.price(event => { ... return price }) */
@@ -143,6 +174,13 @@ public final class SellBoxApi {
                 NativeObject object = new NativeObject(context);
                 object.put(context, "price", object, quote.price());
                 object.put(context, "currency", object, quote.currency());
+                if (quote.market()) {
+                    object.put(context, "marketId", object, quote.marketId());
+                    object.put(context, "originalPrice", object, quote.originalPrice());
+                    object.put(context, "changePercent", object, quote.percentChange().doubleValue());
+                    object.put(context, "stale", object, quote.stale());
+                    object.put(context, "paused", object, !(quote.price() > 0));
+                }
                 result = object;
             }
             function.call(context, scope, scope, new Object[]{result});

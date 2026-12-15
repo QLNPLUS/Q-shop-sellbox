@@ -48,3 +48,12 @@ for an existing save is not a promise that saves can be copied between loaders.
 The shared domain also has a plain Java 17 smoke program. Compile
 common/src/main/java and common/src/test/java together with javac --release 17,
 then run com.qshop.sellbox.SellBoxDomainProbe. No Minecraft dependency is needed.
+
+## Per-item market preview (development only)
+
+Forge 1.20.1 / Java 17 and NeoForge 1.21.1 / Java 21 now share per-item
+market math, not JARs. Both sides need the same target build. Opt in with
+server configuration or KubeJS; the market is never inferred from QShop
+entries. See the [Forge guide](docs/market-install-forge120-zh.md),
+[NeoForge guide](docs/market-install-neo121-zh.md) and
+[market API](docs/market-kubejs-neo121.md).
