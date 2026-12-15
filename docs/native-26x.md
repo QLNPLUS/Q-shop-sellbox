@@ -1,4 +1,6 @@
-# Sell Box 2.1.2-beta.1 · 26.2–26.4
+# Sell Box · 26.2–26.4
+
+For 2.2.0-beta.1 market configuration, settlement and rollback, see the [market guide](markets.md). The following port details describe the 2.1.2-beta.1 baseline, not additional KubeJS support.
 
 Six beta builds for Minecraft Java 26.2, 26.3 and 26.4. Each requires Java 25 and QShop 2.3.3-beta.1 or later in the 2.x series.
 No cross-version world migration, NeoForge to Fabric data transfer, or legacy KubeJS behavior

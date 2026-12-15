@@ -11,6 +11,11 @@
 | 26.2, 26.3, 26.4 | 25 | NeoForge | No | TOML |
 | 26.2, 26.3, 26.4 | 25 | Fabric | No | JSON |
 
+## Runtime notes / 可选脚本环境
+
+- The market works without KubeJS on all twelve builds. The NeoForge 26.1.2 scripting test used KubeJS 26.1.2-8.0.6, Rhino 2101.2.8-build.91 and Better Advanced Tooltips 2601.1.0-build.11. In the test environment that KubeJS build could not initialize CreativeTabs without `BATIcons`. Better Advanced Tooltips is **not** a Sell Box dependency.
+- 12 个版本都可以只用配置文件。NeoForge 26.1.2 的脚本测试使用 KubeJS 26.1.2-8.0.6、Rhino 2101.2.8-build.91 和 Better Advanced Tooltips 2601.1.0-build.11。测试环境中去掉最后一项时，KubeJS 初始化 CreativeTabs 会缺少 `BATIcons`。这不是 Sell Box 的硬性依赖。
+
 ## Setup
 
 1. Back up the entire save (including wallets), configuration and scripts. Stop both sides, remove the old Sell Box and install one matching beta on both sides. QShop is required; Fabric also needs Fabric API. Use matching QShop 2.3.x builds (2.3.3-beta.1 or newer in the 2.x line on 26.2–26.4). Omit Jade 26.4.1 with NeoForge 26.4.0.31-beta.
