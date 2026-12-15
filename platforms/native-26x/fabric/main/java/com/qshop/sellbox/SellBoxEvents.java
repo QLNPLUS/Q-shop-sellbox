@@ -17,6 +17,7 @@ final class SellBoxEvents {
                 SellBoxCommand.register(dispatcher));
         ServerLifecycleEvents.SERVER_STARTING.register(server -> {
             runningServer = server;
+            MarketFence.start(server);
             SellBoxConfig.refresh();
         });
         ServerLifecycleEvents.END_DATA_PACK_RELOAD.register((server, manager, success) -> {
@@ -24,7 +25,10 @@ final class SellBoxEvents {
             SellBoxConfig.refresh();
             SellBoxNetwork.broadcastPrices(server);
         });
+        ServerLifecycleEvents.SERVER_STOPPING.register(server -> MarketFence.stopping());
         ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
+            MarketFence.stopped();
+            SellBoxMarkets.stop();
             if (runningServer == server) runningServer = null;
         });
         ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {

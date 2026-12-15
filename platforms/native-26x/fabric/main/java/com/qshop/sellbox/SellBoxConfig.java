@@ -21,6 +21,7 @@ public final class SellBoxConfig {
     static final String FILE = "qshop_sellbox.json";
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
     private static final int MAX_RULES = 1024;
+    private static final int MAX_SYNC_RULES = 2048;
     private static final long MAX_FILE_BYTES = 1_048_576;
     private static volatile Settings settings = new Settings();
     private static volatile List<PriceRule> cachedRules = List.of();
@@ -49,8 +50,20 @@ public final class SellBoxConfig {
             return;
         }
         List<PriceRule> rules = new ArrayList<>();
+        // Market rows precede equally specific fixed-price entries.
+        try {
+            for (String raw : next.marketRules) rules.add(parseMarketRule(raw, next.defaultCurrency));
+        } catch (RuntimeException failure) {
+            LOGGER.error("Invalid marketRules entry, retaining last usable Sell Box config: {}", failure.getMessage());
+            return;
+        }
         for (String raw : next.priceRules) parsePriceRule(raw, rules, next.defaultCurrency);
         for (String raw : next.nbtMultipliers) parseMultiplier(raw, rules);
+        if (rules.size() > MAX_SYNC_RULES) {
+            LOGGER.error("Over {} Sell Box price rules and multipliers, retaining last usable config", MAX_SYNC_RULES);
+            return;
+        }
+        if (!SellBoxMarkets.configure(next.markets)) return;
         settings = next;
         cachedRules = List.copyOf(rules);
     }
@@ -62,6 +75,8 @@ public final class SellBoxConfig {
             String value = currency.getAsString().trim();
             if (!value.isBlank() && value.length() <= 64) result.defaultCurrency = value;
         }
+        result.markets = marketEntries(root, "markets", true);
+        result.marketRules = marketEntries(root, "marketRules", false);
         result.priceRules = strings(root.get("priceRules"), MAX_RULES);
         result.nbtMultipliers = strings(root.get("nbtMultipliers"), MAX_RULES);
         result.priceTooltipCurrencies = strings(root.get("priceTooltipCurrencies"), 256);
@@ -95,6 +110,8 @@ public final class SellBoxConfig {
 
     private static final class Settings {
         private String defaultCurrency = "coins";
+        private List<String> markets = List.of();
+        private List<String> marketRules = List.of();
         private List<String> priceRules = List.of();
         private List<String> nbtMultipliers = List.of();
         private List<String> priceTooltipCurrencies = List.of();
@@ -115,6 +132,44 @@ public final class SellBoxConfig {
     public static boolean commandRequiresPermission() { return settings.commandRequiresPermission; }
     public static boolean sellSoundEnabled() { return settings.sellSound; }
     public static boolean blockSellSoundEnabled() { return settings.blockSellSound; }
+
+    private static PriceRule parseMarketRule(String raw, String defaultCurrency) {
+        String[] parts = raw.split("\\|", 5);
+        if (parts.length < 4) throw new IllegalArgumentException("Expected item|unitPrice|currency|marketId[|nbt]");
+        String item = parts[0].trim(), id = parts[3].trim();
+        double price = Double.parseDouble(parts[1].trim());
+        String currency = parts[2].isBlank() ? defaultCurrency : parts[2].trim();
+        if (!valid(item, price) || price <= 0 || item.length() > 256 || currency.length() > 64
+                || !SellBoxMarkets.validId(id))
+            throw new IllegalArgumentException("Invalid market rule for " + item);
+        if (parts.length == 5 && !parts[4].trim().startsWith("{")) {
+            // Suppress a fallback fixed price for this item while keeping unrelated entries available.
+            LOGGER.error(
+                    "Sell Box rule {} disabled. Convert dev.1 price to a unit price and remove quantity before optional NBT.", item);
+            return new PriceRule(item, new CompoundTag(), 0, currency, PriceRule.Kind.PRICE, id);
+        }
+        var nbt = parts.length == 5 ? NbtStrings.parse(parts[4].trim()) : new CompoundTag();
+        return new PriceRule(item, nbt, price, currency, PriceRule.Kind.PRICE, id);
+    }
+
+    // Never truncate a market table: a dropped override could inadvertently pay a fixed fallback.
+    private static List<String> marketEntries(JsonObject root, String key, boolean allowObject) {
+        JsonElement value = root.get(key);
+        if (value == null) return List.of();
+        if (!value.isJsonArray() || value.getAsJsonArray().size() > MAX_RULES)
+            throw new IllegalArgumentException("Expected an array of up to " + MAX_RULES + " " + key);
+        List<String> entries = new ArrayList<>();
+        for (var entry : value.getAsJsonArray()) {
+            String row;
+            if (allowObject && entry.isJsonObject()) row = entry.toString();
+            else if (entry.isJsonPrimitive() && entry.getAsJsonPrimitive().isString()) row = entry.getAsString().trim();
+            else throw new IllegalArgumentException("Invalid entry in " + key);
+            if (row.isEmpty() || row.length() > 16384)
+                throw new IllegalArgumentException("Invalid length for " + key + " entry");
+            entries.add(row);
+        }
+        return List.copyOf(entries);
+    }
 
     private static void parsePriceRule(String raw, List<PriceRule> rules, String defaultCurrency) {
         try {

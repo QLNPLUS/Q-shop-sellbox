@@ -54,6 +54,12 @@ loom {
     }
 }
 apply from: '../../common/gradle/sellbox-shared.gradle'
+// Same Mojang names and inventory APIs as 26.2; the 26.1.2 GUI keeps its GLFW renderer.
+['shared', 'fabric', 'v262', 'v262-263'].each { variant ->
+    sourceSets.main.java.srcDir(file("../native-26x/$variant/main/java"))
+}
+sourceSets.client.java.srcDir(file('../native-26x/fabric/client/java'))
+sourceSets.client.java.srcDir(file('../native-26x/fabric-262-263/client/java'))
 tasks.named('processResources') {
     inputs.property 'version', version
     filesMatching('fabric.mod.json') { expand(version: project.version) }

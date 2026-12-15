@@ -12,7 +12,7 @@
     "main": [
       "com.qshop.sellbox.SellBoxMod"
     ],
-    "client": ["com.qshop.sellbox.client.SellBoxClient"],
+    "client": ["com.qshop.sellbox.client.SellBoxClientInit"],
     "jade": ["com.qshop.sellbox.jade.SellBoxJadePlugin"]
   },
   "depends": {
