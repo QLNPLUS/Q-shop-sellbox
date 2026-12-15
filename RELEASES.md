@@ -8,22 +8,22 @@ Opt-in per-item market prices. Install the same matching JAR on both sides. Fabr
 
 按件动态定价，默认关闭。双端同时替换对应 JAR。Fabric 需要 Fabric API，26.2 至 26.4 需要 QShop 2.3.3-beta.1 或更新的 2.x 版本。NeoForge 26.4.0.31-beta 请勿搭配 Jade 26.4.1。
 
-CurseForge files are prepared but not submitted. / CurseForge 文件已备齐，尚未提交。
+[CurseForge files / CurseForge 文件](https://www.curseforge.com/minecraft/mc-mods/q-shop-addon-sellbox/files) · [Author dashboard / 作者后台](https://authors.curseforge.com/#/projects/1664977/files). Accepted file IDs do not imply approval. / 文件编号只代表受理，审核状态请以 CurseForge 为准。
 
 | Minecraft | Loader | Java | GitHub JAR | CurseForge |
 |---|---|---:|---|---|
-| 1.20.1 | Forge | 17 | [qshop-sellbox-forge-1.20.1-2.2.0-beta.1.jar](https://github.com/QLNPLUS/Q-shop-sellbox/releases/download/v2.2.0-beta.1/qshop-sellbox-forge-1.20.1-2.2.0-beta.1.jar) | Not submitted / 未提交 |
-| 1.20.1 | Fabric | 17 | [qshop-sellbox-fabric-1.20.1-2.2.0-beta.1.jar](https://github.com/QLNPLUS/Q-shop-sellbox/releases/download/v2.2.0-beta.1/qshop-sellbox-fabric-1.20.1-2.2.0-beta.1.jar) | Not submitted / 未提交 |
-| 1.21.1 | NeoForge | 21 | [qshop_sellbox-neoforge-1.21.1-2.2.0-beta.1.jar](https://github.com/QLNPLUS/Q-shop-sellbox/releases/download/v2.2.0-beta.1/qshop_sellbox-neoforge-1.21.1-2.2.0-beta.1.jar) | Not submitted / 未提交 |
-| 1.21.1 | Fabric | 21 | [qshop-sellbox-fabric-1.21.1-2.2.0-beta.1.jar](https://github.com/QLNPLUS/Q-shop-sellbox/releases/download/v2.2.0-beta.1/qshop-sellbox-fabric-1.21.1-2.2.0-beta.1.jar) | Not submitted / 未提交 |
-| 26.1.2 | NeoForge | 25 | [qshop_sellbox-neoforge-26.1.2-2.2.0-beta.1.jar](https://github.com/QLNPLUS/Q-shop-sellbox/releases/download/v2.2.0-beta.1/qshop_sellbox-neoforge-26.1.2-2.2.0-beta.1.jar) | Not submitted / 未提交 |
-| 26.1.2 | Fabric | 25 | [qshop-sellbox-fabric-26.1.2-2.2.0-beta.1.jar](https://github.com/QLNPLUS/Q-shop-sellbox/releases/download/v2.2.0-beta.1/qshop-sellbox-fabric-26.1.2-2.2.0-beta.1.jar) | Not submitted / 未提交 |
-| 26.2 | NeoForge | 25 | [qshop-sellbox-neoforge-26.2-2.2.0-beta.1.jar](https://github.com/QLNPLUS/Q-shop-sellbox/releases/download/v2.2.0-beta.1/qshop-sellbox-neoforge-26.2-2.2.0-beta.1.jar) | Not submitted / 未提交 |
-| 26.2 | Fabric | 25 | [qshop-sellbox-fabric-26.2-2.2.0-beta.1.jar](https://github.com/QLNPLUS/Q-shop-sellbox/releases/download/v2.2.0-beta.1/qshop-sellbox-fabric-26.2-2.2.0-beta.1.jar) | Not submitted / 未提交 |
-| 26.3 | NeoForge | 25 | [qshop-sellbox-neoforge-26.3-2.2.0-beta.1.jar](https://github.com/QLNPLUS/Q-shop-sellbox/releases/download/v2.2.0-beta.1/qshop-sellbox-neoforge-26.3-2.2.0-beta.1.jar) | Not submitted / 未提交 |
-| 26.3 | Fabric | 25 | [qshop-sellbox-fabric-26.3-2.2.0-beta.1.jar](https://github.com/QLNPLUS/Q-shop-sellbox/releases/download/v2.2.0-beta.1/qshop-sellbox-fabric-26.3-2.2.0-beta.1.jar) | Not submitted / 未提交 |
-| 26.4 | NeoForge | 25 | [qshop-sellbox-neoforge-26.4-2.2.0-beta.1.jar](https://github.com/QLNPLUS/Q-shop-sellbox/releases/download/v2.2.0-beta.1/qshop-sellbox-neoforge-26.4-2.2.0-beta.1.jar) | Not submitted / 未提交 |
-| 26.4 | Fabric | 25 | [qshop-sellbox-fabric-26.4-2.2.0-beta.1.jar](https://github.com/QLNPLUS/Q-shop-sellbox/releases/download/v2.2.0-beta.1/qshop-sellbox-fabric-26.4-2.2.0-beta.1.jar) | Not submitted / 未提交 |
+| 1.20.1 | Forge | 17 | [qshop-sellbox-forge-1.20.1-2.2.0-beta.1.jar](https://github.com/QLNPLUS/Q-shop-sellbox/releases/download/v2.2.0-beta.1/qshop-sellbox-forge-1.20.1-2.2.0-beta.1.jar) | #10322247 · Submitted / 已受理 |
+| 1.20.1 | Fabric | 17 | [qshop-sellbox-fabric-1.20.1-2.2.0-beta.1.jar](https://github.com/QLNPLUS/Q-shop-sellbox/releases/download/v2.2.0-beta.1/qshop-sellbox-fabric-1.20.1-2.2.0-beta.1.jar) | #10322248 · Submitted / 已受理 |
+| 1.21.1 | NeoForge | 21 | [qshop_sellbox-neoforge-1.21.1-2.2.0-beta.1.jar](https://github.com/QLNPLUS/Q-shop-sellbox/releases/download/v2.2.0-beta.1/qshop_sellbox-neoforge-1.21.1-2.2.0-beta.1.jar) | #10322251 · Submitted / 已受理 |
+| 1.21.1 | Fabric | 21 | [qshop-sellbox-fabric-1.21.1-2.2.0-beta.1.jar](https://github.com/QLNPLUS/Q-shop-sellbox/releases/download/v2.2.0-beta.1/qshop-sellbox-fabric-1.21.1-2.2.0-beta.1.jar) | #10322252 · Submitted / 已受理 |
+| 26.1.2 | NeoForge | 25 | [qshop_sellbox-neoforge-26.1.2-2.2.0-beta.1.jar](https://github.com/QLNPLUS/Q-shop-sellbox/releases/download/v2.2.0-beta.1/qshop_sellbox-neoforge-26.1.2-2.2.0-beta.1.jar) | #10322254 · Submitted / 已受理 |
+| 26.1.2 | Fabric | 25 | [qshop-sellbox-fabric-26.1.2-2.2.0-beta.1.jar](https://github.com/QLNPLUS/Q-shop-sellbox/releases/download/v2.2.0-beta.1/qshop-sellbox-fabric-26.1.2-2.2.0-beta.1.jar) | #10322255 · Submitted / 已受理 |
+| 26.2 | NeoForge | 25 | [qshop-sellbox-neoforge-26.2-2.2.0-beta.1.jar](https://github.com/QLNPLUS/Q-shop-sellbox/releases/download/v2.2.0-beta.1/qshop-sellbox-neoforge-26.2-2.2.0-beta.1.jar) | #10322258 · Submitted / 已受理 |
+| 26.2 | Fabric | 25 | [qshop-sellbox-fabric-26.2-2.2.0-beta.1.jar](https://github.com/QLNPLUS/Q-shop-sellbox/releases/download/v2.2.0-beta.1/qshop-sellbox-fabric-26.2-2.2.0-beta.1.jar) | #10322259 · Submitted / 已受理 |
+| 26.3 | NeoForge | 25 | [qshop-sellbox-neoforge-26.3-2.2.0-beta.1.jar](https://github.com/QLNPLUS/Q-shop-sellbox/releases/download/v2.2.0-beta.1/qshop-sellbox-neoforge-26.3-2.2.0-beta.1.jar) | #10322261 · Submitted / 已受理 |
+| 26.3 | Fabric | 25 | [qshop-sellbox-fabric-26.3-2.2.0-beta.1.jar](https://github.com/QLNPLUS/Q-shop-sellbox/releases/download/v2.2.0-beta.1/qshop-sellbox-fabric-26.3-2.2.0-beta.1.jar) | #10322263 · Submitted / 已受理 |
+| 26.4 | NeoForge | 25 | [qshop-sellbox-neoforge-26.4-2.2.0-beta.1.jar](https://github.com/QLNPLUS/Q-shop-sellbox/releases/download/v2.2.0-beta.1/qshop-sellbox-neoforge-26.4-2.2.0-beta.1.jar) | #10322264 · Submitted / 已受理 |
+| 26.4 | Fabric | 25 | [qshop-sellbox-fabric-26.4-2.2.0-beta.1.jar](https://github.com/QLNPLUS/Q-shop-sellbox/releases/download/v2.2.0-beta.1/qshop-sellbox-fabric-26.4-2.2.0-beta.1.jar) | #10322265 · Submitted / 已受理 |
 
 ## Beta · 2.1.2-beta.1
 
