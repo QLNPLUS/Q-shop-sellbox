@@ -1,0 +1,25 @@
+ext.nativeLoader = 'fabric'
+dependencies {
+    minecraft 'com.mojang:minecraft:' + project.minecraft_version
+    implementation 'net.fabricmc:fabric-loader:' + project.loader_version
+    implementation 'net.fabricmc.fabric-api:fabric-api:' + project.fabric_api_version
+}
+loom {
+    splitEnvironmentSourceSets()
+    accessWidenerPath = file("src/main/resources/qshop_sellbox.classtweaker")
+    mods {
+        qshop_sellbox {
+            sourceSet sourceSets.main
+            sourceSet sourceSets.client
+        }
+    }
+    runs {
+        client { runDir 'run/client' }
+        server { runDir 'run/server' }
+    }
+}
+apply from: '../native-26x/base.gradle'
+tasks.named('processResources') {
+    inputs.property 'version', version
+    filesMatching('fabric.mod.json') { expand(version: project.version) }
+}

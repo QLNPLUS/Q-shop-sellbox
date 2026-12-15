@@ -59,8 +59,11 @@ public final class SellBoxSaleService {
             SalePlan plan = new SalePlan();
             for (int slot = 0; slot < items.getSlots(); slot++) {
                 ItemStack stack = items.getStackInSlot(slot).copy();
-                // Keep this invocation in sellContents: the supported Confluence mod redirects it.
-                if (!stack.isEmpty()) plan.add(slot, stack, SellBoxPrices.resolve(stack));
+                if (stack.isEmpty()) continue;
+                // Legacy price redirects can rebuild a quote without its market ID. Keep
+                // them for unbound items only; explicit bindings always use the server quote.
+                var market = SellBoxPrices.marketQuote(stack);
+                plan.add(slot, stack, market != null ? market : SellBoxPrices.resolve(stack));
             }
             Settlement sale = settle(server, owner, box.getBlockPos(), items, plan,
                     () -> owner.equals(box.owner()) && !box.isRemoved(), box::suspendSaleSettlement);
@@ -90,8 +93,11 @@ public final class SellBoxSaleService {
                 SalePlan plan = new SalePlan();
                 for (int slot = 0; slot < items.getSlots(); slot++) {
                     ItemStack stack = items.getStackInSlot(slot).copy();
-                    // Same optional price redirect as the physical box.
-                    if (!stack.isEmpty()) plan.add(slot, stack, SellBoxPrices.resolve(stack));
+                    if (stack.isEmpty()) continue;
+                    // Legacy price redirects can rebuild a quote without its market ID. Keep
+                    // them for unbound items only; explicit bindings always use the server quote.
+                    var market = SellBoxPrices.marketQuote(stack);
+                    plan.add(slot, stack, market != null ? market : SellBoxPrices.resolve(stack));
                 }
                 sale = items instanceof ItemStackHandler owned
                         ? settle(server, player.getUUID(), null, owned, plan, () -> true, () -> {})

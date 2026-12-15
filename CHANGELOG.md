@@ -4,6 +4,38 @@ All notable changes to QShop Sell Box are documented here.
 
 Release notes are grouped by Minecraft loader when a release supports both Forge and NeoForge.
 
+## [2.2.0-beta.1]
+
+- Adds optional server-wide Sell Box markets. Configure prices per item in JSON on Fabric or TOML on Forge/NeoForge. Supported KubeJS targets can declare and bind a market without a file, or override individual fields.
+- Successful item sales drive the shared volume counter. Optional idle recovery and independent random periods use server ticks. Hover shows the unit price, base price and actual change.
+- At a price boundary, retain excess items in physical boxes or return them from the virtual menu. A stale manual sale requires a refreshed quote. Check any paused market against your wallet and inventory after an abnormal stop.
+- Update client and server together. Existing fixed-price rules need no market. This is not an upgrade path between different Minecraft versions or loaders.
+
+### 中文
+
+- 新增可选的全服动态市场。Fabric 使用 JSON，Forge 和 NeoForge 使用 TOML；支持 KubeJS 的版本还可以只用脚本建市场、绑定物品，或按字段覆盖配置。
+- 按单件标价，成交才累计销量。可选闲置回升与独立随机波动按游戏时间计算。悬停保留现价，并显示原价和实际涨跌幅。
+- 跨档时只卖本档剩余数量。实体箱保留余货，虚拟界面退回余货；手动报价过期时需重新确认。异常停服后如有暂停市场，请先核对钱包和库存。
+- 请双端同时更新，旧固定价不必改成市场。不承诺跨游戏版本或加载器迁移存档。
+
+## [2.1.2-beta.1]
+
+### QShop Sell Box 2.1.2-beta.1
+
+- Adds Fabric and NeoForge builds for Minecraft 26.2, 26.3 and 26.4. The Sell Box and its settings, hopper transfers, and the virtual /sellbox menu are available on all six targets.
+- Install the matching Sell Box and QShop 2.3.3-beta.1 JARs on both client and server. Requires Java 25. Fabric also requires Fabric API.
+- **NeoForge 26.4.0.31-beta:** leave Jade 26.4.1 out of the client. That combination crashes during Jade initialization. Jade is optional.
+- These builds do not add KubeJS or FTB integration. Cross-version saves are not supported.
+
+---
+
+### QShop 自动售货箱 2.1.2-beta.1
+
+- 新增 Minecraft 26.2、26.3、26.4 的 Fabric 和 NeoForge 版本。六个平台均支持自动售货箱、设置页、漏斗传输和 /sellbox 虚拟出售界面。
+- 客户端和服务端都需安装对应的自动售货箱和 QShop 2.3.3-beta.1 本体，使用 Java 25。Fabric 还需要 Fabric API。
+- **NeoForge 26.4.0.31-beta** 客户端请勿搭配 Jade 26.4.1，该组合会在 Jade 初始化时崩溃。Jade 为可选依赖。
+- 本次未加入 KubeJS 或 FTB 联动，不支持跨版本存档迁移。
+
 ## [2.1.0] - 2026-12-10
 
 ### Changed

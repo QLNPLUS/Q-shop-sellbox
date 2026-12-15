@@ -1,8 +1,40 @@
 # QShop Sell Box: Multiversion integration
 
-This local integration candidate builds **a separate Sell Box JAR per loader and
+This branch builds **a separate Sell Box JAR per loader and
 Minecraft version**, not a universal JAR and not part of the QShop core JAR.
 Install the matching QShop mod alongside it.
+
+## 2.2.0-beta.1 · Per-item markets
+
+Sell Box is still a fixed-price seller unless you bind a rule to a market.
+A market belongs to one save and is shared by all sellers and dimensions.
+The price is for **one item**, not a stack. At a price boundary, the current
+sale stops at the remaining quantity. The box keeps the rest; a virtual menu
+returns it. Hovering previews a quote and never advances sales.
+
+| Minecraft | Java | Loader | KubeJS server scripts | Configuration |
+| --- | ---: | --- | --- | --- |
+| 1.20.1 | 17 | Forge | Yes | TOML |
+| 1.20.1 | 17 | Fabric | Yes | JSON |
+| 1.21.1 | 21 | NeoForge | Yes | TOML |
+| 1.21.1 | 21 | Fabric | No | JSON |
+| 26.1.2 | 25 | NeoForge | Yes | TOML |
+| 26.1.2 | 25 | Fabric | No | JSON |
+| 26.2, 26.3, 26.4 | 25 | NeoForge | No | TOML |
+| 26.2, 26.3, 26.4 | 25 | Fabric | No | JSON |
+
+Install matching Sell Box and QShop builds on **both** sides; Fabric requires Fabric API.
+Use the QShop 2.3.x build for your loader. On 26.2–26.4, use QShop 2.3.3-beta.1 or
+newer in the 2.x line. Omit Jade 26.4.1 on NeoForge 26.4.0.31-beta.
+Replace the old Sell Box instead of stacking JARs. Back up the full save, its
+wallet data, configuration and scripts before trying this beta.
+
+[Setup and rollback / 安装与回退](docs/markets.md) ·
+[Fields and scripting / 参数与脚本](docs/market-kubejs-neo121.md) ·
+[TOML](examples/market-example.toml) · [JSON](examples/market-example.json) ·
+[Server script](examples/kubejs/server_scripts/sellbox_market.js)
+
+## Source provenance
 
 | Module | Java | Exact imported source |
 | --- | ---: | --- |
@@ -10,6 +42,10 @@ Install the matching QShop mod alongside it.
 | `platforms/neoforge-1.21.1` | 21 | Sell Box `1d3d02a831dd999296beb80a12d741fbbaf8a34e` |
 | `platforms/neoforge-26.1.2` | 25 | Legacy Sell Box `3d32a0e4f92d5f64d61da4d0ad09b0135b034bc5`, ported to the new core and accepted feature model |
 | `platforms/fabric-1.20.1` | 17 | New official-Mojang-mappings Fabric module, based on the accepted Forge 1.20.1 behavior |
+| `platforms/fabric-1.21.1` | 21 | `04033d20e8bc0442e37f3f84dc70995cb05887da` |
+| `platforms/fabric-26.1.2` | 25 | `a1c1174a4ec11230d4acbad9101476ccc90da3fe` |
+| `platforms/fabric-26.{2,3,4}` | 25 | Native 26.x ports from `a1c1174a4ec11230d4acbad9101476ccc90da3fe` |
+| `platforms/neoforge-26.{2,3,4}` | 25 | Same settlement/menus as the new Fabric ports; native NeoForge registration and TOML from `4bc6afa71ce94c208edc65ad55f36fbcabdea064` |
 
 From each module directory, use its own wrapper and the exact QShop artifact
 for that loader:
@@ -20,6 +56,11 @@ for that loader:
 | NeoForge 1.21.1 | check build smokeTest |
 | NeoForge 26.1.2 | check build smokeTest |
 | Fabric 1.20.1 | check build remapJar |
+| Fabric 1.21.1 | check build remapJar |
+| Fabric 26.1.2 | check build |
+| Fabric and NeoForge 26.2 / 26.3 / 26.4 | check build |
+
+See [native-26x](docs/native-26x.md) for exact 26.2–26.4 dependencies, stores and QA limits.
 
 Append -Pqshop_jar=/absolute/path/to/matching-qshop.jar to the corresponding
 bash ./gradlew command. Use the corresponding JAVA_HOME and gradlew.bat on
@@ -28,7 +69,7 @@ their declared QShop compatibility. No release or publication workflow is
 enabled on this integration branch.
 
 Fabric uses config/qshop_sellbox.json (not the Forge/NeoForge TOML) and the
-native Fabric API hopper/transfer path. This development candidate supports the
+native Fabric API hopper/transfer path. The 1.20.1 Fabric module supports the
 optional KubeJS 6 Fabric integration: server-side `SellBox.price`, NBT price
 builders and multipliers, dynamic price callbacks, `SellBoxEvents.afterSell`,
 and client-script `SellBox.queryPrice`. The published 2.1.0 Fabric file predates
@@ -48,12 +89,3 @@ for an existing save is not a promise that saves can be copied between loaders.
 The shared domain also has a plain Java 17 smoke program. Compile
 common/src/main/java and common/src/test/java together with javac --release 17,
 then run com.qshop.sellbox.SellBoxDomainProbe. No Minecraft dependency is needed.
-
-## Per-item market preview (development only)
-
-Forge 1.20.1 / Java 17 and NeoForge 1.21.1 / Java 21 now share per-item
-market math, not JARs. Both sides need the same target build. Opt in with
-server configuration or KubeJS; the market is never inferred from QShop
-entries. See the [Forge guide](docs/market-install-forge120-zh.md),
-[NeoForge guide](docs/market-install-neo121-zh.md) and
-[market API](docs/market-kubejs-neo121.md).

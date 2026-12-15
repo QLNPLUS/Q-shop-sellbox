@@ -1,0 +1,4 @@
+classTweaker v1 official
+# Retain the input's numeric filter through native 26.1 selection and insertion.
+accessible field net/minecraft/client/gui/components/EditBox highlightPos I
+accessible field net/minecraft/client/gui/components/EditBox maxLength I

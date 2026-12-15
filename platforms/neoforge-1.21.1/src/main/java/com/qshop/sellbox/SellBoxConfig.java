@@ -55,7 +55,6 @@ public final class SellBoxConfig {
 
     public static synchronized void refresh() {
         List<PriceRule> rules = new ArrayList<>();
-        SellBoxMarkets.configure(MARKETS.get());
         // When a market and an old fixed rule have the same specificity the explicit market wins.
         for (String raw : MARKET_RULES.get()) {
             try { rules.add(parseMarketRule(raw)); }
@@ -67,7 +66,8 @@ public final class SellBoxConfig {
         }
         for (String raw : PRICE_RULES.get()) parsePriceRule(raw, rules);
         for (String raw : NBT_MULTIPLIERS.get()) parseMultiplier(raw, rules);
-        cachedRules = List.copyOf(rules);
+        // A bad reload must not replace just one half of the pricing table.
+        if (SellBoxMarkets.configure(MARKETS.get())) cachedRules = List.copyOf(rules);
     }
 
     public static synchronized List<PriceRule> rules() {

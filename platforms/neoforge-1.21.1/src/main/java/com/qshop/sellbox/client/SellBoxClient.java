@@ -18,6 +18,8 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
 import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.bus.api.EventPriority;
+import net.minecraft.network.chat.contents.TranslatableContents;
 import net.neoforged.fml.common.EventBusSubscriber;
 
 import java.util.HashMap;
@@ -150,6 +152,19 @@ public final class SellBoxClient {
         }
     }
 
+    /** Remove the legacy total only for a linked market, never for fixed or NPC prices. */
+    @SubscribeEvent(priority = EventPriority.LOWEST)
+    public static void onMarketTooltip(ItemTooltipEvent event) {
+        if (!showPriceTooltip || MARKET_REFRESH.isEmpty()) return;
+        var lines = event.getToolTip();
+        if (lines.stream().noneMatch(line -> line.getContents() instanceof TranslatableContents text
+                && "qshop_sellbox.market.original".equals(text.getKey()))) return;
+        var quote = DYNAMIC_PRICE_CACHE.get(priceKey(event.getItemStack()));
+        if (quote == null || !quote.market() || !currencyDisplayName(quote.currency()).isBlank()) return;
+        lines.removeIf(line -> line.getContents() instanceof TranslatableContents text
+                && "tooltip.price.sell".equals(text.getKey()) && text.getArgs().length == 0);
+    }
+
     private static boolean marketRefreshDue(String key) {
         long now = net.minecraft.Util.getMillis();
         long due = MARKET_REFRESH.getOrDefault(key, 0L);
@@ -205,7 +220,8 @@ public final class SellBoxClient {
 
     private static void addPriceLine(ItemTooltipEvent event, PriceQuote quote, Currency cur,
                                      String fallbackName, String key) {
-        if (cur != null && cur.hasSymbol()) {
+        if ((cur != null && cur.hasSymbol()) || (quote.market() && fallbackName.isBlank())) {
+            // 有货币符号时使用完整数字 + 符号(如 1.5$ / $1.5),保持外部 CurrencyPriceDisplay 钩子优先
             event.getToolTip().add(net.minecraft.network.chat.Component.translatable(key + "_formatted",
                     formatAmount(quote.price(), cur, quote.currency(), fallbackName)));
             return;
@@ -217,10 +233,12 @@ public final class SellBoxClient {
 
     private static net.minecraft.network.chat.Component formatAmount(double price, Currency cur,
                                                                     String currency, String fallbackName) {
+        // A blank label is also the legacy bridge's marker for "multiply this
+        // price by stack size". Send both market lines already formatted by QShop
+        // so the linked currency keeps its denomination and stays per item.
         if (cur == null || !cur.hasSymbol()) {
-            int decimals = cur != null ? cur.decimals : com.qshop.api.CurrencyMath.MAX_DECIMALS;
-            return net.minecraft.network.chat.Component.literal(
-                    com.qshop.api.CurrencyMath.formatNumber(price, decimals) + " " + fallbackName);
+            return CurrencyDisplays.format(cur, currency, price, false, 0,
+                    fallbackName.isBlank() ? currency : fallbackName);
         }
         String number = cur.formatNumber(price, false);
         String sep = cur.symbolSpace ? " " : "";

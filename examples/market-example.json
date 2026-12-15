@@ -1,0 +1,17 @@
+{
+  "markets": [
+    {
+      "marketId": "lastone:iron_ingot",
+      "referenceItems": 100,
+      "dropPercent": 5,
+      "minPricePercent": 40,
+      "recoveryInterval": 1800,
+      "recoveryPercent": 5,
+      "randomAmplitudePercent": 3,
+      "randomInterval": 1800
+    }
+  ],
+  "marketRules": [
+    "minecraft:iron_ingot|100|coins|lastone:iron_ingot"
+  ]
+}

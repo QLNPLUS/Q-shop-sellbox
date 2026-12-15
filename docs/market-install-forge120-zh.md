@@ -1,9 +1,9 @@
 # QShop Sell Box · Forge 1.20.1 动态市场试装
 
-**开发版 2.2.0-dev.3，双端同装。** 已验证环境：Minecraft 1.20.1、Forge 47.4.20、Java 17、QShop 2.3.0。动态市场默认关闭，不读取 QShop 商店条目，不需要 Requester。物品按件报价，钱包仍由 QShop 结算。
+**测试版 2.2.0-beta.1，双端同装。** 已验证环境：Minecraft 1.20.1、Forge 47.4.20、Java 17、QShop 2.3.0。动态市场默认关闭，不读取 QShop 商店条目，不需要 Requester。物品按件报价，钱包仍由 QShop 结算。
 
 1. 关闭测试客户端、服务器，备份完整测试世界、配置和脚本。旧 Sell Box JAR 移出两端的 `mods`，不要叠装。
-2. 两端都放入 `qshop-sellbox-forge-1.20.1-2.2.0-dev.3.jar`，另装同版本的 QShop 主体。报价协议与 Sell Box 2.1.0 不兼容，客户端、服务器都要完全重启。
+2. 两端都放入 `qshop-sellbox-forge-1.20.1-2.2.0-beta.1.jar`，另装同版本的 QShop 主体。报价协议与 Sell Box 2.1.0 不兼容，客户端、服务器都要完全重启。
 3. **市场与收购规则只需在逻辑服务端配置。** 下面两种方式二选一。没有配置市场时，仍按旧的固定价、全局动态回调等规则处理。
 
 ## 选择一种写法

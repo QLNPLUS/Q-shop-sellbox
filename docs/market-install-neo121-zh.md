@@ -1,11 +1,11 @@
-# QShop Sell Box 动态市场试装版 · 2.2.0-dev.2
+# QShop Sell Box 动态市场试装版 · 2.2.0-beta.1
 
 适用：Minecraft 1.21.1 / NeoForge 21.1.248 / Java 21。验证搭配 QShop 2.3.2。只在测试副本试装；Forge 1.20.1 请使用[独立构建](market-install-forge120-zh.md)。
 
 ## 先装 JAR
 
 1. 关闭测试客户端和测试服务器。把原有 Sell Box JAR 移出 mods 并备份配置和测试存档，不要叠装。
-2. 双端 mods 放入本包内的 qshop_sellbox-neoforge-1.21.1-2.2.0-dev.2.jar；QShop 主体需另装。报价协议已更新，双端都要用同一版 Sell Box。
+2. 双端 mods 放入本包内的 qshop_sellbox-neoforge-1.21.1-2.2.0-beta.1.jar；QShop 主体需另装。报价协议已更新，双端都要用同一版 Sell Box。
 3. 下面两种入口任选其一。配置只需要在逻辑服务端修改；单机则改游戏实例。Requester 不参与定价，KubeJS 只在选择脚本方案时需要。
 
 ## A. 只用配置文件

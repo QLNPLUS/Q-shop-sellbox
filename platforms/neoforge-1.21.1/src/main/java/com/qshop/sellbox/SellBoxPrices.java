@@ -132,7 +132,10 @@ public final class SellBoxPrices {
             value *= multiplier.value();
             if (!multiplier.currency().isBlank()) currency = multiplier.currency();
         }
-        if (!Double.isFinite(value) || value <= 0) return null;
+        // A disabled binding is still a binding. Do not let fallback providers sell
+        // invalid bundle rules or zero-valued NBT overrides at another price.
+        if (!Double.isFinite(value) || value <= 0) return base.marketId().isEmpty() ? null
+                : new PriceQuote(0, currency, base.marketId(), 0, 0, -1, false);
         return base.marketId().isEmpty() ? new PriceQuote(value, currency)
                 : SellBoxMarkets.quote(base, value, currency);
     }

@@ -28,7 +28,7 @@ public final class SellBoxMarkets {
                 && !id.endsWith(":") && ResourceLocation.tryParse(id) != null;
     }
 
-    static synchronized void configure(List<? extends String> definitions) {
+    static synchronized boolean configure(List<? extends String> definitions) {
         var next = new LinkedHashMap<String, MarketTerms>();
         try {
             for (String text : definitions) {
@@ -48,10 +48,11 @@ public final class SellBoxMarkets {
             }
         } catch (RuntimeException e) {
             LOG.error("Invalid Sell Box markets. Keeping last valid file definitions: {}", e.getMessage());
-            return;
+            return false;
         }
         files = Map.copyOf(next);
         warned.clear();
+        return true;
     }
 
     public static synchronized boolean override(String id, Map<String, ?> patch) {

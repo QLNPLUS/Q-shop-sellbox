@@ -1,5 +1,5 @@
-// Forge 1.20.1 / KubeJS 2001 or NeoForge 1.21.1 / KubeJS 2101: kubejs/server_scripts/sellbox_market.js
-// These are server-only declarations. No QShop shop entry or TOML market is required.
+// Optional, on KubeJS-supported targets only: kubejs/server_scripts/sellbox_market.js
+// These are server-only declarations. No QShop shop entry or file-based market is required.
 const ironMarket = 'lastone:iron_ingot'
 if (!SellBox.market(ironMarket, {
   referenceItems: 100,       // One tier for 100 items sold
@@ -16,7 +16,7 @@ if (!SellBox.item('minecraft:iron_ingot').price(100, 'coins').market(ironMarket)
   throw Error('Invalid iron Sell Box binding')
 }
 
-// Optional partial override for a market you defined in TOML or earlier in JS:
+// Optional partial override for a market you defined in configuration or earlier in JS:
 // SellBox.market(ironMarket, { referenceItems: 200 })
 // SellBox.clearMarketOverride(ironMarket)  // Removes this ID's entire JS overlay.
 // Look up live values inside a server-side event after the world has loaded:
