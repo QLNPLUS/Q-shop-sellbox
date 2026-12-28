@@ -24,7 +24,7 @@ public final class SellBoxSurface {
     private static final MethodHandle WORKSPACE = linkWorkspace();
     private static final MethodHandle GLASS = optional("panelGlass",MethodType.methodType(boolean.class,
             GuiGraphics.class,int.class,int.class,int[].class));
-    private static final MethodHandle SECTION = optional("sectionHeader",MethodType.methodType(boolean.class,
+    private static final MethodHandle PANEL_HEADER = optional("panelHeader",MethodType.methodType(boolean.class,
             GuiGraphics.class,Component.class,int.class,int.class,int.class,int.class,double.class,int[].class));
     private static final MethodHandle INPUT = optional("inputField",MethodType.methodType(EditBox.class,
             Font.class,int.class,int.class,int.class,int.class,Component.class,int.class));
@@ -68,21 +68,24 @@ public final class SellBoxSurface {
         } catch(ReflectiveOperationException|LinkageError|SecurityException absent) {return null;}
     }
     public static SellBoxWorkspace layout(int w,int h,boolean command,int claimWidth,int unitWidth,int lineHeight) {
-        if(WORKSPACE==null||GLASS==null||SECTION==null||!enabled())return null;
+        if(WORKSPACE==null||GLASS==null||PANEL_HEADER==null||!enabled())return null;
         int p=metric("contentPadding",8),gutter=metric("paneGap",12),q=metric("peerGap",4),
                 section=metric("sectionGap",8),outer=metric("outerMargin",8);
-        int head=metric("heading",lineHeight),body=metric("body",lineHeight),control=Math.max(16,metric("controlHeight",2*body+6));
+        int head=metric("heading",lineHeight),body=metric("body",lineHeight),
+                control=Math.max(lineHeight+4,Math.max(16,metric("controlHeight",2*body+6))),
+                hairline=Math.max(1,metric("hairline",1)),reserve=q+hairline;
+        int band=SellBoxWorkspace.headerBand(head,q,hairline);
         try {
             for(int compact=0;compact<3;compact++){
                 int pad=Math.max(1,p-compact*2),gap=Math.max(1,q-compact),
                         paneGap=Math.max(2,gutter-compact*3), margin=Math.max(1,outer-compact);
-                int cap=Math.max(12,head+gap),hdr=Math.max(control,head+4)+2*pad;
+                int cap=band+gap,hdr=(command?band:SellBoxWorkspace.topBand(head,control,q,hairline))+2*pad;
                 int[] raw=(int[])WORKSPACE.invokeExact(w,h,1,9,3,18,hdr,cap,pad,paneGap,gap,margin);
                 if(raw!=null&&raw.length==24&&raw[0]==1&&!command){
-                    hdr=Math.max(12,head)+Math.max(control,lineHeight+4)+gap+2*pad;
+                    hdr=band+control+gap+2*pad;
                     raw=(int[])WORKSPACE.invokeExact(w,h,1,9,3,18,hdr,cap,pad,paneGap,gap,margin);
                 }
-                var layout=SellBoxWorkspace.resolve(raw,w,h,command,pad,paneGap,gap,section,margin,lineHeight,head,body,control,metric("lineHeight",13),claimWidth,unitWidth);
+                var layout=SellBoxWorkspace.resolve(raw,w,h,command,pad,paneGap,gap,section,margin,lineHeight,head,body,control,metric("lineHeight",13),band,reserve,claimWidth,unitWidth);
                 if(layout!=null)return layout;
             }
             return null;
@@ -110,33 +113,29 @@ public final class SellBoxSurface {
     public static boolean label(GuiGraphics g,Component value,SellBoxOwnerForm.Rect r,String role) {
         return text(g,value,r.x(),r.y(),r.w(),r.h(),role,false,color(role.equals("description")?"description":"text",-1));
     }
-    /** Use the shared fixed physical header. The available blank peer/panel padding may supply
-     * its additional paint height, without changing any real slot or widget coordinate. */
-    public static boolean section(GuiGraphics g,Component label,SellBoxOwnerForm.Rect r,
-                                  SellBoxOwnerForm.Rect pane,int top,int bottom,boolean reservePad,
-                                  SellBoxOwnerForm.Rect... controls){
-        if(SECTION==null||!enabled())return false;
-        int needed=metric("heading",12)+2*((metric("contentPadding",8)+1)/2);
-        int extra=Math.max(0,needed-r.h()),y=r.y()-extra/2,h=r.h()+extra;
-        if(y<top||y+h>bottom)return false;
-        int x=reservePad?pane.x():r.x(),width=reservePad?pane.w():r.w();
-        try{return (boolean)SECTION.invokeExact(g,label,x,y,width,h,1.0,tuples(controls));}
+    /** Formal header band: the supplied rect is already the actual content rect,
+     * so no expansion or repeated padding. The shared painter owns its below-line. */
+    public static boolean panelHeader(GuiGraphics g,Component label,SellBoxOwnerForm.Rect r,
+                                      SellBoxOwnerForm.Rect... controls){
+        if(PANEL_HEADER==null||!enabled())return false;
+        try{return (boolean)PANEL_HEADER.invokeExact(g,label,r.x(),r.y(),r.w(),r.h(),1.0,tuples(controls));}
         catch(Throwable fault){return failed(fault);}
     }
     public static void header(GuiGraphics g,SellBoxWorkspace w,Component title) {
-        var r=w.title();var p=w.header();
-        int bottom=w.itemsTab()!=null&&w.stacked()?w.itemsTab().y():p.y()+p.h();
-        boolean painted=w.itemsTab()==null?section(g,title,r,p,p.y(),bottom,true):
-                section(g,title,r,p,p.y(),bottom,true,w.itemsTab(),w.ownerTab());
-        if(!painted)label(g,title,r,"heading");
+        var r=w.title();
+        boolean painted=w.itemsTab()==null?panelHeader(g,title,r):panelHeader(g,title,r,w.itemsTab(),w.ownerTab());
+        if(!painted){
+            var safe=w.itemsTab()!=null&&!w.stacked()?new SellBoxOwnerForm.Rect(r.x(),r.y(),
+                    Math.max(1,w.itemsTab().x()-r.x()-metric("peerGap",4)),r.h()):r;
+            label(g,title,safe,"heading");
+        }
     }
     public static void workspaceInventory(GuiGraphics g,AbstractContainerMenu menu,SellBoxWorkspace w,boolean command) {
         Component sale=Component.translatable("qshop_sellbox.workspace.sale");
         Component player=Component.translatable("container.inventory");
         var a=w.saleCaption();var b=w.playerCaption();
-        int capGap=Math.max(1,metric("peerGap",4));
-        if(!section(g,sale,a,w.salePane(),w.salePane().y(),a.y()+a.h()+capGap,true))label(g,sale,a,"heading");
-        if(!section(g,player,b,w.playerPane(),w.playerPane().y(),b.y()+b.h()+capGap,true))label(g,player,b,"heading");
+        if(!panelHeader(g,sale,a))label(g,sale,a,"heading");
+        if(!panelHeader(g,player,b))label(g,player,b,"heading");
         for(Slot slot:menu.slots)if(slot.isActive())
             draw(g,"slot",w.root().x()+slot.x-1,w.root().y()+slot.y-1,18,18,0);
     }

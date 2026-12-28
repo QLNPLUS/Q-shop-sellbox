@@ -16,9 +16,9 @@ public final class SellBoxSettingsLayout {
     }
     public record Cell(Rect rect,int lane){}
     public record Metrics(int pad,int peer,int section,int heading,int label,int control,int row,int identity,int line) {
-        public static Metrics of(int p,int q,int g,int fontLine,int headingCap,int bodyCap,int controlHeight,int descriptionLine){
+        public static Metrics of(int p,int q,int g,int fontLine,int headingBand,int bodyCap,int controlHeight,int descriptionLine){
             int label=Math.max(fontLine,bodyCap),control=Math.max(controlHeight,Math.max(16,fontLine+4));
-            return new Metrics(Math.max(1,p),Math.max(1,q),Math.max(2,g),Math.max(12,headingCap),
+            return new Metrics(Math.max(1,p),Math.max(1,q),Math.max(2,g),Math.max(12,headingBand),
                     label,control,Math.max(14,label+3),Math.max(control,Math.max(20,label*2+1)),
                     Math.max(1,descriptionLine));
         }

@@ -466,19 +466,15 @@ public final class SellBoxScreen extends AbstractContainerScreen<SellBoxMenu> {
         var s=settings();
         for(int lane=0;lane<s.lanes();lane++){
             var clip=s.clip(lane);
-            var pane=s.panel(lane);
             var painted=java.util.EnumSet.noneOf(Field.class);
             for(Field id:List.of(Field.OWNER_TITLE,Field.ACCESS_TITLE,Field.SALE_TITLE,Field.NOTIFY_TITLE)){
                 if(s.lane(id)!=lane||!s.fullyVisible(id,settingsScroll))continue;
                 var row=s.rect(id,settingsScroll);
-                int top=settingsScroll[lane]==0?pane.y():clip.y();
-                int bottom=s.maxScroll(lane)==0?Math.min(pane.y()+pane.h(),row.y()+row.h()+s.peer()):Math.min(clip.y()+clip.h(),row.y()+row.h()+s.peer());
                 Component caption=Component.translatable(switch(id){
                     case OWNER_TITLE->"qshop_sellbox.owner";case ACCESS_TITLE->"qshop_sellbox.workspace.privacy";
                     case SALE_TITLE->"qshop_sellbox.workspace.sale_rules";default->"qshop_sellbox.workspace.notifications";
                 });
-                if(s.maxScroll(lane)==0?SellBoxSurface.section(g,caption,row,pane,top,bottom,true):
-                        SellBoxSurface.section(g,caption,row,pane,top,bottom,true,s.rail(lane)))painted.add(id);
+                if(SellBoxSurface.panelHeader(g,caption,row))painted.add(id);
             }
             g.enableScissor(clip.x(),clip.y(),clip.x()+clip.w(),clip.y()+clip.h());
             try {

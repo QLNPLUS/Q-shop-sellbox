@@ -40,6 +40,10 @@ public class Main {
    for(int i=0;i<63;i++) menu.slots.add(new Slot(8+i%9*18,i<27?18+i/9*18:i<54?84+(i-27)/9*18:142));
    var stackRef=menu.slots.get(6);
    GuiGraphics g=new GuiGraphics();
+   if(args[0].equals("old-glass")){
+     check(SellBoxSurface.enabled());check(SellBoxSurface.layout(960,540,false,20,20,9)==null);
+     System.out.println("PASS: previous glass ABI uses original UI without panelHeader.");return;
+   }
    if(args[0].equals("glass")){
      var api=Class.forName("com.qshop.client.presentation.ShopUi");
      var w=SellBoxSurface.layout(960,540,false,20,20,9);
@@ -56,6 +60,8 @@ public class Main {
      SellBoxSurface.workspaceInventory(g,menu,w,false);SellBoxSurface.header(g,w,new Component());
      var draws=(java.util.List<String>)api.getField("draws").get(null);
      check(draws.size()==63&&draws.stream().allMatch(d->d.startsWith("slot:")));
+     int[] head=(int[])api.getField("lastHeader").get(null);
+     check(java.util.Arrays.equals(head,new int[]{w.title().x(),w.title().y(),w.title().w(),w.title().h(),8}));
      check(SellBoxSurface.inputField(new net.minecraft.client.gui.Font(),w.settings().rect(com.qshop.sellbox.client.SellBoxSettingsLayout.Field.INPUT,new int[2]),new Component())!=null);
      api.getField("on").setBoolean(null,false);
      check(!SellBoxSurface.glass(g,960,540,w,false)&&SellBoxSurface.layout(960,540,false,20,20,9)==null);
@@ -95,7 +101,7 @@ public class Main {
         run(javac,"--release","17","-encoding","UTF-8","-d",classes,*files,src/"SellBoxSurface.java",src/"SellBoxOwnerForm.java",src/"SellBoxWorkspace.java",src/"SellBoxSettingsLayout.java",test)
         run(java,"-cp",classes,"com.qshop.sellbox.client.SellBoxOwnerFormTest")
         run(java,"-cp",classes,"Main","absent")
-        for kind in ["incompatible","on","glass"]:
+        for kind in ["incompatible","on","old-glass","glass"]:
             api=write(kind+"/src/com/qshop/client/presentation/ShopUi.java", """package com.qshop.client.presentation;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
@@ -117,9 +123,12 @@ public class ShopUi {
   return on?new int[]{0,x,y,rw,rh,x,y,rw,titleH,x,py,pw,ah,bx,py,pw,bh,x+pad+1,py+pad+caption+1,pw+gap,bx+pad+1,py+pad+caption+1,bx+pad+1,py+pad+caption+1+3*pitch+gap}:null;
  }
  public static boolean panelGlass(GuiGraphics g,int w,int h,int[] r){glass=r.clone();return on;}
- public static boolean sectionHeader(GuiGraphics g,Component c,int x,int y,int w,int h,double scale,int[] trailing){return on;}
+ public static int[] lastHeader;
+ public static boolean panelHeader(GuiGraphics g,Component c,int x,int y,int w,int h,double scale,int[] trailing){lastHeader=new int[]{x,y,w,h,trailing.length};return on;}
  public static net.minecraft.client.gui.components.EditBox inputField(net.minecraft.client.gui.Font font,int x,int y,int w,int h,Component c,int cap){return on?new net.minecraft.client.gui.components.EditBox():null;}
- """ if kind=="glass" else "")+"}")
+ """ if kind in ("glass","old-glass") else "")+"}")
+            if kind=="old-glass":
+                api.write_text(api.read_text(encoding="utf8").replace("panelHeader(","sectionHeader("),encoding="utf8")
             out=tmp/kind/"classes";out.mkdir()
             run(javac,"--release","17","-cp",classes,"-d",out,api)
             run(java,"-cp",str(out)+os.pathsep+str(classes),"Main",kind)
