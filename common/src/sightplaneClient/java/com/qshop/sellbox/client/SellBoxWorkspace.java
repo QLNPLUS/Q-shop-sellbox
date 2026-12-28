@@ -26,7 +26,7 @@ public record SellBoxWorkspace(boolean stacked, Rect root, Rect header, Rect tit
     private static Rect area(int x,int y,int w,int h){return new Rect(x,y,w,h);}
     public static SellBoxWorkspace resolve(int[] raw,int viewportWidth,int viewportHeight,boolean command,
             int padding,int gutter,int peer,int section,int outer,int lineHeight,int headCap,int bodyCap,int controlH,int descLine,
-            int headingBand,int reserveBelowControls,int claimWidth,int unitWidth,int rail,SellBoxSettingsLayout.Geometry geometry) {
+            int headingBand,int reserveBelowControls,int claimWidth,int unitWidth,int rail,int tabText,SellBoxSettingsLayout.Geometry geometry) {
         if(raw==null||raw.length!=24||(raw[0]!=0&&raw[0]!=1)||geometry==null||rail<1||rail>padding)return null;
         int p=Math.max(1,padding),gap=Math.max(1,peer);
         Rect root=rect(raw,1),header=rect(raw,5),sale=rect(raw,9),player=rect(raw,13);
@@ -58,14 +58,14 @@ public record SellBoxWorkspace(boolean stacked, Rect root, Rect header, Rect tit
         else if(stacked){
             Rect body=rect(hp,8),footer=rect(hp,12);
             title=body;
-            int[] peers=geometry.peers(footer,2,gap,44,footer.w(),"CENTER");
+            int[] peers=geometry.fill(footer,2,gap,Math.max(1,tabText+2*gap));
             if(peers==null||peers.length!=8)return null;
             itemsTab=rect(peers,0);ownerTab=rect(peers,4);
         }else{
-            int tw=Math.max(54,(hw-gap)/4);
+            int tw=Math.max(1,tabText+2*gap);
             title=content;
             int th=m.control();
-            int[] peers=geometry.peers(area(hx,hy,hw,th),2,gap,44,tw,"END");
+            int[] peers=geometry.peers(area(hx,hy,hw,th),2,gap,tw,tw,"END");
             if(peers==null||peers.length!=8)return null;
             itemsTab=rect(peers,0);ownerTab=rect(peers,4);
             if(bottom(itemsTab)+reserveBelowControls>bottom(title))return null;

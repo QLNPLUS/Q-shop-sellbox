@@ -31,6 +31,15 @@ public final class SellBoxWorkspaceProof {
                 for(var c:peers){packed[i++]=c.x();packed[i++]=c.y();packed[i++]=c.w();packed[i++]=c.h();}
                 return packed;
             }
+            public int[] fill(SellBoxOwnerForm.Rect r,int count,int gap,int minimum){
+                var peers=UiAnchor.fillEqualPeers(actual(r),count,gap,minimum).orElse(java.util.List.of());
+                int[] packed=new int[4*peers.size()];int i=0;
+                for(var c:peers){packed[i++]=c.x();packed[i++]=c.y();packed[i++]=c.w();packed[i++]=c.h();}
+                return packed;
+            }
+            public int[] anchor(SellBoxOwnerForm.Rect r,int gap,int[] min,int[] pref,int[] max,int[] flags,int[] heights){
+                return UiAnchor.rowRects(r.x(),r.y(),r.w(),r.h(),gap,min,pref,max,flags,heights);
+            }
             public int[] thumb(SellBoxOwnerForm.Rect r,int visible,int content,int at){
                 var t=new UiScrollModel(visible,Math.max(visible,content),at).thumb(actual(r),UiScrollModel.Axis.VERTICAL,actualScale);
                 return new int[]{t.x(),t.y(),t.w(),t.h()};
@@ -53,7 +62,7 @@ public final class SellBoxWorkspaceProof {
                 hdr=band+control+gap+2*pad;
                 raw=UiContainerWorkspace.fit(width,height,1,9,3,18,hdr,cap,pad,paneGap,gap,margin);
             }
-            var r=SellBoxWorkspace.resolve(raw,width,height,command,pad,paneGap,gap,profile.spacing().resolve(ui).sectionGap(),margin,9,head,body,control,desc,band,reserve,36,48,profile.scrollHit(ui),geometry(scale));
+            var r=SellBoxWorkspace.resolve(raw,width,height,command,pad,paneGap,gap,profile.spacing().resolve(ui).sectionGap(),margin,9,head,body,control,desc,band,reserve,36,48,profile.scrollHit(ui),Math.max(1,Math.round(65f/scale)),geometry(scale));
             if(r!=null)return r;
         }
         return null;
@@ -120,12 +129,18 @@ public final class SellBoxWorkspaceProof {
             {SellBoxSettingsLayout.Field.NOTIFY_TITLE,SellBoxSettingsLayout.Field.ACTION_BAR}}){
             var h=s.rect(pair[0],offset);var next=s.rect(pair[1],offset);var clip=s.clip(s.lane(pair[0]));
             require(h.x()==clip.x()&&h.w()==clip.w(),"group header/content horizontal inset");
-            require(next.y()==h.y()+h.h()+s.peer(),"group line/actual control spacing");
+            if(pair[0]==SellBoxSettingsLayout.Field.OWNER_TITLE){
+                var avatar=s.rect(SellBoxSettingsLayout.Field.AVATAR,offset);var claim=s.rect(SellBoxSettingsLayout.Field.CLAIM,offset);
+                require(Math.min(next.y(),Math.min(avatar.y(),claim.y()))==h.y()+h.h()+s.peer(),"owner row starts at shared gap");
+                require(next.x()-avatar.x()-avatar.w()==s.peer()&&claim.x()-next.x()-next.w()==s.peer(),"anchored ownership row");
+            }else require(next.y()==h.y()+h.h()+s.peer(),"group line/actual control spacing");
             proveHeader(h,scale);
         }
         var a=s.rect(SellBoxSettingsLayout.Field.INTERVAL_MODE,offset);
         var b=s.rect(SellBoxSettingsLayout.Field.CLOSE_MODE,offset);
-        require(a.w()==b.w()&&a.x()+a.w()<=b.x(),"mode peer width/bounds");
+        require(Math.abs(a.w()-b.w())<=1&&b.x()-a.x()-a.w()==s.peer(),"mode peer width/bounds");
+        var modeClip=s.clip(s.lane(SellBoxSettingsLayout.Field.INTERVAL_MODE));
+        require(a.x()==modeClip.x()&&b.x()+b.w()==modeClip.x()+modeClip.w(),"full-width peer fill");
     }
     static UiGeometry.Rect actual(SellBoxOwnerForm.Rect r){return new UiGeometry.Rect(r.x(),r.y(),r.w(),r.h());}
     static void proveHeader(SellBoxOwnerForm.Rect r,int scale,SellBoxOwnerForm.Rect... trailing){

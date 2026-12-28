@@ -14,6 +14,8 @@ public final class SellBoxSettingsLayout {
         int[] panel(Rect r,int p,int scroll,int head,int after,int foot,int before);
         int[] rows(Rect r,int offset,int[] heights,int[] gaps);
         int[] peers(Rect row,int count,int gap,int minimum,int preferred,String align);
+        int[] fill(Rect row,int count,int gap,int minimum);
+        int[] anchor(Rect row,int gap,int[] min,int[] preferred,int[] max,int[] flags,int[] heights);
         int[] thumb(Rect r,int visible,int content,int offset);
         int offset(Rect r,int visible,int content,int current,double coordinate,double grab);
     }
@@ -74,6 +76,10 @@ public final class SellBoxSettingsLayout {
             }
         }
         if(cells.size()!=Field.values().length)throw new IllegalArgumentException("missing domain fields");
+        for(Field f:Field.values()){
+            Rect r=rect(f,new int[n]);
+            if(r.w()<=0||r.h()<=0)throw new IllegalArgumentException("native row cannot fit: "+f);
+        }
     }
     private static int sum(List<Spec> r){return r.stream().mapToInt(s->s.h()+s.gap()).sum();}
     private static void single(List<Spec> l,Field f,int h,int gap){l.add(new Spec(Kind.SINGLE,f,h,gap));}
@@ -123,21 +129,40 @@ public final class SellBoxSettingsLayout {
         Cell c=cells.get(f);int[] a=projected(c.lane(),scroll[c.lane()]);
         if(a==null)return new Rect(0,0,0,0);
         Rect r=rect(a,3+4*c.row());
-        int x=r.x(),y=r.y(),w=r.w(),h=r.h(),right=x+w;
-        int peer=m.peer();
-        int cw=Math.min(Math.max(26,claimWidth+8),Math.max(26,w/2-12));
-        int uw=Math.min(Math.max(26,unitWidth+8),Math.max(26,(w-peer)/2));
-        int[] modePeers=(f==Field.INTERVAL_MODE||f==Field.CLOSE_MODE)?geometry.peers(r,2,peer,26,r.w(),"CENTER"):null;
-        return switch(f){
-            case AVATAR -> new Rect(x,y+(h-20)/2,20,20);
-            case IDENTITY -> new Rect(x+20+peer,y,Math.max(1,w-20-cw-2*peer),h);
-            case CLAIM -> new Rect(right-cw,y+(h-m.control())/2,cw,m.control());
-            case INTERVAL_MODE -> modePeers!=null&&modePeers.length==8?rect(modePeers,0):new Rect(0,0,0,0);
-            case CLOSE_MODE -> modePeers!=null&&modePeers.length==8?rect(modePeers,4):new Rect(0,0,0,0);
-            case INPUT -> new Rect(x,y,w-uw-peer,h);
-            case UNIT -> new Rect(right-uw,y,uw,h);
-            default -> r;
-        };
+        int w=r.w(),h=r.h(),peer=m.peer();
+        int cw=Math.max(1,claimWidth+2*peer),uw=Math.max(1,unitWidth+2*peer);
+        int[] parts;
+        switch(f){
+            case AVATAR,IDENTITY,CLAIM -> {
+                int[] widths={20,1,cw};
+                parts=geometry.anchor(r,peer,widths,widths,new int[]{20,w,cw},new int[]{0,1,0},new int[]{20,2*m.label()+1,m.control()});
+                if(parts==null||parts.length!=12)return new Rect(0,0,0,0);
+                return rect(parts,f==Field.AVATAR?0:f==Field.IDENTITY?4:8);
+            }
+            case INTERVAL_MODE,CLOSE_MODE -> {
+                parts=geometry.fill(r,2,peer,1);
+                if(parts==null||parts.length!=8)return new Rect(0,0,0,0);
+                return rect(parts,f==Field.INTERVAL_MODE?0:4);
+            }
+            case INPUT,UNIT -> {
+                int[] widths={24,uw};
+                parts=geometry.anchor(r,peer,widths,widths,new int[]{w,uw},new int[]{1,0},new int[]{0,0});
+                if(parts==null||parts.length!=8)return new Rect(0,0,0,0);
+                return rect(parts,f==Field.INPUT?0:4);
+            }
+            default -> {return r;}
+        }
+    }
+    public Rect[] identityLines(int[] scroll){
+        Rect owner=rect(Field.IDENTITY,scroll);
+        int[] lines=geometry.rows(owner,0,new int[]{m.label(),m.label()},new int[]{0,1});
+        return valid(lines,2)?new Rect[]{rect(lines,3),rect(lines,7)}:new Rect[]{owner,owner};
+    }
+    public Rect[] checkboxParts(Field f,int[] scroll){
+        Rect row=rect(f,scroll);
+        int size=Math.max(1,Math.min(m.label(),row.h()));
+        int[] p=geometry.anchor(row,m.peer(),new int[]{size,1},new int[]{size,1},new int[]{size,row.w()},new int[]{0,1},new int[]{size,0});
+        return p!=null&&p.length==8?new Rect[]{rect(p,0),rect(p,4)}:new Rect[]{new Rect(0,0,0,0),new Rect(0,0,0,0)};
     }
     public boolean fullyVisible(Field f,int[] scroll){
         Rect v=clip[lane(f)],r=rect(f,scroll);

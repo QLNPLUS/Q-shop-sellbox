@@ -35,6 +35,9 @@ public final class SellBoxSurface {
     private static final MethodHandle PANEL=optional("panelPlan",MethodType.methodType(int[].class,int.class,int.class,int.class,int.class,int.class,int.class,int.class,int.class,int.class,int.class));
     private static final MethodHandle ROWS=optional("formRows",MethodType.methodType(int[].class,int.class,int.class,int.class,int.class,int.class,int[].class,int[].class));
     private static final MethodHandle PEERS=optional("equalPeers",MethodType.methodType(int[].class,int.class,int.class,int.class,int.class,int.class,int.class,int.class,int.class,String.class));
+    private static final MethodHandle FILL=optional("fillPeers",MethodType.methodType(int[].class,int.class,int.class,int.class,int.class,int.class,int.class,int.class));
+    private static final MethodHandle ANCHORED=optional("anchoredRow",MethodType.methodType(int[].class,int.class,int.class,int.class,int.class,int.class,int[].class,int[].class,int[].class,int[].class,int[].class));
+    private static final MethodHandle TEXT_WIDTH=optional("textWidth",MethodType.methodType(int.class,Component.class,String.class,double.class));
     private static final MethodHandle THUMB=optional("scrollThumb",MethodType.methodType(int[].class,int.class,int.class,int.class,int.class,int.class,int.class,int.class));
     private static final MethodHandle OFFSET=optional("scrollOffset",MethodType.methodType(int.class,int.class,int.class,int.class,int.class,int.class,int.class,int.class,double.class,double.class));
     public static int[][] densities(){
@@ -59,6 +62,16 @@ public final class SellBoxSurface {
         public int[] peers(SellBoxOwnerForm.Rect r,int count,int gap,int minimum,int preferred,String align){
             if(!enabled())return null;
             try{return (int[])PEERS.invokeExact(r.x(),r.y(),r.w(),r.h(),count,gap,minimum,preferred,align);}
+            catch(Throwable t){failed(t);return null;}
+        }
+        public int[] fill(SellBoxOwnerForm.Rect r,int count,int gap,int minimum){
+            if(!enabled())return null;
+            try{return (int[])FILL.invokeExact(r.x(),r.y(),r.w(),r.h(),count,gap,minimum);}
+            catch(Throwable t){failed(t);return null;}
+        }
+        public int[] anchor(SellBoxOwnerForm.Rect r,int gap,int[] min,int[] pref,int[] max,int[] flags,int[] heights){
+            if(!enabled())return null;
+            try{return (int[])ANCHORED.invokeExact(r.x(),r.y(),r.w(),r.h(),gap,min,pref,max,flags,heights);}
             catch(Throwable t){failed(t);return null;}
         }
         public int[] thumb(SellBoxOwnerForm.Rect r,int visible,int content,int offset){
@@ -111,6 +124,10 @@ public final class SellBoxSurface {
                     MethodType.methodType(int[].class,i,i,i,i,i,i,i,i,i,i,i,i));
         } catch(ReflectiveOperationException|LinkageError|SecurityException absent) {return null;}
     }
+    public static int textWidth(Component c){
+        if(!enabled())return 0;
+        try{return (int)TEXT_WIDTH.invokeExact(c,"body",1.0);}catch(Throwable t){failed(t);return 0;}
+    }
     public static SellBoxWorkspace layout(int w,int h,boolean command,int claimWidth,int unitWidth,int lineHeight) {
         if(!enabled())return null;
         try {
@@ -126,7 +143,7 @@ public final class SellBoxSurface {
                     hdr=band+control+gap+2*pad;
                     raw=(int[])WORKSPACE.invokeExact(w,h,1,9,3,18,hdr,cap,pad,paneGap,gap,margin);
                 }
-                var layout=SellBoxWorkspace.resolve(raw,w,h,command,pad,paneGap,gap,section,margin,lineHeight,head,body,control,desc,band,reserve,claimWidth,unitWidth,rail,GEOMETRY);
+                var layout=SellBoxWorkspace.resolve(raw,w,h,command,pad,paneGap,gap,section,margin,lineHeight,head,body,control,desc,band,reserve,claimWidth,unitWidth,rail,Math.max(textWidth(Component.translatable("qshop_sellbox.tab.items")),textWidth(Component.translatable("qshop_sellbox.tab.settings"))),GEOMETRY);
                 if(layout!=null)return layout;
             }
             return null;
@@ -200,7 +217,7 @@ public final class SellBoxSurface {
         throw new IllegalStateException("QShop client UI adapter failed", cause);
     }
     public static boolean enabled() {
-        if (LINKS == null || incompatible||WORKSPACE==null||GLASS==null||PANEL_HEADER==null||INPUT==null||DENSITY==null||CONTROL==null||HEADING==null||LINE==null||PANEL==null||ROWS==null||PEERS==null||THUMB==null||OFFSET==null) return false;
+        if (LINKS == null || incompatible||WORKSPACE==null||GLASS==null||PANEL_HEADER==null||INPUT==null||DENSITY==null||CONTROL==null||HEADING==null||LINE==null||PANEL==null||ROWS==null||PEERS==null||FILL==null||ANCHORED==null||TEXT_WIDTH==null||THUMB==null||OFFSET==null) return false;
         try { return (boolean) LINKS.enabled().invokeExact(); }
         catch (Throwable t) { return failed(t); }
     }
