@@ -1,0 +1,4 @@
+accessWidener v2 named
+# Retain the input's numeric filter through native selection and insertion.
+accessible field net/minecraft/client/gui/components/EditBox highlightPos I
+accessible field net/minecraft/client/gui/components/EditBox maxLength I

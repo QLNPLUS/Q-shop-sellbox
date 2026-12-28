@@ -14,6 +14,9 @@ Install the matching QShop mod alongside it.
 | `platforms/fabric-26.1.2` | 25 | `a1c1174a4ec11230d4acbad9101476ccc90da3fe` |
 | `platforms/fabric-26.{2,3,4}` | 25 | Native 26.x ports from `a1c1174a4ec11230d4acbad9101476ccc90da3fe` |
 | `platforms/neoforge-26.{2,3,4}` | 25 | Same settlement/menus as the new Fabric ports; native NeoForge registration and TOML from `4bc6afa71ce94c208edc65ad55f36fbcabdea064` |
+| `platforms/{fabric,neoforge}-1.21.{4,5,8}` | 21 | Sell Box `3fc218e` 1.21.1 sources with adapted persistence and pending-credit settlement |
+| `platforms/{fabric,neoforge}-1.21.{10,11}` | 21 | Adapted native 26.x sources from `3fc218e` |
+| `platforms/{fabric,neoforge}-26.4.1` | 25 | Native 26.4 sources from `3fc218e` |
 
 From each module directory, use its own wrapper and the exact QShop artifact
 for that loader:
@@ -32,8 +35,9 @@ See [native-26x](docs/native-26x.md) for exact 26.2–26.4 dependencies, stores 
 
 Append -Pqshop_jar=/absolute/path/to/matching-qshop.jar to the corresponding
 bash ./gradlew command. Use the corresponding JAVA_HOME and gradlew.bat on
-Windows. The newest platform modules target QShop 2.3.x; older modules keep
-their declared QShop compatibility. No release or publication workflow is
+Windows. For the twelve additional Fabric and NeoForge targets above, run
+`check build` with `-Pqshop_version=2.4.1` and the matching `-Pqshop_jar`.
+Earlier targets keep their declared QShop compatibility. No release or publication workflow is
 enabled on this integration branch.
 
 Fabric uses config/qshop_sellbox.json (not the Forge/NeoForge TOML) and the
