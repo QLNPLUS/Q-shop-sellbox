@@ -143,7 +143,7 @@ tasks.register('verifySightplaneSourceIsolation') {
         }
         if (fileTree('src/main/java').matching {
             include '**/*.java'
-        }.files.any { it.getText('UTF-8') =~ /\b(SellBoxSurface|SellBoxOwnerForm)\b/ }) {
+        }.files.any { it.getText('UTF-8') =~ /\b(SellBoxSurface|SellBoxOwnerForm|SellBoxWorkspace|SellBoxWorkspaceMount)\b/ }) {
             throw new GradleException('The inherited legacy source tree contains optional-presentation calls.')
         }
         logger.lifecycle('PASS: NeoForge 1.21.1 uses three exclusive overlay sources; inherited tree is clean.')

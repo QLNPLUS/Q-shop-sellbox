@@ -59,5 +59,10 @@
   "qshop_sellbox.market.original": "Original: %s (%s)",
   "qshop_sellbox.market.not_paused": "Cannot resume market %s: check the pause status and storage permissions.",
   "qshop_sellbox.market.acknowledged": "Market %s resumed. No wallet or inventory changes were made.",
-  "qshop_sellbox.market.refresh": "Quote changed. Sale paused; reopen to review."
+  "qshop_sellbox.market.refresh": "Quote changed. Sale paused; reopen to review.",
+  "qshop_sellbox.workspace.sale": "Items for sale",
+  "qshop_sellbox.workspace.command_hint": "Eligible items are settled when you close this menu.",
+  "qshop_sellbox.workspace.block_hint": "Sale conditions are controlled by the server. See Settings.",
+  "qshop_sellbox.workspace.notifications": "Notifications",
+  "qshop_sellbox.workspace.privacy": "Access"
 }

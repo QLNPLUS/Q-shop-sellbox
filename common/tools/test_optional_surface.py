@@ -19,7 +19,7 @@ def main():
             dest.write_text(body,encoding="utf-8"); return dest
         fixtures={
         "net/minecraft/client/gui/GuiGraphics.java": "package net.minecraft.client.gui; public final class GuiGraphics {}",
-        "net/minecraft/network/chat/Component.java": "package net.minecraft.network.chat; public final class Component {}",
+        "net/minecraft/network/chat/Component.java": "package net.minecraft.network.chat; public final class Component { public static Component translatable(String k){return new Component();} }",
         "net/minecraft/world/inventory/Slot.java": """package net.minecraft.world.inventory;
 public class Slot {public int x,y; public boolean active; public Slot(int x,int y){this.x=x;this.y=y;active=true;}
 public boolean isActive(){return active;}}""",
@@ -38,6 +38,7 @@ public class Main {
    for(int i=0;i<63;i++) menu.slots.add(new Slot(8+i%9*18,i<27?18+i/9*18:i<54?84+(i-27)/9*18:142));
    var stackRef=menu.slots.get(6);
    GuiGraphics g=new GuiGraphics();
+   check(SellBoxSurface.layout(960,540,false,20,20,9)==null); // UI1/unsupported host never mounts UI2
    if(args[0].equals("on")){
      var api=Class.forName("com.qshop.client.presentation.ShopUi");
      check(SellBoxSurface.enabled()); check(SellBoxSurface.metric("peerGap",30)==7);
@@ -67,7 +68,7 @@ public class Main {
 }"""}
         files=[write("stubs/"+k,v) for k,v in fixtures.items()]
         classes=tmp/"classes";classes.mkdir()
-        run(javac,"--release","17","-encoding","UTF-8","-d",classes,*files,src/"SellBoxSurface.java",src/"SellBoxOwnerForm.java",test)
+        run(javac,"--release","17","-encoding","UTF-8","-d",classes,*files,src/"SellBoxSurface.java",src/"SellBoxOwnerForm.java",src/"SellBoxWorkspace.java",test)
         run(java,"-cp",classes,"com.qshop.sellbox.client.SellBoxOwnerFormTest")
         run(java,"-cp",classes,"Main","absent")
         for kind in ["incompatible","on"]:

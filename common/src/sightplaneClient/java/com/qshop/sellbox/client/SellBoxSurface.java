@@ -19,6 +19,7 @@ public final class SellBoxSurface {
     public static final int HOVER = 1, SELECTED = 2, DISABLED = 4, FOCUSED = 8;
     private static final String API = "com.qshop.client.presentation.ShopUi";
     private static final Links LINKS = link();
+    private static final MethodHandle WORKSPACE = linkWorkspace();
     private static boolean incompatible;
     private SellBoxSurface() {}
 
@@ -44,6 +45,54 @@ public final class SellBoxSurface {
             return null;
         }
     }
+    private static MethodHandle linkWorkspace() {
+        try {
+            Class<?> api=Class.forName(API,false,SellBoxSurface.class.getClassLoader());
+            Class<?> i=int.class;
+            return MethodHandles.publicLookup().findStatic(api,"workspace",
+                    MethodType.methodType(int[].class,i,i,i,i,i,i,i,i,i,i,i,i));
+        } catch(ReflectiveOperationException|LinkageError|SecurityException absent) {return null;}
+    }
+    public static SellBoxWorkspace layout(int w,int h,boolean command,int claimWidth,int unitWidth,int lineHeight) {
+        if(WORKSPACE==null||!enabled())return null;
+        int p=metric("contentPadding",8),gutter=metric("paneGap",12),q=metric("peerGap",4),
+                section=metric("sectionGap",8),outer=metric("outerMargin",8);
+        try {
+            for(int compact=0;compact<3;compact++){
+                int pad=Math.max(1,p-compact*2),gap=Math.max(1,q-compact),
+                        paneGap=Math.max(2,gutter-compact*3), margin=Math.max(1,outer-compact);
+                int cap=Math.max(12,lineHeight+gap),hdr=Math.max(22,lineHeight+4)+2*pad;
+                int[] raw=(int[])WORKSPACE.invokeExact(w,h,1,9,3,18,hdr,cap,pad,paneGap,gap,margin);
+                if(raw!=null&&raw.length==24&&raw[0]==1&&!command){
+                    hdr=Math.max(12,lineHeight)+Math.max(16,lineHeight+4)+gap+2*pad;
+                    raw=(int[])WORKSPACE.invokeExact(w,h,1,9,3,18,hdr,cap,pad,paneGap,gap,margin);
+                }
+                var layout=SellBoxWorkspace.resolve(raw,w,h,command,pad,paneGap,gap,section,lineHeight,claimWidth,unitWidth);
+                if(layout!=null)return layout;
+            }
+            return null;
+        }catch(Throwable fault){failed(fault);return null;}
+    }
+
+    public static boolean panel(GuiGraphics g,SellBoxOwnerForm.Rect r) {
+        return draw(g,"panel",r.x(),r.y(),r.w(),r.h(),0);
+    }
+    public static boolean label(GuiGraphics g,Component value,SellBoxOwnerForm.Rect r,String role) {
+        return text(g,value,r.x(),r.y(),r.w(),r.h(),role,false,color(role.equals("description")?"description":"text",-1));
+    }
+    public static void header(GuiGraphics g,SellBoxWorkspace w,Component title) {
+        panel(g,w.header());label(g,title,w.title(),"heading");
+    }
+    public static void workspaceInventory(GuiGraphics g,AbstractContainerMenu menu,SellBoxWorkspace w,boolean command) {
+        panel(g,w.salePane());panel(g,w.playerPane());
+        label(g,Component.translatable("qshop_sellbox.workspace.sale"),w.saleCaption(),"heading");
+        label(g,Component.translatable("container.inventory"),w.playerCaption(),"heading");
+        if(w.saleNote()!=null)label(g,Component.translatable(command?"qshop_sellbox.workspace.command_hint"
+                :"qshop_sellbox.workspace.block_hint"),w.saleNote(),"description");
+        for(Slot slot:menu.slots)if(slot.isActive())
+            draw(g,"slot",w.root().x()+slot.x-1,w.root().y()+slot.y-1,18,18,0);
+    }
+
     private static boolean failed(Throwable cause) {
         // Do not mask VM errors, interruption, assertion errors or renderer defects.
         if (cause instanceof LinkageError) {
