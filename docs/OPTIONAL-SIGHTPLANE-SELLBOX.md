@@ -1,0 +1,41 @@
+# SellBox optional Sightplane presentation (experimental)
+
+Targets in this branch: **Forge 1.20.1** and **NeoForge 1.21.1**. The item-page and command-page slot map, owner validation, market quotes, transfer and settlement logic are unchanged. This is not a backport of the UI Library to other versions.
+
+## Activation
+
+Install the matching GUI-capable QShop and optional Sightplane UI Library on the **client**. The full Sightplane mod and its config editor are not required. QShop owns the shared client preference in `config/qshop-client.toml`:
+
+```toml
+[presentation]
+useSightplaneUi = false  # true (default): use the compatible installed library
+```
+
+An older QShop with no presentation API, a missing/unsupported library, or a disabled preference uses the original screens. There are no extra required mod dependencies or UI resource packs and no server-side UI setting. Close and reopen the screen when comparing preferences; stop Minecraft before installing or removing jars.
+
+## What changes
+
+| Entry | Themed presentation | Authoritative behavior retained |
+|---|---|---|
+| Right-click a placed Sell Box, Items tab | Bordered panel, translated captions, two tab faces and 63 slot frames | Real SellBox menu handles all 27 Sell Box + 27 inventory + 9 hotbar slots, tooltips, mouse pick/shift transfer and native inventory keys. |
+| Right-click a placed Sell Box, Settings tab | Heading, owner head/name/status, claim button, equal-width mode buttons, interval field/unit, and three checkboxes | Same block, claim request and once-on-close settings handler. The input is the native numeric EditBox. Keyboard-focusable controls use the same callbacks as clicks; narration includes checked/selected state. No hidden slots receive form clicks or drags. |
+| `/sellbox` | Bordered temporary-sale panel, labels, native slot frames | Still a **temporary** menu without owner/settings tabs. The server retains sole control of close-and-settle, rejects stale quotes, and decides what to return. |
+
+### Derived layout rules
+
+- A sale slot frame is anchored at the real slot's GUI position, one unit outside its 16×16 native item area. Do not shift menu slots or duplicate inventories to meet a style target.
+- The slot-free owner form takes its padding, separation between groups and gap between peer controls from UI Lib. Plain form rows have no additional tinted rectangle. Peer mode controls use equal widths; a rounding pixel goes to the gap. The numeric field and unit button have different roles: reserve space for the widest localized unit so changing it never moves the field. On short viewports reduce whitespace before shrinking controls. User F8 nudges are relative to the semantic layout.
+- The native edit field draws its real selection, cursor and digits; the library draws its frame. Rendering, mouse hit tests, focus outlines and narrated actions all share the same rectangles. The player's head is an actual skin, not a new generic icon. No new theme or parallel font renderer was introduced.
+
+## Verification
+
+Run from the repo root with JDK 17+ and Python 3: `python common/tools/test_optional_surface.py`. It compiles the **production** optional shim against minimal ABI fixtures (absent QShop presentation class, incompatible method set, and live enable/disable). It checks all 63 frame coordinates and skip-inactive behavior; these are not simulated market transactions. A second suite checks 640 owner-layout combinations across localized label widths, GUI scales and constrained heights.
+
+Build each target with the matching QShop artifact as described in its Gradle file; `build smokeTest` also exercises the pre-existing credit, market, interval and item-data tests. For a real release, test both loaders with and without the library, and with the shared preference disabled. Use disposable worlds:
+
+1. Open `/sellbox`; transfer one known-priced item in, close once, measure inventory and actual wallet before/after, reconnect and verify no repeat settlement. Check rejected/unsellable items return under the existing server policy; rendering is not evidence of payment.
+2. Place `qshop_sellbox:sell_box`, open both tabs, move a stack into and back out of the true block slot. Switch modes, enter a valid interval with the keyboard, cycle units, and change the three preferences. Reopen and check server-synced settings. Test claim/owner-only behavior with an unauthorized second player.
+3. Inspect English/Chinese, keyboard/narrator, multiple GUI scales and a narrow window. Open old/new views independently. Test dedicated server **without any client-only UI mod**.
+4. Compare the published hashes of the candidate JARs to those used in actual client testing. No release or upload is part of this branch.
+
+A passed build/fixture alone is not a screen capture or a real transaction receipt.

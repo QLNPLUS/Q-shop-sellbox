@@ -113,3 +113,6 @@ publishing {
 }
 
 apply from: '../../common/gradle/sellbox-shared.gradle'
+
+// Optional presentation source. Only loaders with a supported native UI Lib ABI include it.
+sourceSets.main.java.srcDir(file('../../common/src/sightplaneClient/java'))
