@@ -36,6 +36,6 @@ public static class Logger {public void warn(String message,Throwable e){System.
             p=td/rel;p.parent.mkdir(parents=True,exist_ok=True);p.write_text(body,encoding="utf8");files.append(str(p))
         out=td/"out";out.mkdir()
         subprocess.run([javac,"--release","17","-encoding","UTF-8","-d",str(out),*files,str(geometry),str(binder),
-                        *[str(src/x) for x in ("SellBoxWorkspace.java","SellBoxWorkspaceMount.java","SellBoxOwnerForm.java")],str(test)],check=True)
+                        *[str(src/x) for x in ("SellBoxWorkspace.java","SellBoxWorkspaceMount.java","SellBoxSettingsLayout.java","SellBoxOwnerForm.java")],str(test)],check=True)
         subprocess.run([java,"-cp",str(out),"com.qshop.sellbox.client.SellBoxWorkspaceProof"],check=True)
 if __name__=="__main__":main()

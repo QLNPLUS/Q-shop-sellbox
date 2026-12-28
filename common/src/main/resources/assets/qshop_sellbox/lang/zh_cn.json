@@ -61,8 +61,14 @@
   "qshop_sellbox.market.acknowledged": "市场 %s 已恢复，钱包和库存均未改动。",
   "qshop_sellbox.market.refresh": "报价已变，本次不出售。请重新打开界面确认。",
   "qshop_sellbox.workspace.sale": "待售物品",
-  "qshop_sellbox.workspace.command_hint": "关闭界面时，由服务端结算可出售物品。",
-  "qshop_sellbox.workspace.block_hint": "出售条件以服务端为准，可在设置中查看。",
   "qshop_sellbox.workspace.notifications": "通知",
-  "qshop_sellbox.workspace.privacy": "访问权限"
+  "qshop_sellbox.workspace.privacy": "访问权限",
+  "qshop_sellbox.workspace.sale_rules": "出售规则",
+  "qshop_sellbox.workspace.editable": "你可以修改这些设置。",
+  "qshop_sellbox.workspace.read_only": "只读：仅箱主或管理员可编辑。",
+  "qshop_sellbox.workspace.access_note": "启用后仅箱主可打开此箱。",
+  "qshop_sellbox.workspace.interval_note": "服务端按设定的间隔尝试出售。",
+  "qshop_sellbox.workspace.close_note": "关闭售货箱界面后安排出售。",
+  "qshop_sellbox.workspace.trigger_note": "红石信号会暂停定时出售。",
+  "qshop_sellbox.workspace.notify_note": "显示出售结果提示。"
 }

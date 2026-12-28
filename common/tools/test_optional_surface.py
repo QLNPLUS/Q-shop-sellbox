@@ -68,7 +68,7 @@ public class Main {
 }"""}
         files=[write("stubs/"+k,v) for k,v in fixtures.items()]
         classes=tmp/"classes";classes.mkdir()
-        run(javac,"--release","17","-encoding","UTF-8","-d",classes,*files,src/"SellBoxSurface.java",src/"SellBoxOwnerForm.java",src/"SellBoxWorkspace.java",test)
+        run(javac,"--release","17","-encoding","UTF-8","-d",classes,*files,src/"SellBoxSurface.java",src/"SellBoxOwnerForm.java",src/"SellBoxWorkspace.java",src/"SellBoxSettingsLayout.java",test)
         run(java,"-cp",classes,"com.qshop.sellbox.client.SellBoxOwnerFormTest")
         run(java,"-cp",classes,"Main","absent")
         for kind in ["incompatible","on"]:

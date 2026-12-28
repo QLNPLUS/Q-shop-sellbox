@@ -57,17 +57,18 @@ public final class SellBoxSurface {
         if(WORKSPACE==null||!enabled())return null;
         int p=metric("contentPadding",8),gutter=metric("paneGap",12),q=metric("peerGap",4),
                 section=metric("sectionGap",8),outer=metric("outerMargin",8);
+        int head=metric("heading",lineHeight),body=metric("body",lineHeight),control=Math.max(16,metric("controlHeight",2*body+6));
         try {
             for(int compact=0;compact<3;compact++){
                 int pad=Math.max(1,p-compact*2),gap=Math.max(1,q-compact),
                         paneGap=Math.max(2,gutter-compact*3), margin=Math.max(1,outer-compact);
-                int cap=Math.max(12,lineHeight+gap),hdr=Math.max(22,lineHeight+4)+2*pad;
+                int cap=Math.max(12,head+gap),hdr=Math.max(control,head+4)+2*pad;
                 int[] raw=(int[])WORKSPACE.invokeExact(w,h,1,9,3,18,hdr,cap,pad,paneGap,gap,margin);
                 if(raw!=null&&raw.length==24&&raw[0]==1&&!command){
-                    hdr=Math.max(12,lineHeight)+Math.max(16,lineHeight+4)+gap+2*pad;
+                    hdr=Math.max(12,head)+Math.max(control,lineHeight+4)+gap+2*pad;
                     raw=(int[])WORKSPACE.invokeExact(w,h,1,9,3,18,hdr,cap,pad,paneGap,gap,margin);
                 }
-                var layout=SellBoxWorkspace.resolve(raw,w,h,command,pad,paneGap,gap,section,lineHeight,claimWidth,unitWidth);
+                var layout=SellBoxWorkspace.resolve(raw,w,h,command,pad,paneGap,gap,section,margin,lineHeight,head,body,control,metric("lineHeight",13),claimWidth,unitWidth);
                 if(layout!=null)return layout;
             }
             return null;
@@ -87,8 +88,6 @@ public final class SellBoxSurface {
         panel(g,w.salePane());panel(g,w.playerPane());
         label(g,Component.translatable("qshop_sellbox.workspace.sale"),w.saleCaption(),"heading");
         label(g,Component.translatable("container.inventory"),w.playerCaption(),"heading");
-        if(w.saleNote()!=null)label(g,Component.translatable(command?"qshop_sellbox.workspace.command_hint"
-                :"qshop_sellbox.workspace.block_hint"),w.saleNote(),"description");
         for(Slot slot:menu.slots)if(slot.isActive())
             draw(g,"slot",w.root().x()+slot.x-1,w.root().y()+slot.y-1,18,18,0);
     }

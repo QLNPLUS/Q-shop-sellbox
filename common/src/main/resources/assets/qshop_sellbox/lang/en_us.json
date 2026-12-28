@@ -61,8 +61,14 @@
   "qshop_sellbox.market.acknowledged": "Market %s resumed. No wallet or inventory changes were made.",
   "qshop_sellbox.market.refresh": "Quote changed. Sale paused; reopen to review.",
   "qshop_sellbox.workspace.sale": "Items for sale",
-  "qshop_sellbox.workspace.command_hint": "Eligible items are settled when you close this menu.",
-  "qshop_sellbox.workspace.block_hint": "Sale conditions are controlled by the server. See Settings.",
   "qshop_sellbox.workspace.notifications": "Notifications",
-  "qshop_sellbox.workspace.privacy": "Access"
+  "qshop_sellbox.workspace.privacy": "Access",
+  "qshop_sellbox.workspace.sale_rules": "Sale rules",
+  "qshop_sellbox.workspace.editable": "You can edit these settings.",
+  "qshop_sellbox.workspace.read_only": "Read-only: owner or operator.",
+  "qshop_sellbox.workspace.access_note": "Restricts opening to the owner.",
+  "qshop_sellbox.workspace.interval_note": "Server attempts sales on the configured interval.",
+  "qshop_sellbox.workspace.close_note": "Closing the box schedules a sale.",
+  "qshop_sellbox.workspace.trigger_note": "Redstone pauses scheduled sales.",
+  "qshop_sellbox.workspace.notify_note": "Show sale result messages."
 }
