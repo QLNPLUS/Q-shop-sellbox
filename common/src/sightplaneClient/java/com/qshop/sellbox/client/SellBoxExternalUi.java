@@ -5,12 +5,13 @@ import java.lang.invoke.MethodHandles;
 import java.lang.invoke.MethodType;
 import java.util.function.Consumer;
 import java.util.function.Function;
+import java.util.function.Predicate;
 
 /** Optional client-only host API. Failure to bind the complete matching modal ABI
  * leaves the existing independent themed/native screens fully functional. */
 public final class SellBoxExternalUi {
     private record Api(MethodHandle register,MethodHandle registerModal,MethodHandle requestItems,MethodHandle originalFor,
-                       MethodHandle presentationSwitch,MethodHandle settingsOpen,MethodHandle activeModal,
+                       MethodHandle retention,MethodHandle presentationSwitch,MethodHandle settingsOpen,MethodHandle activeModal,
                        MethodHandle push,MethodHandle pop){}
     private static final System.Logger LOG=System.getLogger("qshop_sellbox.host");
     private static final Api API=bind();
@@ -21,11 +22,12 @@ public final class SellBoxExternalUi {
         try{
             Class<?> c=Class.forName("dev.coverstep.ExternalContainerUi",false,SellBoxExternalUi.class.getClassLoader());
             var l=MethodHandles.publicLookup();
-            if((int)l.findStatic(c,"abiVersion",MethodType.methodType(int.class)).invokeExact()!=1)return null;
+            if((int)l.findStatic(c,"abiVersion",MethodType.methodType(int.class)).invokeExact()!=2)return null; // ABI1 rechecked stock coordinates after projection; never opt into it.
             return new Api(l.findStatic(c,"register",MethodType.methodType(boolean.class,Class.class,Class.class,Function.class,Consumer.class,Consumer.class)),
                     l.findStatic(c,"registerModal",MethodType.methodType(boolean.class,Class.class,Function.class,Consumer.class,Function.class)),
                     l.findStatic(c,"requestItems",MethodType.methodType(boolean.class,Object.class)),
                     l.findStatic(c,"originalFor",MethodType.methodType(Object.class,Object.class)),
+                    l.findStatic(c,"registerRetention",MethodType.methodType(boolean.class,Class.class,Predicate.class)),
                     l.findStatic(c,"presentationSwitch",MethodType.methodType(boolean.class,Object.class)),
                     l.findStatic(c,"isSettingsOpen",MethodType.methodType(boolean.class,Object.class)),
                     l.findStatic(c,"activeModalScreen",MethodType.methodType(Object.class,Object.class)),
@@ -43,10 +45,11 @@ public final class SellBoxExternalUi {
     }
     private static boolean registerOne(Class<?> screen,Class<?> menu,Function<Object,int[]> describe,
               Consumer<Object> settings,Consumer<Object> beforeClose,
-              Function<Object,Boolean> begin,Consumer<Object> end,Function<Object,String[]> labels){
+              Function<Object,Boolean> begin,Consumer<Object> end,Function<Object,String[]> labels,Predicate<Object> retain){
         try{
             if(!(boolean)API.register.invokeExact(screen,menu,describe,settings,beforeClose))return false;
-            return settings==null||(boolean)API.registerModal.invokeExact(screen,begin,end,labels);
+            if(settings!=null&&!(boolean)API.registerModal.invokeExact(screen,begin,end,labels))return false;
+            return (boolean)API.retention.invokeExact(screen,retain);
         }catch(Throwable e){return fault(e);}
     }
     public static void register(){
@@ -57,10 +60,10 @@ public final class SellBoxExternalUi {
                 o->((com.qshop.sellbox.SellBoxScreen)o).beforeHostRealClose(),
                 o->((com.qshop.sellbox.SellBoxScreen)o).beginHostModal(),
                 o->((com.qshop.sellbox.SellBoxScreen)o).endHostModal(),
-                o->new String[0]);
+                o->new String[0],o->((com.qshop.sellbox.SellBoxScreen)o).hostRetainsItems());
         boolean command=registerOne(com.qshop.sellbox.SellBoxCommandScreen.class,com.qshop.sellbox.SellBoxCommandMenu.class,
                 o->((com.qshop.sellbox.SellBoxCommandScreen)o).hostItemsDescriptor(),
-                null,null,null,null,o->new String[0]);
+                null,null,null,null,o->new String[0],o->((com.qshop.sellbox.SellBoxCommandScreen)o).hostRetainsItems());
         registered=block&&command;
     }
     public static Object originalFor(Object current){

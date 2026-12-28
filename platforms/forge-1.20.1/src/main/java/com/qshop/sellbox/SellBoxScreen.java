@@ -218,27 +218,41 @@ public final class SellBoxScreen extends AbstractContainerScreen<SellBoxMenu> {
     }
 
     static int[] hostSlots(AbstractContainerMenu menu){
+        return verifyHostRoles(menu,true)?SellBoxHostTopology.small():null;
+    }
+    /** Strict stock coordinates belong only to admission, not to the live
+     * Host lease. The host retains exact Slot refs/actual coordinate proof. */
+    static boolean verifyHostRoles(AbstractContainerMenu menu,boolean stock){
         Minecraft mc=Minecraft.getInstance();
-        if(mc.player==null||mc.player.containerMenu!=menu||!menu.getCarried().isEmpty()||menu.slots.size()!=63||
-                menu.slots.get(0).getClass()!=SlotItemHandler.class)return null;
+        if(mc.player==null||mc.player.containerMenu!=menu||stock&&!menu.getCarried().isEmpty()||menu.slots.size()!=63||
+                menu.slots.get(0).getClass()!=SlotItemHandler.class)return false;
         var handler=((SlotItemHandler)menu.slots.get(0)).getItemHandler();
         for(int i=0;i<63;i++){
-            Slot slot=menu.slots.get(i);if(slot.index!=i)return null;
+            Slot slot=menu.slots.get(i);if(slot.index!=i)return false;
             if(i<27){
                 if(slot.getClass()!=SlotItemHandler.class||((SlotItemHandler)slot).getItemHandler()!=handler||
-                        slot.getContainerSlot()!=i||slot.x!=8+(i%9)*18||slot.y!=18+(i/9)*18)return null;
+                        slot.getContainerSlot()!=i||stock&&(slot.x!=8+(i%9)*18||slot.y!=18+(i/9)*18))return false;
             }else{
                 int n=i-27,local=n<27?n+9:n-27,y=n<27?84+(n/9)*18:142;
                 if(slot.getClass()!=Slot.class||slot.container!=mc.player.getInventory()||slot.getContainerSlot()!=local||
-                        slot.x!=8+(n%9)*18||slot.y!=y)return null;
+                        stock&&(slot.x!=8+(n%9)*18||slot.y!=y))return false;
             }
         }
-        return SellBoxHostTopology.small();
+        return true;
     }
     public int[] hostItemsDescriptor(){
         if(!SellBoxExternalUi.available()||!SellBoxSurface.enabled()||hostedModal||tab!=0||workspace!=null||
                 mount.hasLease()||mount.poisoned()||isQuickCrafting)return null;
         return hostSlots(menu);
+    }
+    public boolean hostRetainsItems(){
+        Minecraft mc=Minecraft.getInstance();
+        if(!SellBoxExternalUi.available()||!SellBoxSurface.enabled()||mc.player==null||mc.player.containerMenu!=menu||
+                SellBoxExternalUi.originalFor(mc.screen)!=this||mount.hasLease()||mount.poisoned())return false;
+        boolean modal=SellBoxExternalUi.settingsOpen(this);
+        if(modal){if(!hostedModal||tab!=1||workspace==null||!workspace.modal()||workspace.coordinates().length!=0)return false;}
+        else if(hostedModal||tab!=0||workspace!=null)return false;
+        return verifyHostRoles(menu,false);
     }
     public boolean beginHostModal(){
         Minecraft mc=Minecraft.getInstance();

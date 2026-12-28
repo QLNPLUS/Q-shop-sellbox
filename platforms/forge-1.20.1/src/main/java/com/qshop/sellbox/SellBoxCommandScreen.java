@@ -29,6 +29,12 @@ public final class SellBoxCommandScreen extends AbstractContainerScreen<SellBoxC
         if(!SellBoxExternalUi.available()||!SellBoxSurface.enabled()||workspace!=null||mount.hasLease()||mount.poisoned()||isQuickCrafting)return null;
         return SellBoxScreen.hostSlots(menu);
     }
+    public boolean hostRetainsItems(){
+        var mc=net.minecraft.client.Minecraft.getInstance();
+        return SellBoxExternalUi.available()&&SellBoxSurface.enabled()&&workspace==null&&!mount.hasLease()&&!mount.poisoned()&&
+                mc.player!=null&&mc.player.containerMenu==menu&&SellBoxExternalUi.originalFor(mc.screen)==this&&
+                SellBoxScreen.verifyHostRoles(menu,false);
+    }
     @Override
     protected void init(){
         densitySignature=SellBoxSurface.densitySignature();
