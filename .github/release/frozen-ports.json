@@ -1,0 +1,490 @@
+{
+  "repository": "QLNPLUS/Q-shop-sellbox",
+  "project": 1664977,
+  "slug": "q-shop-addon-sellbox",
+  "branch": "ops/sellbox-2.2.0-beta.1-ports-20261228",
+  "review_environment": null,
+  "attempt": "cf-1664977-ports-20261228-first-attempt",
+  "files": [
+    {
+      "tag": "v2.2.0-beta.1-fabric-26.4.1",
+      "source": "2fba467fb588c57724470a6415b74baa1502d513",
+      "target": "fabric-26.4.1",
+      "filename": "qshop-sellbox-fabric-26.4.1-2.2.0-beta.1.jar",
+      "sha256": "ea42127213ccee382e0dd6afadecf7db63ed0d1dd606481d920e73c7f6ac7e7b",
+      "size": 200103,
+      "release": 500752237,
+      "asset": 958011644,
+      "version_ids": [
+        17636,
+        7499,
+        14454,
+        9638,
+        9639
+      ],
+      "meta": {
+        "changelog": "Sell Box 2.2.0-beta.1 · 26.4.1 fabric\n\nOpt-in per-item markets; unbound items keep their normal rules. Tested with matching QShop 2.4.1 in an isolated dedicated server: sale across two pricing tiers, exact wallet credit, unsold-item retention and a cold restart. Requires matching Fabric API. Replace the old Sell Box JAR on both sides. Back up worlds, wallets and configuration first. Client screens were not tested in this port matrix.\n\n2.2 新增可选的逐物品动态市场，默认不启用；已在匹配的 QShop 2.4.1 真实专服验证分档成交、实际余额、拒收物品和重启持久化。请选择对应加载器和游戏版本，先备份存档和钱包，不要和旧 Sell Box 并装。",
+        "changelogType": "markdown",
+        "displayName": "qshop-sellbox-fabric-26.4.1-2.2.0-beta.1",
+        "releaseType": "beta",
+        "gameVersions": [
+          "26.4.1",
+          "Fabric",
+          "Java 25",
+          "Client",
+          "Server"
+        ],
+        "relations": {
+          "projects": [
+            {
+              "projectId": 1654563,
+              "type": "requiredDependency"
+            },
+            {
+              "projectId": 306612,
+              "type": "requiredDependency"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "tag": "v2.2.0-beta.1-neoforge-26.4.1",
+      "source": "2fba467fb588c57724470a6415b74baa1502d513",
+      "target": "neoforge-26.4.1",
+      "filename": "qshop-sellbox-neoforge-26.4.1-2.2.0-beta.1.jar",
+      "sha256": "e1e7b864ab7e0003779151d4230535231566c5481154492755197d43a1071c05",
+      "size": 197896,
+      "release": 500752351,
+      "asset": 958012150,
+      "version_ids": [
+        17636,
+        10150,
+        14454,
+        9638,
+        9639
+      ],
+      "meta": {
+        "changelog": "Sell Box 2.2.0-beta.1 · 26.4.1 neoforge\n\nOpt-in per-item markets; unbound items keep their normal rules. Tested with matching QShop 2.4.1 in an isolated dedicated server: sale across two pricing tiers, exact wallet credit, unsold-item retention and a cold restart. Replace the old Sell Box JAR on both sides. Back up worlds, wallets and configuration first. Client screens were not tested in this port matrix.\n\n2.2 新增可选的逐物品动态市场，默认不启用；已在匹配的 QShop 2.4.1 真实专服验证分档成交、实际余额、拒收物品和重启持久化。请选择对应加载器和游戏版本，先备份存档和钱包，不要和旧 Sell Box 并装。",
+        "changelogType": "markdown",
+        "displayName": "qshop-sellbox-neoforge-26.4.1-2.2.0-beta.1",
+        "releaseType": "beta",
+        "gameVersions": [
+          "26.4.1",
+          "NeoForge",
+          "Java 25",
+          "Client",
+          "Server"
+        ],
+        "relations": {
+          "projects": [
+            {
+              "projectId": 1654563,
+              "type": "requiredDependency"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "tag": "v2.2.0-beta.1-fabric-1.21.11",
+      "source": "2fba467fb588c57724470a6415b74baa1502d513",
+      "target": "fabric-1.21.11",
+      "filename": "qshop-sellbox-fabric-1.21.11-2.2.0-beta.1.jar",
+      "sha256": "d79f4d8fcb8231489a30fab3e3776d6d649f966fb321ace0182fb4d0e388c74c",
+      "size": 200232,
+      "release": 500752453,
+      "asset": 958012607,
+      "version_ids": [
+        14406,
+        7499,
+        11135,
+        9638,
+        9639
+      ],
+      "meta": {
+        "changelog": "Sell Box 2.2.0-beta.1 · 1.21.11 fabric\n\nOpt-in per-item markets; unbound items keep their normal rules. Tested with matching QShop 2.4.1 in an isolated dedicated server: sale across two pricing tiers, exact wallet credit, unsold-item retention and a cold restart. Requires matching Fabric API. Replace the old Sell Box JAR on both sides. Back up worlds, wallets and configuration first. Client screens were not tested in this port matrix.\n\n2.2 新增可选的逐物品动态市场，默认不启用；已在匹配的 QShop 2.4.1 真实专服验证分档成交、实际余额、拒收物品和重启持久化。请选择对应加载器和游戏版本，先备份存档和钱包，不要和旧 Sell Box 并装。",
+        "changelogType": "markdown",
+        "displayName": "qshop-sellbox-fabric-1.21.11-2.2.0-beta.1",
+        "releaseType": "beta",
+        "gameVersions": [
+          "1.21.11",
+          "Fabric",
+          "Java 21",
+          "Client",
+          "Server"
+        ],
+        "relations": {
+          "projects": [
+            {
+              "projectId": 1654563,
+              "type": "requiredDependency"
+            },
+            {
+              "projectId": 306612,
+              "type": "requiredDependency"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "tag": "v2.2.0-beta.1-neoforge-1.21.11",
+      "source": "2fba467fb588c57724470a6415b74baa1502d513",
+      "target": "neoforge-1.21.11",
+      "filename": "qshop-sellbox-neoforge-1.21.11-2.2.0-beta.1.jar",
+      "sha256": "57ed127bc59250c68b5eed77356e1d2e7e1c9a6361614a6d0af51cd00eca04a5",
+      "size": 197466,
+      "release": 500752600,
+      "asset": 958013274,
+      "version_ids": [
+        14406,
+        10150,
+        11135,
+        9638,
+        9639
+      ],
+      "meta": {
+        "changelog": "Sell Box 2.2.0-beta.1 · 1.21.11 neoforge\n\nOpt-in per-item markets; unbound items keep their normal rules. Tested with matching QShop 2.4.1 in an isolated dedicated server: sale across two pricing tiers, exact wallet credit, unsold-item retention and a cold restart. Replace the old Sell Box JAR on both sides. Back up worlds, wallets and configuration first. Client screens were not tested in this port matrix.\n\n2.2 新增可选的逐物品动态市场，默认不启用；已在匹配的 QShop 2.4.1 真实专服验证分档成交、实际余额、拒收物品和重启持久化。请选择对应加载器和游戏版本，先备份存档和钱包，不要和旧 Sell Box 并装。",
+        "changelogType": "markdown",
+        "displayName": "qshop-sellbox-neoforge-1.21.11-2.2.0-beta.1",
+        "releaseType": "beta",
+        "gameVersions": [
+          "1.21.11",
+          "NeoForge",
+          "Java 21",
+          "Client",
+          "Server"
+        ],
+        "relations": {
+          "projects": [
+            {
+              "projectId": 1654563,
+              "type": "requiredDependency"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "tag": "v2.2.0-beta.1-fabric-1.21.10",
+      "source": "2fba467fb588c57724470a6415b74baa1502d513",
+      "target": "fabric-1.21.10",
+      "filename": "qshop-sellbox-fabric-1.21.10-2.2.0-beta.1.jar",
+      "sha256": "3a1ea0fe59e70dc5cf1e11c7a7d76031f1345d8bf7076e936a5d061252b661a7",
+      "size": 200080,
+      "release": 500752766,
+      "asset": 958013812,
+      "version_ids": [
+        13964,
+        7499,
+        11135,
+        9638,
+        9639
+      ],
+      "meta": {
+        "changelog": "Sell Box 2.2.0-beta.1 · 1.21.10 fabric\n\nOpt-in per-item markets; unbound items keep their normal rules. Tested with matching QShop 2.4.1 in an isolated dedicated server: sale across two pricing tiers, exact wallet credit, unsold-item retention and a cold restart. Requires matching Fabric API. Replace the old Sell Box JAR on both sides. Back up worlds, wallets and configuration first. Client screens were not tested in this port matrix.\n\n2.2 新增可选的逐物品动态市场，默认不启用；已在匹配的 QShop 2.4.1 真实专服验证分档成交、实际余额、拒收物品和重启持久化。请选择对应加载器和游戏版本，先备份存档和钱包，不要和旧 Sell Box 并装。",
+        "changelogType": "markdown",
+        "displayName": "qshop-sellbox-fabric-1.21.10-2.2.0-beta.1",
+        "releaseType": "beta",
+        "gameVersions": [
+          "1.21.10",
+          "Fabric",
+          "Java 21",
+          "Client",
+          "Server"
+        ],
+        "relations": {
+          "projects": [
+            {
+              "projectId": 1654563,
+              "type": "requiredDependency"
+            },
+            {
+              "projectId": 306612,
+              "type": "requiredDependency"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "tag": "v2.2.0-beta.1-neoforge-1.21.10",
+      "source": "2fba467fb588c57724470a6415b74baa1502d513",
+      "target": "neoforge-1.21.10",
+      "filename": "qshop-sellbox-neoforge-1.21.10-2.2.0-beta.1.jar",
+      "sha256": "d41e0859e010e2372e032703ff9b085b3a2b5ad72ce38cb9870eefa556bbeddd",
+      "size": 197277,
+      "release": 500752873,
+      "asset": 958014227,
+      "version_ids": [
+        13964,
+        10150,
+        11135,
+        9638,
+        9639
+      ],
+      "meta": {
+        "changelog": "Sell Box 2.2.0-beta.1 · 1.21.10 neoforge\n\nOpt-in per-item markets; unbound items keep their normal rules. Tested with matching QShop 2.4.1 in an isolated dedicated server: sale across two pricing tiers, exact wallet credit, unsold-item retention and a cold restart. Replace the old Sell Box JAR on both sides. Back up worlds, wallets and configuration first. Client screens were not tested in this port matrix.\n\n2.2 新增可选的逐物品动态市场，默认不启用；已在匹配的 QShop 2.4.1 真实专服验证分档成交、实际余额、拒收物品和重启持久化。请选择对应加载器和游戏版本，先备份存档和钱包，不要和旧 Sell Box 并装。",
+        "changelogType": "markdown",
+        "displayName": "qshop-sellbox-neoforge-1.21.10-2.2.0-beta.1",
+        "releaseType": "beta",
+        "gameVersions": [
+          "1.21.10",
+          "NeoForge",
+          "Java 21",
+          "Client",
+          "Server"
+        ],
+        "relations": {
+          "projects": [
+            {
+              "projectId": 1654563,
+              "type": "requiredDependency"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "tag": "v2.2.0-beta.1-fabric-1.21.8",
+      "source": "2fba467fb588c57724470a6415b74baa1502d513",
+      "target": "fabric-1.21.8",
+      "filename": "qshop-sellbox-fabric-1.21.8-2.2.0-beta.1.jar",
+      "sha256": "b085b74174722fc4249f550235f6f333708d7aaa097e7fbd19c7b5b7c6e4a028",
+      "size": 191387,
+      "release": 500753006,
+      "asset": 958014773,
+      "version_ids": [
+        13620,
+        7499,
+        11135,
+        9638,
+        9639
+      ],
+      "meta": {
+        "changelog": "Sell Box 2.2.0-beta.1 · 1.21.8 fabric\n\nOpt-in per-item markets; unbound items keep their normal rules. Tested with matching QShop 2.4.1 in an isolated dedicated server: sale across two pricing tiers, exact wallet credit, unsold-item retention and a cold restart. Requires matching Fabric API. Replace the old Sell Box JAR on both sides. Back up worlds, wallets and configuration first. Client screens were not tested in this port matrix.\n\n2.2 新增可选的逐物品动态市场，默认不启用；已在匹配的 QShop 2.4.1 真实专服验证分档成交、实际余额、拒收物品和重启持久化。请选择对应加载器和游戏版本，先备份存档和钱包，不要和旧 Sell Box 并装。",
+        "changelogType": "markdown",
+        "displayName": "qshop-sellbox-fabric-1.21.8-2.2.0-beta.1",
+        "releaseType": "beta",
+        "gameVersions": [
+          "1.21.8",
+          "Fabric",
+          "Java 21",
+          "Client",
+          "Server"
+        ],
+        "relations": {
+          "projects": [
+            {
+              "projectId": 1654563,
+              "type": "requiredDependency"
+            },
+            {
+              "projectId": 306612,
+              "type": "requiredDependency"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "tag": "v2.2.0-beta.1-neoforge-1.21.8",
+      "source": "2fba467fb588c57724470a6415b74baa1502d513",
+      "target": "neoforge-1.21.8",
+      "filename": "qshop-sellbox-neoforge-1.21.8-2.2.0-beta.1.jar",
+      "sha256": "59100416da224da7acab37465c74d97c4c435fe2d72cb00ad2757bf8adac571d",
+      "size": 191993,
+      "release": 500753130,
+      "asset": 958015324,
+      "version_ids": [
+        13620,
+        10150,
+        11135,
+        9638,
+        9639
+      ],
+      "meta": {
+        "changelog": "Sell Box 2.2.0-beta.1 · 1.21.8 neoforge\n\nOpt-in per-item markets; unbound items keep their normal rules. Tested with matching QShop 2.4.1 in an isolated dedicated server: sale across two pricing tiers, exact wallet credit, unsold-item retention and a cold restart. Replace the old Sell Box JAR on both sides. Back up worlds, wallets and configuration first. Client screens were not tested in this port matrix.\n\n2.2 新增可选的逐物品动态市场，默认不启用；已在匹配的 QShop 2.4.1 真实专服验证分档成交、实际余额、拒收物品和重启持久化。请选择对应加载器和游戏版本，先备份存档和钱包，不要和旧 Sell Box 并装。",
+        "changelogType": "markdown",
+        "displayName": "qshop-sellbox-neoforge-1.21.8-2.2.0-beta.1",
+        "releaseType": "beta",
+        "gameVersions": [
+          "1.21.8",
+          "NeoForge",
+          "Java 21",
+          "Client",
+          "Server"
+        ],
+        "relations": {
+          "projects": [
+            {
+              "projectId": 1654563,
+              "type": "requiredDependency"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "tag": "v2.2.0-beta.1-fabric-1.21.5",
+      "source": "2fba467fb588c57724470a6415b74baa1502d513",
+      "target": "fabric-1.21.5",
+      "filename": "qshop-sellbox-fabric-1.21.5-2.2.0-beta.1.jar",
+      "sha256": "e1ea3f038dea78aebbb82ce4845fb9a75f072f0a4a97aa181d477fd48e4c67d7",
+      "size": 192781,
+      "release": 500753274,
+      "asset": 958015879,
+      "version_ids": [
+        12934,
+        7499,
+        11135,
+        9638,
+        9639
+      ],
+      "meta": {
+        "changelog": "Sell Box 2.2.0-beta.1 · 1.21.5 fabric\n\nOpt-in per-item markets; unbound items keep their normal rules. Tested with matching QShop 2.4.1 in an isolated dedicated server: sale across two pricing tiers, exact wallet credit, unsold-item retention and a cold restart. Requires matching Fabric API. Replace the old Sell Box JAR on both sides. Back up worlds, wallets and configuration first. Client screens were not tested in this port matrix.\n\n2.2 新增可选的逐物品动态市场，默认不启用；已在匹配的 QShop 2.4.1 真实专服验证分档成交、实际余额、拒收物品和重启持久化。请选择对应加载器和游戏版本，先备份存档和钱包，不要和旧 Sell Box 并装。",
+        "changelogType": "markdown",
+        "displayName": "qshop-sellbox-fabric-1.21.5-2.2.0-beta.1",
+        "releaseType": "beta",
+        "gameVersions": [
+          "1.21.5",
+          "Fabric",
+          "Java 21",
+          "Client",
+          "Server"
+        ],
+        "relations": {
+          "projects": [
+            {
+              "projectId": 1654563,
+              "type": "requiredDependency"
+            },
+            {
+              "projectId": 306612,
+              "type": "requiredDependency"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "tag": "v2.2.0-beta.1-neoforge-1.21.5",
+      "source": "2fba467fb588c57724470a6415b74baa1502d513",
+      "target": "neoforge-1.21.5",
+      "filename": "qshop-sellbox-neoforge-1.21.5-2.2.0-beta.1.jar",
+      "sha256": "88063f8c2b12412f23aaff47550852c843037d77c86c49311c0f3a87e9a5dde4",
+      "size": 191871,
+      "release": 500753504,
+      "asset": 958016721,
+      "version_ids": [
+        12934,
+        10150,
+        11135,
+        9638,
+        9639
+      ],
+      "meta": {
+        "changelog": "Sell Box 2.2.0-beta.1 · 1.21.5 neoforge\n\nOpt-in per-item markets; unbound items keep their normal rules. Tested with matching QShop 2.4.1 in an isolated dedicated server: sale across two pricing tiers, exact wallet credit, unsold-item retention and a cold restart. Replace the old Sell Box JAR on both sides. Back up worlds, wallets and configuration first. Client screens were not tested in this port matrix.\n\n2.2 新增可选的逐物品动态市场，默认不启用；已在匹配的 QShop 2.4.1 真实专服验证分档成交、实际余额、拒收物品和重启持久化。请选择对应加载器和游戏版本，先备份存档和钱包，不要和旧 Sell Box 并装。",
+        "changelogType": "markdown",
+        "displayName": "qshop-sellbox-neoforge-1.21.5-2.2.0-beta.1",
+        "releaseType": "beta",
+        "gameVersions": [
+          "1.21.5",
+          "NeoForge",
+          "Java 21",
+          "Client",
+          "Server"
+        ],
+        "relations": {
+          "projects": [
+            {
+              "projectId": 1654563,
+              "type": "requiredDependency"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "tag": "v2.2.0-beta.1-fabric-1.21.4",
+      "source": "2fba467fb588c57724470a6415b74baa1502d513",
+      "target": "fabric-1.21.4",
+      "filename": "qshop-sellbox-fabric-1.21.4-2.2.0-beta.1.jar",
+      "sha256": "b5fa4cee42f5fc885c330b8ece13936d91d387f5a826dbf063db880db8394b88",
+      "size": 192382,
+      "release": 500753878,
+      "asset": 958017270,
+      "version_ids": [
+        12281,
+        7499,
+        11135,
+        9638,
+        9639
+      ],
+      "meta": {
+        "changelog": "Sell Box 2.2.0-beta.1 · 1.21.4 fabric\n\nOpt-in per-item markets; unbound items keep their normal rules. Tested with matching QShop 2.4.1 in an isolated dedicated server: sale across two pricing tiers, exact wallet credit, unsold-item retention and a cold restart. Requires matching Fabric API. Replace the old Sell Box JAR on both sides. Back up worlds, wallets and configuration first. Client screens were not tested in this port matrix.\n\n2.2 新增可选的逐物品动态市场，默认不启用；已在匹配的 QShop 2.4.1 真实专服验证分档成交、实际余额、拒收物品和重启持久化。请选择对应加载器和游戏版本，先备份存档和钱包，不要和旧 Sell Box 并装。",
+        "changelogType": "markdown",
+        "displayName": "qshop-sellbox-fabric-1.21.4-2.2.0-beta.1",
+        "releaseType": "beta",
+        "gameVersions": [
+          "1.21.4",
+          "Fabric",
+          "Java 21",
+          "Client",
+          "Server"
+        ],
+        "relations": {
+          "projects": [
+            {
+              "projectId": 1654563,
+              "type": "requiredDependency"
+            },
+            {
+              "projectId": 306612,
+              "type": "requiredDependency"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "tag": "v2.2.0-beta.1-neoforge-1.21.4",
+      "source": "2fba467fb588c57724470a6415b74baa1502d513",
+      "target": "neoforge-1.21.4",
+      "filename": "qshop-sellbox-neoforge-1.21.4-2.2.0-beta.1.jar",
+      "sha256": "17b4064a3a4949e4d991ad5570cd0c6f890a8a8b6cd5b9e63a0e565cfd5a23d9",
+      "size": 191589,
+      "release": 500754210,
+      "asset": 958017846,
+      "version_ids": [
+        12281,
+        10150,
+        11135,
+        9638,
+        9639
+      ],
+      "meta": {
+        "changelog": "Sell Box 2.2.0-beta.1 · 1.21.4 neoforge\n\nOpt-in per-item markets; unbound items keep their normal rules. Tested with matching QShop 2.4.1 in an isolated dedicated server: sale across two pricing tiers, exact wallet credit, unsold-item retention and a cold restart. Replace the old Sell Box JAR on both sides. Back up worlds, wallets and configuration first. Client screens were not tested in this port matrix.\n\n2.2 新增可选的逐物品动态市场，默认不启用；已在匹配的 QShop 2.4.1 真实专服验证分档成交、实际余额、拒收物品和重启持久化。请选择对应加载器和游戏版本，先备份存档和钱包，不要和旧 Sell Box 并装。",
+        "changelogType": "markdown",
+        "displayName": "qshop-sellbox-neoforge-1.21.4-2.2.0-beta.1",
+        "releaseType": "beta",
+        "gameVersions": [
+          "1.21.4",
+          "NeoForge",
+          "Java 21",
+          "Client",
+          "Server"
+        ],
+        "relations": {
+          "projects": [
+            {
+              "projectId": 1654563,
+              "type": "requiredDependency"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
