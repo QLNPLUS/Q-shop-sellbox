@@ -28,6 +28,50 @@ public final class SellBoxSurface {
             GuiGraphics.class,Component.class,int.class,int.class,int.class,int.class,double.class,int[].class));
     private static final MethodHandle INPUT = optional("inputField",MethodType.methodType(EditBox.class,
             Font.class,int.class,int.class,int.class,int.class,Component.class,int.class));
+    private static final MethodHandle DENSITY=optional("densityCandidates",MethodType.methodType(int[][].class,double.class,boolean.class));
+    private static final MethodHandle CONTROL=optional("controlHeight",MethodType.methodType(int.class,double.class));
+    private static final MethodHandle HEADING=optional("headingCap",MethodType.methodType(int.class,double.class));
+    private static final MethodHandle LINE=optional("descriptionLineHeight",MethodType.methodType(int.class,double.class));
+    private static final MethodHandle PANEL=optional("panelPlan",MethodType.methodType(int[].class,int.class,int.class,int.class,int.class,int.class,int.class,int.class,int.class,int.class,int.class));
+    private static final MethodHandle ROWS=optional("formRows",MethodType.methodType(int[].class,int.class,int.class,int.class,int.class,int.class,int[].class,int[].class));
+    private static final MethodHandle PEERS=optional("equalPeers",MethodType.methodType(int[].class,int.class,int.class,int.class,int.class,int.class,int.class,int.class,int.class,String.class));
+    private static final MethodHandle THUMB=optional("scrollThumb",MethodType.methodType(int[].class,int.class,int.class,int.class,int.class,int.class,int.class,int.class));
+    private static final MethodHandle OFFSET=optional("scrollOffset",MethodType.methodType(int.class,int.class,int.class,int.class,int.class,int.class,int.class,int.class,double.class,double.class));
+    public static int[][] densities(){
+        if(!enabled())return new int[0][];
+        try{int[][] p=(int[][])DENSITY.invokeExact(1.0,true);return p==null?new int[0][]:p;}catch(Throwable t){failed(t);return new int[0][];}
+    }
+    public static int densitySignature(){return java.util.Arrays.deepHashCode(densities());}
+    private static int resolved(MethodHandle method){
+        try{return (int)method.invokeExact(1.0);}catch(Throwable t){failed(t);return 0;}
+    }
+    private static final SellBoxSettingsLayout.Geometry GEOMETRY=new SellBoxSettingsLayout.Geometry(){
+        public int[] panel(SellBoxOwnerForm.Rect r,int p,int hit,int head,int after,int foot,int before){
+            if(!enabled())return null;
+            try{return (int[])PANEL.invokeExact(r.x(),r.y(),r.w(),r.h(),p,hit,head,after,foot,before);}
+            catch(Throwable t){failed(t);return null;}
+        }
+        public int[] rows(SellBoxOwnerForm.Rect r,int offset,int[] h,int[] g){
+            if(!enabled())return null;
+            try{return (int[])ROWS.invokeExact(r.x(),r.y(),r.w(),r.h(),offset,h,g);}
+            catch(Throwable t){failed(t);return null;}
+        }
+        public int[] peers(SellBoxOwnerForm.Rect r,int count,int gap,int minimum,int preferred,String align){
+            if(!enabled())return null;
+            try{return (int[])PEERS.invokeExact(r.x(),r.y(),r.w(),r.h(),count,gap,minimum,preferred,align);}
+            catch(Throwable t){failed(t);return null;}
+        }
+        public int[] thumb(SellBoxOwnerForm.Rect r,int visible,int content,int offset){
+            if(!enabled())return null;
+            try{return (int[])THUMB.invokeExact(r.x(),r.y(),r.w(),r.h(),visible,content,offset);}
+            catch(Throwable t){failed(t);return null;}
+        }
+        public int offset(SellBoxOwnerForm.Rect r,int visible,int content,int at,double coordinate,double grab){
+            if(!enabled())return at;
+            try{return (int)OFFSET.invokeExact(r.x(),r.y(),r.w(),r.h(),visible,content,at,coordinate,grab);}
+            catch(Throwable t){failed(t);return at;}
+        }
+    };
     private static boolean incompatible;
     private SellBoxSurface() {}
 
@@ -68,24 +112,21 @@ public final class SellBoxSurface {
         } catch(ReflectiveOperationException|LinkageError|SecurityException absent) {return null;}
     }
     public static SellBoxWorkspace layout(int w,int h,boolean command,int claimWidth,int unitWidth,int lineHeight) {
-        if(WORKSPACE==null||GLASS==null||PANEL_HEADER==null||!enabled())return null;
-        int p=metric("contentPadding",8),gutter=metric("paneGap",12),q=metric("peerGap",4),
-                section=metric("sectionGap",8),outer=metric("outerMargin",8);
-        int head=metric("heading",lineHeight),body=metric("body",lineHeight),
-                control=Math.max(lineHeight+4,Math.max(16,metric("controlHeight",2*body+6))),
-                hairline=Math.max(1,metric("hairline",1)),reserve=q+hairline;
-        int band=SellBoxWorkspace.headerBand(head,q,hairline);
+        if(!enabled())return null;
         try {
-            for(int compact=0;compact<3;compact++){
-                int pad=Math.max(1,p-compact*2),gap=Math.max(1,q-compact),
-                        paneGap=Math.max(2,gutter-compact*3), margin=Math.max(1,outer-compact);
-                int cap=band+gap,hdr=(command?band:SellBoxWorkspace.topBand(head,control,q,hairline))+2*pad;
+            for(int[] profile:densities()){
+                if(profile==null||profile.length!=8)continue;
+                int pad=profile[0],paneGap=profile[1],section=profile[2],gap=profile[3],rail=profile[4],margin=profile[5];
+                int head=resolved(HEADING),body=profile[6],control=Math.max(lineHeight+4,resolved(CONTROL)),
+                    hairline=1,reserve=gap+hairline,band=SellBoxWorkspace.headerBand(head,gap,hairline);
+                int desc=resolved(LINE);if(head<=0||desc<=0)continue;
+                int cap=band+gap,hdr=(command?band:SellBoxWorkspace.topBand(head,control,gap,hairline))+2*pad;
                 int[] raw=(int[])WORKSPACE.invokeExact(w,h,1,9,3,18,hdr,cap,pad,paneGap,gap,margin);
                 if(raw!=null&&raw.length==24&&raw[0]==1&&!command){
                     hdr=band+control+gap+2*pad;
                     raw=(int[])WORKSPACE.invokeExact(w,h,1,9,3,18,hdr,cap,pad,paneGap,gap,margin);
                 }
-                var layout=SellBoxWorkspace.resolve(raw,w,h,command,pad,paneGap,gap,section,margin,lineHeight,head,body,control,metric("lineHeight",13),band,reserve,claimWidth,unitWidth);
+                var layout=SellBoxWorkspace.resolve(raw,w,h,command,pad,paneGap,gap,section,margin,lineHeight,head,body,control,desc,band,reserve,claimWidth,unitWidth,rail,GEOMETRY);
                 if(layout!=null)return layout;
             }
             return null;
@@ -159,7 +200,7 @@ public final class SellBoxSurface {
         throw new IllegalStateException("QShop client UI adapter failed", cause);
     }
     public static boolean enabled() {
-        if (LINKS == null || incompatible) return false;
+        if (LINKS == null || incompatible||WORKSPACE==null||GLASS==null||PANEL_HEADER==null||INPUT==null||DENSITY==null||CONTROL==null||HEADING==null||LINE==null||PANEL==null||ROWS==null||PEERS==null||THUMB==null||OFFSET==null) return false;
         try { return (boolean) LINKS.enabled().invokeExact(); }
         catch (Throwable t) { return failed(t); }
     }

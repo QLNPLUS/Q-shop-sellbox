@@ -26,8 +26,8 @@ public record SellBoxWorkspace(boolean stacked, Rect root, Rect header, Rect tit
     private static Rect area(int x,int y,int w,int h){return new Rect(x,y,w,h);}
     public static SellBoxWorkspace resolve(int[] raw,int viewportWidth,int viewportHeight,boolean command,
             int padding,int gutter,int peer,int section,int outer,int lineHeight,int headCap,int bodyCap,int controlH,int descLine,
-            int headingBand,int reserveBelowControls,int claimWidth,int unitWidth) {
-        if(raw==null||raw.length!=24||(raw[0]!=0&&raw[0]!=1))return null;
+            int headingBand,int reserveBelowControls,int claimWidth,int unitWidth,int rail,SellBoxSettingsLayout.Geometry geometry) {
+        if(raw==null||raw.length!=24||(raw[0]!=0&&raw[0]!=1)||geometry==null||rail<1||rail>padding)return null;
         int p=Math.max(1,padding),gap=Math.max(1,peer);
         Rect root=rect(raw,1),header=rect(raw,5),sale=rect(raw,9),player=rect(raw,13);
         Rect view=area(0,0,viewportWidth,viewportHeight);
@@ -41,7 +41,7 @@ public record SellBoxWorkspace(boolean stacked, Rect root, Rect header, Rect tit
         int panelTop=sale.y(),beforePanel=panelTop-root.y();
         int settingsHeight=command?0:Math.min(m.naturalHeight(stacked),viewportHeight-2*Math.max(1,outer)-beforePanel);
         // Settings content may scroll, but its viewport must fit a full native control and heading.
-        if(!command&&settingsHeight<2*p+Math.max(44,m.identity()+m.heading()+gap))return null;
+        if(!command&&settingsHeight<2*p+Math.max(m.line()*3,Math.max(m.identity(),Math.max(m.control(),m.heading())))+gap)return null;
         int required=Math.max(root.h(),command?root.h():beforePanel+settingsHeight);
         if(required>viewportHeight-2*Math.max(1,outer))return null;
         int dy=(viewportHeight-required)/2-root.y();
@@ -49,26 +49,36 @@ public record SellBoxWorkspace(boolean stacked, Rect root, Rect header, Rect tit
         header=shift(header,dy);sale=shift(sale,dy);player=shift(player,dy);
         if(!valid(root,view)||!valid(header,root)||!valid(sale,root)||!valid(player,root))return null;
         saleY+=dy;playerY+=dy;hotY+=dy;panelTop+=dy;
-        int hx=header.x()+p,hy=header.y()+p,hw=header.w()-2*p,hh=header.h()-2*p;
+        int[] hp=geometry.panel(header,p,0,0,0,!command&&stacked?m.control():0,!command&&stacked?gap:0);
+        if(hp==null||hp.length!=20)return null;
+        Rect content=rect(hp,0);
+        int hx=content.x(),hy=content.y(),hw=content.w(),hh=content.h();
         Rect title,itemsTab=null,ownerTab=null;
-        if(command)title=area(hx,hy,hw,hh);
+        if(command)title=content;
         else if(stacked){
-            int th=m.control(),tw=(hw-gap)/2;
-            title=area(hx,hy,hw,hh-th-gap);
-            itemsTab=area(hx,bottom(title)+gap,tw,th);ownerTab=area(hx+hw-tw,itemsTab.y(),tw,th);
+            Rect body=rect(hp,8),footer=rect(hp,12);
+            title=body;
+            int[] peers=geometry.peers(footer,2,gap,44,footer.w(),"CENTER");
+            if(peers==null||peers.length!=8)return null;
+            itemsTab=rect(peers,0);ownerTab=rect(peers,4);
         }else{
             int tw=Math.max(54,(hw-gap)/4);
-            // Full content band under the actual peer tabs. The shared painter
-            // reserves those trailing controls and spans the line across the full band.
-            title=area(hx,hy,hw,hh);
+            title=content;
             int th=m.control();
-            itemsTab=area(hx+hw-2*tw-gap,hy,tw,th);ownerTab=area(hx+hw-tw,hy,tw,th);
+            int[] peers=geometry.peers(area(hx,hy,hw,th),2,gap,44,tw,"END");
+            if(peers==null||peers.length!=8)return null;
+            itemsTab=rect(peers,0);ownerTab=rect(peers,4);
             if(bottom(itemsTab)+reserveBelowControls>bottom(title))return null;
         }
-        if(!valid(title,header)||title.h()<headingBand||(!command&&(!valid(itemsTab,header)||!valid(ownerTab,header))))return null;
+        if(!valid(title,header)||title.h()<headingBand||(!command&&(!valid(itemsTab,content)||!valid(ownerTab,content))))return null;
         if(!command&&stacked&&bottom(title)+gap!=itemsTab.y())return null;
-        Rect sc=area(sale.x()+p,sale.y()+p,sale.w()-2*p,saleY-1-gap-(sale.y()+p));
-        Rect pc=area(player.x()+p,player.y()+p,player.w()-2*p,playerY-1-gap-(player.y()+p));
+        int[] sp=geometry.panel(sale,p,0,saleY-1-gap-sale.y()-p,gap,0,0),
+              pp=geometry.panel(player,p,0,playerY-1-gap-player.y()-p,gap,0,0);
+        if(sp==null||sp.length!=20||pp==null||pp.length!=20)return null;
+        Rect sc=rect(sp,4),pc=rect(pp,4),stockContent=rect(sp,0),playerContent=rect(pp,0);
+        if(!valid(area(saleX-1,saleY-1,162,54),stockContent)||
+           !valid(area(playerX-1,playerY-1,162,54),playerContent)||
+           !valid(area(hotX-1,hotY-1,162,18),playerContent))return null;
         if(!valid(sc,sale)||!valid(pc,player)||sc.h()<headingBand||pc.h()<headingBand)return null;
         // Shared content rectangle: caption/line and the true 18-unit slot frame
         // use the same left/right boundaries and exactly one peer gap vertically.
@@ -86,7 +96,8 @@ public record SellBoxWorkspace(boolean stacked, Rect root, Rect header, Rect tit
             Rect left=area(sale.x(),panelTop,sale.w(),settingsHeight),
                     second=stacked?left:area(player.x(),panelTop,player.w(),settingsHeight);
             if(!valid(left,root)||!valid(second,root))return null;
-            settings=SellBoxSettingsLayout.of(stacked,left,second,m,claimWidth,unitWidth);
+            settings=SellBoxSettingsLayout.of(stacked,left,second,m,claimWidth,unitWidth,rail,geometry);
+            if(settings==null)return null;
         }
         return new SellBoxWorkspace(stacked,root,header,title,itemsTab,ownerTab,sale,player,sc,pc,settings,xy);
     }

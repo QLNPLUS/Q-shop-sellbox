@@ -59,6 +59,7 @@ public final class SellBoxScreen extends AbstractContainerScreen<SellBoxMenu> {
     private EditBox intervalInput;
     private boolean settingsCommitted;
     private SellBoxWorkspace workspace;
+    private int densitySignature;
     private boolean glassDrawn,glassFailed;
     private final SellBoxWorkspaceMount mount=new SellBoxWorkspaceMount();
     private final int[] settingsScroll={0,0};
@@ -211,6 +212,7 @@ public final class SellBoxScreen extends AbstractContainerScreen<SellBoxMenu> {
 
     @Override
     protected void init() {
+        densitySignature=SellBoxSurface.densitySignature();
         boolean restoreIntervalFocus = tab == 1 && intervalInput != null && intervalInput.isFocused();
         int restoreCursor=intervalInput==null?-1:intervalInput.getCursorPosition();
         mount.restore(menu);
@@ -283,6 +285,13 @@ public final class SellBoxScreen extends AbstractContainerScreen<SellBoxMenu> {
     /** Revalidate before every pointer/key/render entry. A failed restore closes the real menu;
      * a successful restore permits native interaction only after the original geometry is restored. */
     private boolean ensureWorkspace(){
+        int signature=SellBoxSurface.densitySignature();
+        if(densitySignature!=signature){
+            if(isQuickCrafting){mount.restore(menu);onClose();return false;}
+            if(!mount.restore(menu)){onClose();return false;}
+            clearWidgets();init();
+            return false;
+        }
         if(workspace!=null&&(glassFailed||!SellBoxSurface.enabled()||!mount.matches(menu))){
             mount.restore(menu);workspace=null;hoveredSlot=null;scrollbarDrag=-1;glassFailed=false;
             updatePos();restoreNativeField();syncTabPositions();syncIntervalInputPosition();syncOwnerActions();
@@ -535,9 +544,10 @@ public final class SellBoxScreen extends AbstractContainerScreen<SellBoxMenu> {
                     };
                     if(selected)state|=SellBoxSurface.SELECTED;
                     if(OWNER_CHECKBOXES.contains(button.id)){
-                        SellBoxSurface.draw(g,"checkbox",r.x(),r.y(),r.h(),r.h(),state);
-                        SellBoxSurface.text(g,ownerActionLabel(button.id),r.x()+r.h()+s.peer(),r.y(),
-                                Math.max(1,r.w()-r.h()-s.peer()),r.h(),"body",false,canUse(button.id)?text:muted);
+                        int size=Math.min(r.h(),Math.max(1,SellBoxSurface.metric("body",8)));
+                        SellBoxSurface.draw(g,"checkbox",r.x(),r.y()+(r.h()-size)/2,size,size,state);
+                        SellBoxSurface.text(g,ownerActionLabel(button.id),r.x()+size+s.peer(),r.y(),
+                                Math.max(1,r.w()-size-s.peer()),r.h(),"body",false,canUse(button.id)?text:muted);
                     }else{
                         SellBoxSurface.draw(g,"button",r.x(),r.y(),r.w(),r.h(),state);
                         SellBoxSurface.text(g,ownerActionLabel(button.id),r.x()+2,r.y(),Math.max(1,r.w()-4),r.h(),"body",true,canUse(button.id)?text:muted);
@@ -884,8 +894,7 @@ public final class SellBoxScreen extends AbstractContainerScreen<SellBoxMenu> {
         for(int lane=0;lane<settings().lanes();lane++){
             if(settings().maxScroll(lane)==0)continue;
             var rail=settings().rail(lane);
-            var clip=settings().clip(lane);var panel=settings().panel(lane);
-            if(!inside(x,y,clip.x()+clip.w(),rail.y(),panel.x()+panel.w()-clip.x()-clip.w(),rail.h()))continue;
+            if(!inside(x,y,rail.x(),rail.y(),rail.w(),rail.h()))continue;
             var thumb=settings().thumb(lane,settingsScroll[lane]);
             scrollbarDrag=lane;setDragging(true);
             scrollbarGrab=y>=thumb.y()&&y<thumb.y()+thumb.h()?y-thumb.y():thumb.h()/2.0;

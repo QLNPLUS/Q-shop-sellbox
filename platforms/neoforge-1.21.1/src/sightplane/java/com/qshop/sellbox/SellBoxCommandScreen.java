@@ -13,6 +13,7 @@ import net.minecraft.world.entity.player.Inventory;
 public final class SellBoxCommandScreen extends AbstractContainerScreen<SellBoxCommandMenu> {
     private static final int DARK_TEXT_COLOR = 0xFF555555;
     private SellBoxWorkspace workspace;
+    private int densitySignature;
     private boolean glassDrawn,glassFailed;
     private final SellBoxWorkspaceMount mount=new SellBoxWorkspaceMount();
 
@@ -25,6 +26,7 @@ public final class SellBoxCommandScreen extends AbstractContainerScreen<SellBoxC
 
     @Override
     protected void init(){
+        densitySignature=SellBoxSurface.densitySignature();
         mount.restore(menu);workspace=null;glassDrawn=glassFailed=false;imageWidth=176;imageHeight=166;
         var layout=SellBoxSurface.layout(width,height,true,0,0,font.lineHeight);
         if(mount.mount(menu,layout)){
@@ -34,6 +36,13 @@ public final class SellBoxCommandScreen extends AbstractContainerScreen<SellBoxC
         if(workspace!=null){leftPos=workspace.root().x();topPos=workspace.root().y();}
     }
     private boolean ensureWorkspace(){
+        int signature=SellBoxSurface.densitySignature();
+        if(densitySignature!=signature){
+            if(isQuickCrafting){mount.restore(menu);onClose();return false;}
+            if(!mount.restore(menu)){onClose();return false;}
+            clearWidgets();init();
+            return false;
+        }
         if(workspace!=null&&(glassFailed||!SellBoxSurface.enabled()||!mount.matches(menu))){
             mount.restore(menu);workspace=null;hoveredSlot=null;glassFailed=false;
             imageWidth=176;imageHeight=166;leftPos=(width-imageWidth)/2;topPos=(height-imageHeight)/2;
