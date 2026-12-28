@@ -214,7 +214,14 @@ public final class SellBoxScreen extends AbstractContainerScreen<SellBoxMenu> {
     protected void init() {
         densitySignature=SellBoxSurface.densitySignature();
         boolean restoreIntervalFocus = tab == 1 && intervalInput != null && intervalInput.isFocused();
-        int restoreCursor=intervalInput==null?-1:intervalInput.getCursorPosition();
+        int restoreCursor=intervalInput==null?-1:intervalInput.getCursorPosition(),restoreAnchor=restoreCursor;
+        if(intervalInput!=null){
+            String value=intervalInput.getValue(),selected=intervalInput.getHighlighted();
+            if(!selected.isEmpty()){
+                if(restoreCursor>=selected.length()&&value.regionMatches(restoreCursor-selected.length(),selected,0,selected.length()))restoreAnchor=restoreCursor-selected.length();
+                else if(restoreCursor+selected.length()<=value.length()&&value.regionMatches(restoreCursor,selected,0,selected.length()))restoreAnchor=restoreCursor+selected.length();
+            }
+        }
         mount.restore(menu);
         workspace=null;scrollbarDrag=-1;glassDrawn=glassFailed=false;
         imageWidth=176;imageHeight=166;
@@ -235,7 +242,10 @@ public final class SellBoxScreen extends AbstractContainerScreen<SellBoxMenu> {
             tabButtons[view] = addWidget(new ViewTabButton(view, tabX(view), tabY(view), tabWidth(view), tabHeight()));
         }
         intervalInput=newIntervalInput();
-        if(restoreCursor>=0)intervalInput.setCursorPosition(Math.min(restoreCursor,intervalInput.getValue().length()));
+        if(restoreCursor>=0){
+            intervalInput.setCursorPosition(Math.min(restoreCursor,intervalInput.getValue().length()));
+            intervalInput.setHighlightPos(Math.min(restoreAnchor,intervalInput.getValue().length()));
+        }
         addWidget(intervalInput);
         ownerButtons.clear();
         for (SellBoxLayoutDebug.Widget id : List.of(SellBoxLayoutDebug.Widget.OWNER_BUTTON,
@@ -250,7 +260,7 @@ public final class SellBoxScreen extends AbstractContainerScreen<SellBoxMenu> {
 
     private EditBox newIntervalInput(){
         Component label=Component.translatable("qshop_sellbox.setting.interval_input");
-        EditBox field=workspace==null?null:SellBoxSurface.inputField(font,settings().rect(Field.INPUT,settingsScroll),label);
+        EditBox field=workspace==null?null:SellBoxSurface.inputField(font,settings().rect(Field.INPUT,settingsScroll),label,settings().bodyCap());
         if(field==null)field=new LayeredEditBox(font,screenX(SellBoxLayoutDebug.Widget.INTERVAL_INPUT,10),
                 screenY(SellBoxLayoutDebug.Widget.INTERVAL_INPUT,123),92,14,label);
         field.setMaxLength(16);field.setFilter(value->interval.unit().accepts(value));
@@ -530,7 +540,8 @@ public final class SellBoxScreen extends AbstractContainerScreen<SellBoxMenu> {
                                 case MODE_LABEL,INTERVAL_LABEL -> "body";
                                 default -> "description";
                             };
-                            SellBoxSurface.label(g,label,r,role);
+                            if(role.equals("body"))SellBoxSurface.bodyLines(g,label,r,text,s.lineHeight(),false);
+                            else SellBoxSurface.label(g,label,r,role);
                         }
                     }
                 }
@@ -553,10 +564,11 @@ public final class SellBoxScreen extends AbstractContainerScreen<SellBoxMenu> {
                         var parts=s.checkboxParts(field(button.id),settingsScroll);
                         var check=parts[0];var label=parts[1];
                         SellBoxSurface.draw(g,"checkbox",check.x(),check.y(),check.w(),check.h(),state);
-                        SellBoxSurface.text(g,ownerActionLabel(button.id),label.x(),label.y(),label.w(),label.h(),"body",false,canUse(button.id)?text:muted);
+                        SellBoxSurface.bodyLines(g,ownerActionLabel(button.id),label,canUse(button.id)?text:muted,s.lineHeight(),false);
                     }else{
                         SellBoxSurface.draw(g,"button",r.x(),r.y(),r.w(),r.h(),state);
-                        SellBoxSurface.text(g,ownerActionLabel(button.id),r.x(),r.y(),r.w(),r.h(),"body",true,canUse(button.id)?text:muted);
+                        var inkRect=new SellBoxOwnerForm.Rect(r.x()+s.peer(),r.y(),Math.max(1,r.w()-2*s.peer()),r.h());
+                        SellBoxSurface.bodyLines(g,ownerActionLabel(button.id),inkRect,canUse(button.id)?text:muted,s.lineHeight(),true);
                     }
                 }
                 g.flush();
@@ -914,7 +926,7 @@ public final class SellBoxScreen extends AbstractContainerScreen<SellBoxMenu> {
         for(int lane=0;lane<settings().lanes();lane++){
             var panel=settings().panel(lane);
             if(!inside(x,y,panel.x(),panel.y(),panel.w(),panel.h()))continue;
-            int step=Math.max(8,font.lineHeight*2);
+            int step=Math.max(1,settings().lineHeight()*2);
             setScroll(lane,settingsScroll[lane]-(int)Math.copySign(Math.max(1,Math.round(Math.abs(wheel)*step)),wheel));
             return true;
         }

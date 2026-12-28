@@ -29,9 +29,11 @@ public final class SellBoxSurface {
     private static final MethodHandle INPUT = optional("inputField",MethodType.methodType(EditBox.class,
             Font.class,int.class,int.class,int.class,int.class,Component.class,int.class));
     private static final MethodHandle DENSITY=optional("densityCandidates",MethodType.methodType(int[][].class,double.class,boolean.class));
-    private static final MethodHandle CONTROL=optional("controlHeight",MethodType.methodType(int.class,double.class));
-    private static final MethodHandle HEADING=optional("headingCap",MethodType.methodType(int.class,double.class));
-    private static final MethodHandle LINE=optional("descriptionLineHeight",MethodType.methodType(int.class,double.class));
+    private static final MethodHandle PHYSICAL_FONT=optional("fontRoleTokensPx",MethodType.methodType(int[].class));
+    private static final MethodHandle PROJECTED_FONT=optional("fontRoleTokens",MethodType.methodType(int[].class,double.class));
+    private static final MethodHandle FORMAL_HEADER=optional("formalHeaderHeight",MethodType.methodType(int.class,double.class,int.class));
+    private static final MethodHandle WRAP=optional("wrap",MethodType.methodType(java.util.List.class,Component.class,int.class,String.class,double.class));
+    private static final MethodHandle WRAPPED_LINE=optional("wrappedLine",MethodType.methodType(boolean.class,GuiGraphics.class,net.minecraft.util.FormattedCharSequence.class,int.class,int.class,int.class,int.class,String.class,int.class,double.class));
     private static final MethodHandle PANEL=optional("panelPlan",MethodType.methodType(int[].class,int.class,int.class,int.class,int.class,int.class,int.class,int.class,int.class,int.class,int.class));
     private static final MethodHandle ROWS=optional("formRows",MethodType.methodType(int[].class,int.class,int.class,int.class,int.class,int.class,int[].class,int[].class));
     private static final MethodHandle PEERS=optional("equalPeers",MethodType.methodType(int[].class,int.class,int.class,int.class,int.class,int.class,int.class,int.class,int.class,String.class));
@@ -44,9 +46,15 @@ public final class SellBoxSurface {
         if(!enabled())return new int[0][];
         try{int[][] p=(int[][])DENSITY.invokeExact(1.0,true);return p==null?new int[0][]:p;}catch(Throwable t){failed(t);return new int[0][];}
     }
-    public static int densitySignature(){return java.util.Arrays.deepHashCode(densities());}
-    private static int resolved(MethodHandle method){
-        try{return (int)method.invokeExact(1.0);}catch(Throwable t){failed(t);return 0;}
+    private static int[] fontRoles(boolean physical){
+        if(!enabled())return new int[0];
+        try{int[] f=physical?(int[])PHYSICAL_FONT.invokeExact():(int[])PROJECTED_FONT.invokeExact(1.0);return f==null?new int[0]:f;}
+        catch(Throwable t){failed(t);return new int[0];}
+    }
+    public static int densitySignature(){return 31*(31*java.util.Arrays.deepHashCode(densities())+java.util.Arrays.hashCode(fontRoles(true)))+java.util.Arrays.hashCode(fontRoles(false));}
+    private static int formalHeader(int trailing){
+        if(!enabled())return 0;
+        try{return (int)FORMAL_HEADER.invokeExact(1.0,trailing);}catch(Throwable t){failed(t);return 0;}
     }
     private static final SellBoxSettingsLayout.Geometry GEOMETRY=new SellBoxSettingsLayout.Geometry(){
         public int[] panel(SellBoxOwnerForm.Rect r,int p,int hit,int head,int after,int foot,int before){
@@ -88,7 +96,7 @@ public final class SellBoxSurface {
     private static boolean incompatible;
     private SellBoxSurface() {}
 
-    private record Links(MethodHandle enabled, MethodHandle draw, MethodHandle text, MethodHandle color, MethodHandle metric, MethodHandle close) {}
+    private record Links(MethodHandle enabled, MethodHandle draw, MethodHandle text, MethodHandle color, MethodHandle close) {}
 
     private static Links link() {
         try {
@@ -101,7 +109,6 @@ public final class SellBoxSurface {
                             Component.class, int.class, int.class, int.class, int.class, String.class,
                             boolean.class, int.class)),
                     lookup.findStatic(api, "color", MethodType.methodType(int.class, String.class, int.class)),
-                    lookup.findStatic(api, "metric", MethodType.methodType(int.class, String.class, int.class)),
                     lookup.findStatic(api, "closeScreen", MethodType.methodType(void.class)));
         } catch (ClassNotFoundException absent) {
             return null;
@@ -128,22 +135,75 @@ public final class SellBoxSurface {
         if(!enabled())return 0;
         try{return (int)TEXT_WIDTH.invokeExact(c,"body",1.0);}catch(Throwable t){failed(t);return 0;}
     }
+    @SuppressWarnings("unchecked")
+    private static java.util.List<net.minecraft.util.FormattedCharSequence> wrap(Component text,int width,String role){
+        if(!enabled()||width<1)return java.util.List.of();
+        try{return (java.util.List<net.minecraft.util.FormattedCharSequence>)WRAP.invokeExact(text,width,role,1.0);}
+        catch(Throwable t){failed(t);return java.util.List.of();}
+    }
+    private static int lines(int width,String role,String... keys){
+        int n=1;
+        for(String key:keys)n=Math.max(n,wrap(Component.translatable(key),width,role).size());
+        return n;
+    }
+    private static SellBoxSettingsLayout.CopyBudget copyBudget(int width,int glyph,int peer){
+        int modeWidth=Math.max(textWidth(Component.translatable("qshop_sellbox.mode.interval")),textWidth(Component.translatable("qshop_sellbox.mode.closed_gui")))+2*peer;
+        boolean stacked=(width-peer)/2<modeWidth;
+        int modeTextWidth=Math.max(1,(stacked?width:(width-peer)/2)-2*peer);
+        int checkboxWidth=Math.max(1,width-glyph-peer);
+        return new SellBoxSettingsLayout.CopyBudget(stacked,lines(modeTextWidth,"body","qshop_sellbox.mode.interval","qshop_sellbox.mode.closed_gui"),
+            lines(width,"body","qshop_sellbox.setting.mode"),lines(width,"body","qshop_sellbox.setting.interval"),
+            lines(width,"description","qshop_sellbox.workspace.editable","qshop_sellbox.workspace.read_only"),
+            lines(width,"description","qshop_sellbox.workspace.access_note"),
+            lines(width,"description","qshop_sellbox.workspace.interval_note","qshop_sellbox.workspace.close_note"),
+            lines(width,"description","qshop_sellbox.workspace.trigger_note"),
+            lines(width,"description","qshop_sellbox.workspace.notify_note"),
+            lines(checkboxWidth,"body","qshop_sellbox.setting.owner_only_open.short"),
+            lines(checkboxWidth,"body","qshop_sellbox.setting.action_bar"),
+            lines(checkboxWidth,"body","qshop_sellbox.setting.chat"));
+    }
+    /** Same body cap and actual wrap receipts for labels and button copy. */
+    public static boolean bodyLines(GuiGraphics g,Component c,SellBoxOwnerForm.Rect r,int color,int lineHeight,boolean center){
+        if(!enabled()||r.w()<1||r.h()<1||lineHeight<1)return false;
+        var lines=wrap(c,r.w(),"body");
+        if(lines.size()<=1)return text(g,c,r.x(),r.y(),r.w(),r.h(),"body",center,color);
+        if((long)lines.size()*lineHeight>r.h())return false;
+        int[] fit=GEOMETRY.anchor(r,0,new int[]{1},new int[]{1},new int[]{r.w()},new int[]{1},new int[]{lines.size()*lineHeight});
+        if(fit==null||fit.length!=4)return false;
+        var b=new SellBoxOwnerForm.Rect(fit[0],fit[1],fit[2],fit[3]);
+        int[] heights=new int[lines.size()],gaps=new int[lines.size()];java.util.Arrays.fill(heights,lineHeight);
+        int[] receipt=GEOMETRY.rows(b,0,heights,gaps);
+        if(receipt==null||receipt.length!=3+4*lines.size())return false;
+        try{
+            for(int n=0;n<lines.size();n++){
+                int i=3+4*n;
+                if(!(boolean)WRAPPED_LINE.invokeExact(g,lines.get(n),receipt[i],receipt[i+1],receipt[i+2],receipt[i+3],"body",color,1.0))return false;
+            }
+            return true;
+        }catch(Throwable t){return failed(t);}
+    }
     public static SellBoxWorkspace layout(int w,int h,boolean command,int claimWidth,int unitWidth,int lineHeight) {
         if(!enabled())return null;
+        int[] roles=fontRoles(false);if(roles.length!=9||fontRoles(true).length!=9)return null;
         try {
             for(int[] profile:densities()){
                 if(profile==null||profile.length!=8)continue;
                 int pad=profile[0],paneGap=profile[1],section=profile[2],gap=profile[3],rail=profile[4],margin=profile[5];
-                int head=resolved(HEADING),body=profile[6],control=Math.max(lineHeight+4,resolved(CONTROL)),
-                    hairline=1,reserve=gap+hairline,band=SellBoxWorkspace.headerBand(head,gap,hairline);
-                int desc=resolved(LINE);if(head<=0||desc<=0)continue;
-                int cap=band+gap,hdr=(command?band:SellBoxWorkspace.topBand(head,control,gap,hairline))+2*pad;
+                if(profile[6]!=roles[1]||profile[7]!=roles[3])continue;
+                int head=roles[0],body=roles[1],control=Math.max(lineHeight+4,roles[7]),reserve=gap+1,
+                    band=formalHeader(0),desc=roles[6],topBand=Math.max(formalHeader(control),control+reserve);
+                if(band<=0||desc<=0)continue;
+                int cap=band+gap,hdr=(command?band:topBand)+2*pad;
                 int[] raw=(int[])WORKSPACE.invokeExact(w,h,1,9,3,18,hdr,cap,pad,paneGap,gap,margin);
                 if(raw!=null&&raw.length==24&&raw[0]==1&&!command){
                     hdr=band+control+gap+2*pad;
                     raw=(int[])WORKSPACE.invokeExact(w,h,1,9,3,18,hdr,cap,pad,paneGap,gap,margin);
                 }
-                var layout=SellBoxWorkspace.resolve(raw,w,h,command,pad,paneGap,gap,section,margin,lineHeight,head,body,control,desc,band,reserve,claimWidth,unitWidth,rail,Math.max(textWidth(Component.translatable("qshop_sellbox.tab.items")),textWidth(Component.translatable("qshop_sellbox.tab.settings"))),GEOMETRY);
+                if(raw==null||raw.length!=24)continue;
+                int[] content=GEOMETRY.panel(new SellBoxOwnerForm.Rect(raw[9],raw[10],raw[11],raw[12]),pad,0,0,0,0,0);
+                if(content==null||content.length!=20)continue;
+                var copy=command?new SellBoxSettingsLayout.CopyBudget(false,1,1,1,1,1,1,1,1,1,1,1):copyBudget(content[2],body,gap);
+                var layout=SellBoxWorkspace.resolve(raw,w,h,command,pad,paneGap,gap,section,margin,lineHeight,head,body,control,desc,band,reserve,claimWidth,unitWidth,rail,Math.max(textWidth(Component.translatable("qshop_sellbox.tab.items")),textWidth(Component.translatable("qshop_sellbox.tab.settings"))),copy,GEOMETRY);
                 if(layout!=null)return layout;
             }
             return null;
@@ -184,7 +244,7 @@ public final class SellBoxSurface {
         boolean painted=w.itemsTab()==null?panelHeader(g,title,r):panelHeader(g,title,r,w.itemsTab(),w.ownerTab());
         if(!painted){
             var safe=w.itemsTab()!=null&&!w.stacked()?new SellBoxOwnerForm.Rect(r.x(),r.y(),
-                    Math.max(1,w.itemsTab().x()-r.x()-metric("peerGap",4)),r.h()):r;
+                    Math.max(1,w.itemsTab().x()-r.x()-w.settings().peer()),r.h()):r;
             label(g,title,safe,"heading");
         }
     }
@@ -198,9 +258,8 @@ public final class SellBoxSurface {
             draw(g,"slot",w.root().x()+slot.x-1,w.root().y()+slot.y-1,18,18,0);
     }
     /** Optional REAL native edit widget supplied by the compatible library. */
-    public static EditBox inputField(Font font,SellBoxOwnerForm.Rect r,Component name){
+    public static EditBox inputField(Font font,SellBoxOwnerForm.Rect r,Component name,int cap){
         if(INPUT==null||!enabled()||r.w()<10||r.h()<10)return null;
-        int cap=metric("body",8);
         try{return (EditBox)INPUT.invokeExact(font,r.x(),r.y(),r.w(),r.h(),name,cap);}
         catch(Throwable fault){failed(fault);return null;}
     }
@@ -217,7 +276,7 @@ public final class SellBoxSurface {
         throw new IllegalStateException("QShop client UI adapter failed", cause);
     }
     public static boolean enabled() {
-        if (LINKS == null || incompatible||WORKSPACE==null||GLASS==null||PANEL_HEADER==null||INPUT==null||DENSITY==null||CONTROL==null||HEADING==null||LINE==null||PANEL==null||ROWS==null||PEERS==null||FILL==null||ANCHORED==null||TEXT_WIDTH==null||THUMB==null||OFFSET==null) return false;
+        if (LINKS == null || incompatible||WORKSPACE==null||GLASS==null||PANEL_HEADER==null||INPUT==null||DENSITY==null||PHYSICAL_FONT==null||PROJECTED_FONT==null||FORMAL_HEADER==null||WRAP==null||WRAPPED_LINE==null||PANEL==null||ROWS==null||PEERS==null||FILL==null||ANCHORED==null||TEXT_WIDTH==null||THUMB==null||OFFSET==null) return false;
         try { return (boolean) LINKS.enabled().invokeExact(); }
         catch (Throwable t) { return failed(t); }
     }
@@ -236,12 +295,6 @@ public final class SellBoxSurface {
         if (LINKS == null || incompatible) return legacy;
         try { return (int) LINKS.color().invokeExact(role, legacy); }
         catch (Throwable t) { failed(t); return legacy; }
-    }
-
-    public static int metric(String role, int fallback) {
-        if (LINKS == null || incompatible) return fallback;
-        try { return (int) LINKS.metric().invokeExact(role, fallback); }
-        catch (Throwable t) { failed(t); return fallback; }
     }
 
     public static void closeScreen() {

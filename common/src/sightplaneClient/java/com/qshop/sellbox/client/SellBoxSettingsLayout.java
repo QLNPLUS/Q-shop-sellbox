@@ -27,15 +27,24 @@ public final class SellBoxSettingsLayout {
     private enum Kind { SINGLE,IDENTITY,MODES,INTERVAL }
     private record Spec(Kind kind,Field f,int h,int gap){}
     public record Cell(int lane,int row){}
-    public record Metrics(int pad,int peer,int section,int heading,int label,int control,int row,int identity,int line) {
-        public static Metrics of(int p,int q,int g,int fontLine,int headingBand,int bodyCap,int controlHeight,int descriptionLine){
-            int label=Math.max(1,bodyCap),control=Math.max(controlHeight,fontLine+4);
-            return new Metrics(p,q,g,headingBand,label,control,control,
-                    Math.max(control,Math.max(20,label*2+1)),Math.max(1,descriptionLine));
+    /** Actual measured wrapped-line counts from the same shared font renderer. */
+    public record CopyBudget(boolean stackModes,int modeLines,int modeLabelLines,int intervalLabelLines,
+           int authLines,int accessLines,int modeNoteLines,int triggerLines,int notifyLines,int privacyLines,int actionLines,int chatLines){}
+    public record Metrics(int pad,int peer,int section,int heading,int label,int bodyCap,int control,int identity,int line,CopyBudget copy) {
+        public static Metrics of(int p,int q,int g,int fontLine,int headingBand,int bodyCap,int controlHeight,int descriptionLine,CopyBudget copy){
+            int line=Math.max(1,descriptionLine),label=Math.max(bodyCap,line),control=Math.max(controlHeight,fontLine+4);
+            return new Metrics(p,q,g,headingBand,label,bodyCap,control,
+                    Math.max(control,Math.max(20,label*2+1)),line,copy);
         }
+        int controlRows(int n){return Math.max(control,n*line);}
+        int modeHeight(){return Math.max(control,copy.modeLines()*line+2*peer);}
         public int naturalHeight(boolean stacked){
             var left=specs(this,0,stacked);int h=sum(left);
             return 2*pad+(stacked?h:Math.max(h,sum(specs(this,1,false))));
+        }
+        public int maxRowHeight(boolean stacked){
+            int h=specs(this,0,stacked).stream().mapToInt(Spec::h).max().orElse(1);
+            return stacked?h:Math.max(h,specs(this,1,false).stream().mapToInt(Spec::h).max().orElse(1));
         }
     }
     private final Rect[] panel,clip,rail;
@@ -87,22 +96,25 @@ public final class SellBoxSettingsLayout {
         var r=new ArrayList<Spec>();int peer=m.peer(),sec=m.section();
         if(lane==0){
             single(r,Field.OWNER_TITLE,m.heading(),0);r.add(new Spec(Kind.IDENTITY,Field.IDENTITY,m.identity(),peer));
-            single(r,Field.AUTH_NOTE,m.line()*2,peer);
-            single(r,Field.ACCESS_TITLE,m.heading(),sec);single(r,Field.PRIVACY,m.row(),peer);
-            single(r,Field.ACCESS_NOTE,m.line()*2,peer);
+            single(r,Field.AUTH_NOTE,m.line()*m.copy().authLines(),peer);
+            single(r,Field.ACCESS_TITLE,m.heading(),sec);single(r,Field.PRIVACY,m.controlRows(m.copy().privacyLines()),peer);
+            single(r,Field.ACCESS_NOTE,m.line()*m.copy().accessLines(),peer);
             if(stacked)sales(r,m,sec);
-            single(r,Field.NOTIFY_TITLE,m.heading(),sec);single(r,Field.ACTION_BAR,m.row(),peer);
-            single(r,Field.CHAT,m.row(),peer);single(r,Field.NOTIFY_NOTE,m.line()*2,peer);
+            single(r,Field.NOTIFY_TITLE,m.heading(),sec);single(r,Field.ACTION_BAR,m.controlRows(m.copy().actionLines()),peer);
+            single(r,Field.CHAT,m.controlRows(m.copy().chatLines()),peer);single(r,Field.NOTIFY_NOTE,m.line()*m.copy().notifyLines(),peer);
         }else sales(r,m,0);
         return r;
     }
     private static void sales(List<Spec> r,Metrics m,int leading){
         int peer=m.peer(),sec=m.section();
-        single(r,Field.SALE_TITLE,m.heading(),leading);single(r,Field.MODE_LABEL,m.label(),peer);
-        r.add(new Spec(Kind.MODES,Field.INTERVAL_MODE,m.control(),peer));
-        single(r,Field.MODE_NOTE,m.line()*3,peer);
-        single(r,Field.INTERVAL_LABEL,m.label(),sec);r.add(new Spec(Kind.INTERVAL,Field.INPUT,m.control(),peer));
-        single(r,Field.TRIGGER_NOTE,m.line()*2,peer);
+        single(r,Field.SALE_TITLE,m.heading(),leading);single(r,Field.MODE_LABEL,m.line()*m.copy().modeLabelLines(),peer);
+        if(m.copy().stackModes()){
+            single(r,Field.INTERVAL_MODE,m.modeHeight(),peer);
+            single(r,Field.CLOSE_MODE,m.modeHeight(),peer);
+        }else r.add(new Spec(Kind.MODES,Field.INTERVAL_MODE,m.modeHeight(),peer));
+        single(r,Field.MODE_NOTE,m.line()*m.copy().modeNoteLines(),peer);
+        single(r,Field.INTERVAL_LABEL,m.line()*m.copy().intervalLabelLines(),sec);r.add(new Spec(Kind.INTERVAL,Field.INPUT,m.control(),peer));
+        single(r,Field.TRIGGER_NOTE,m.line()*m.copy().triggerLines(),peer);
     }
     static boolean valid(int[] p,int n){return p!=null&&p.length==3+4*n;}
     static Rect rect(int[] a,int i){return new Rect(a[i],a[i+1],a[i+2],a[i+3]);}
@@ -140,6 +152,7 @@ public final class SellBoxSettingsLayout {
                 return rect(parts,f==Field.AVATAR?0:f==Field.IDENTITY?4:8);
             }
             case INTERVAL_MODE,CLOSE_MODE -> {
+                if(m.copy().stackModes())return r;
                 parts=geometry.fill(r,2,peer,1);
                 if(parts==null||parts.length!=8)return new Rect(0,0,0,0);
                 return rect(parts,f==Field.INTERVAL_MODE?0:4);
@@ -160,7 +173,7 @@ public final class SellBoxSettingsLayout {
     }
     public Rect[] checkboxParts(Field f,int[] scroll){
         Rect row=rect(f,scroll);
-        int size=Math.max(1,Math.min(m.label(),row.h()));
+        int size=Math.max(1,Math.min(m.bodyCap(),row.h()));
         int[] p=geometry.anchor(row,m.peer(),new int[]{size,1},new int[]{size,1},new int[]{size,row.w()},new int[]{0,1},new int[]{size,0});
         return p!=null&&p.length==8?new Rect[]{rect(p,0),rect(p,4)}:new Rect[]{new Rect(0,0,0,0),new Rect(0,0,0,0)};
     }
@@ -169,7 +182,9 @@ public final class SellBoxSettingsLayout {
         return r.w()>0&&r.h()>0&&r.x()>=v.x()&&r.y()>=v.y()&&r.x()+r.w()<=v.x()+v.w()&&r.y()+r.h()<=v.y()+v.h();
     }
     public int peer(){return m.peer();}
-    public int bodyLine(){return m.label();}
+    public int bodyCap(){return m.bodyCap();}
+    public int lineHeight(){return m.line();}
+    public boolean stackedModes(){return m.copy().stackModes();}
     public Rect rail(int lane){return rail[lane];}
     public Rect thumb(int lane,int offset){
         int[] a=geometry.thumb(rail[lane],clip[lane].h(),total[lane],offset);

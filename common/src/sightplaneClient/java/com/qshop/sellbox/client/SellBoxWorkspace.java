@@ -8,12 +8,6 @@ public record SellBoxWorkspace(boolean stacked, Rect root, Rect header, Rect tit
         Rect ownerTab, Rect salePane, Rect playerPane, Rect saleCaption, Rect playerCaption,
         SellBoxSettingsLayout settings, int[] coordinates) {
     public static final int PITCH=18;
-    public static int headerBand(int heading,int lineGap,int hairline){
-        return Math.max(12,heading+Math.max(1,lineGap)+Math.max(1,hairline));
-    }
-    public static int topBand(int heading,int control,int lineGap,int hairline){
-        return headerBand(Math.max(heading,control),lineGap,hairline);
-    }
     @Override public int[] coordinates() { return coordinates.clone(); }
     public int itemHeight(){return Math.max(bottom(salePane),bottom(playerPane))-root.y();}
     private static Rect rect(int[] a,int i){return new Rect(a[i],a[i+1],a[i+2],a[i+3]);}
@@ -26,7 +20,7 @@ public record SellBoxWorkspace(boolean stacked, Rect root, Rect header, Rect tit
     private static Rect area(int x,int y,int w,int h){return new Rect(x,y,w,h);}
     public static SellBoxWorkspace resolve(int[] raw,int viewportWidth,int viewportHeight,boolean command,
             int padding,int gutter,int peer,int section,int outer,int lineHeight,int headCap,int bodyCap,int controlH,int descLine,
-            int headingBand,int reserveBelowControls,int claimWidth,int unitWidth,int rail,int tabText,SellBoxSettingsLayout.Geometry geometry) {
+            int headingBand,int reserveBelowControls,int claimWidth,int unitWidth,int rail,int tabText,SellBoxSettingsLayout.CopyBudget copy,SellBoxSettingsLayout.Geometry geometry) {
         if(raw==null||raw.length!=24||(raw[0]!=0&&raw[0]!=1)||geometry==null||rail<1||rail>padding)return null;
         int p=Math.max(1,padding),gap=Math.max(1,peer);
         Rect root=rect(raw,1),header=rect(raw,5),sale=rect(raw,9),player=rect(raw,13);
@@ -37,11 +31,11 @@ public record SellBoxWorkspace(boolean stacked, Rect root, Rect header, Rect tit
         int saleX=raw[17],saleY=raw[18],playerX=raw[20],playerY=raw[21],hotX=raw[22],hotY=raw[23];
         if(!valid(area(saleX-1,saleY-1,162,54),sale)||!valid(area(playerX-1,playerY-1,162,54),player)
                 ||!valid(area(hotX-1,hotY-1,162,18),player))return null;
-        var m=SellBoxSettingsLayout.Metrics.of(p,gap,section,lineHeight,headingBand,bodyCap,controlH,descLine);
+        var m=SellBoxSettingsLayout.Metrics.of(p,gap,section,lineHeight,headingBand,bodyCap,controlH,descLine,copy);
         int panelTop=sale.y(),beforePanel=panelTop-root.y();
         int settingsHeight=command?0:Math.min(m.naturalHeight(stacked),viewportHeight-2*Math.max(1,outer)-beforePanel);
         // Settings content may scroll, but its viewport must fit a full native control and heading.
-        if(!command&&settingsHeight<2*p+Math.max(m.line()*3,Math.max(m.identity(),Math.max(m.control(),m.heading())))+gap)return null;
+        if(!command&&settingsHeight<2*p+m.maxRowHeight(stacked)+gap)return null;
         int required=Math.max(root.h(),command?root.h():beforePanel+settingsHeight);
         if(required>viewportHeight-2*Math.max(1,outer))return null;
         int dy=(viewportHeight-required)/2-root.y();
