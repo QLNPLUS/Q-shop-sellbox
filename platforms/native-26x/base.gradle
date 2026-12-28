@@ -108,10 +108,14 @@ if (minecraft_version.startsWith('1.21.')) {
                 from("../$nativeLoader-1.21.1/src/$kind/java") {
                     exclude '**/kubejs/**'
                     exclude '**/SellBoxSavedData.java'
+                    if (minecraft_version != '1.21.4') exclude '**/SellBoxMarketData.java'
                 }
                 if (kind == 'main') {
                     def ledger = minecraft_version == '1.21.4' ? file('../fabric-1.21.1/src/main/java') : new File(shared, 'shared/main/java')
-                    from(ledger) { include '**/SellBoxSavedData.java' }
+                    from(ledger) {
+                        include '**/SellBoxSavedData.java'
+                        if (minecraft_version != '1.21.4') include '**/SellBoxMarketData.java'
+                    }
                     if (nativeLoader == 'neoforge') from(new File(shared, 'shared/main/java')) { include '**/PendingCredits.java' }
                 }
             } else variants.each { variant -> from new File(shared, "$variant/$kind/java") }
@@ -124,7 +128,13 @@ if (minecraft_version.startsWith('1.21.')) {
             inputs.property 'targetLoader', nativeLoader
             inputs.property 'gameVersion', minecraft_version
             filter { String line ->
+                // 1.21 SavedData uses a string key and the overworld data directory.
+                line = line.replace('Identifier.fromNamespaceAndPath(SellBoxMod.MODID, "qshop_sellbox_markets")', '"qshop_sellbox_markets"')
+                    .replace('dimensions/minecraft/overworld/data/qshop_sellbox/qshop_sellbox_markets.dat', 'data/qshop_sellbox_markets.dat')
                 if (early) {
+                    if (nativeLoader == 'neoforge' && kind == 'test') {
+                        line = line.replace('public static void main(String[] args) { run(); }', 'public static void main(String[] args) { MarketTermsSmokeTest.run(); run(); }')
+                    }
                     if (nativeLoader == 'fabric') {
                         line = line.replace('ResourceLocation skin = owner == null', 'net.minecraft.client.resources.PlayerSkin skin = owner == null')
                             .replace('DefaultPlayerSkin.getDefaultTexture()', 'DefaultPlayerSkin.getDefaultSkin()')
@@ -145,6 +155,8 @@ if (minecraft_version.startsWith('1.21.')) {
             CompoundTag encoded = out.buildResult();''')
                                 .replace('restored.readNbt(encoded, registries);', 'restored.deserialize(net.minecraft.world.level.storage.TagValueInput.create(reporter, registries, encoded));')
                                 .replace('.serverLevel()', '.level()')
+                                .replace('return context + stack.save(player == null', 'return context + ItemStack.CODEC.encodeStart((player == null')
+                                .replace(': player.registryAccess()).toString();', ': player.registryAccess()).createSerializationContext(net.minecraft.nbt.NbtOps.INSTANCE), stack).getOrThrow().toString();')
                                 .replace('player.server,', 'player.level().getServer(),')
                                 .replace('sender.server,', 'sender.level().getServer(),')
                                 .replace('stack.save(RegistryAccess.fromRegistryOfRegistries(BuiltInRegistries.REGISTRY)).toString()', 'net.minecraft.world.item.ItemStack.CODEC.encodeStart(RegistryAccess.fromRegistryOfRegistries(BuiltInRegistries.REGISTRY).createSerializationContext(net.minecraft.nbt.NbtOps.INSTANCE), stack).getOrThrow().toString()')
@@ -158,7 +170,9 @@ if (minecraft_version.startsWith('1.21.')) {
                                 .replace('.renderTooltip(', '.setTooltipForNextFrame(')
                                 .replace('super.setTooltipForNextFrame(', 'super.renderTooltip(')
                         }
-                        line = line.replace('encoded.getInt("Size")', 'encoded.getIntOr("Size", -1)')
+                        line = line.replace('live.save(new CompoundTag(), null)', 'live.saveTag()')
+                            .replace(').getCompound("data")', ').getCompoundOrEmpty("data")')
+                            .replace('encoded.getInt("Size")', 'encoded.getIntOr("Size", -1)')
                             .replace('SellBoxSavedData.load(data.save(new CompoundTag(), registries), registries)', 'SellBoxSavedData.load(data.saveTag())')
                             .replace('SellBoxSavedData.load(restored.save(new CompoundTag(), registries), registries)', 'SellBoxSavedData.load(restored.saveTag())')
                             .replace('TagParser.parseTag(', 'TagParser.parseCompoundFully(')
@@ -197,7 +211,9 @@ if (minecraft_version.startsWith('1.21.')) {
                 line = line.replace('Identifier.fromNamespaceAndPath(SellBoxMod.MODID, DATA_ID)', 'DATA_ID')
                 if (minecraft_version == '1.21.10') {
                     if (line == 'import net.minecraft.server.permissions.Permissions;') return null
-                    line = line.replace('source.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER)', 'source.hasPermission(2)').replace('.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER)', '.hasPermissions(2)')
+                    line = line.replace('IdentifierArgument.', 'ResourceLocationArgument.')
+                               .replace('ctx.getSource().permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER)', 'ctx.getSource().hasPermission(2)')
+                               .replace('source.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER)', 'source.hasPermission(2)').replace('.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER)', '.hasPermissions(2)')
                     line = line.replace('net.minecraft.util.Util.', 'net.minecraft.Util.')
                                .replace('net.minecraft.server.permissions.PermissionSet perms', 'int perms')
                                .replace('.permissions().hasPermission(net.minecraft.server.permissions.Permissions.COMMANDS_GAMEMASTER)', '.hasPermissions(2)')
