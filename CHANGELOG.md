@@ -6,6 +6,8 @@ Release notes are grouped by Minecraft loader when a release supports both Forge
 
 ## [2.2.0-beta.1]
 
+- Ported the opt-in 2.2 market to Minecraft 1.21.4, 1.21.5, 1.21.8, 1.21.10, 1.21.11 and 26.4.1, with separate Fabric and NeoForge builds paired with QShop 2.4.1. This candidate does not replace the 2.1 baseline.
+
 - Adds optional server-wide Sell Box markets. Configure prices per item in JSON on Fabric or TOML on Forge/NeoForge. Supported KubeJS targets can declare and bind a market without a file, or override individual fields.
 - Successful item sales drive the shared volume counter. Optional idle recovery and independent random periods use server ticks. Hover shows the unit price, base price and actual change.
 - At a price boundary, retain excess items in physical boxes or return them from the virtual menu. A stale manual sale requires a refreshed quote. Check any paused market against your wallet and inventory after an abnormal stop.

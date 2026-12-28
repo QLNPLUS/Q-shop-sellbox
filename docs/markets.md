@@ -11,6 +11,18 @@
 | 26.2, 26.3, 26.4 | 25 | NeoForge | No | TOML |
 | 26.2, 26.3, 26.4 | 25 | Fabric | No | JSON |
 
+
+### Additional 2.2 beta ports / 新增移植
+
+| Minecraft | Java | Loaders | QShop used for validation |
+| --- | ---: | --- | --- |
+| 1.21.4 / 1.21.5 / 1.21.8 / 1.21.10 / 1.21.11 | 21 | Fabric, NeoForge | 2.4.1, matching Minecraft and loader |
+| 26.4.1 | 25 | Fabric, NeoForge | 2.4.1, matching Minecraft and loader |
+
+For **these 12 targets**, use the matching **2.2.0-beta.1** Sell Box JAR and QShop **2.4.1**. Do not install both the 2.1 and 2.2 Sell Box JARs. These builds use JSON (Fabric) or TOML (NeoForge) on the logical server. They do **not** add a new KubeJS integration. On Fabric, install the matching Fabric API. QShop Requester is optional and is not a market dependency.
+
+这 12 个新组合使用独立的市场测试版，不覆盖 2.1 基线。选择对应游戏版本和加载器，替换旧 Sell Box；配置清单留空仍为固定价格。升级前一起备份世界、钱包和配置，回退时成套恢复。不要用生产存档测试。
+
 ## Runtime notes / 可选脚本环境
 
 - The market works without KubeJS on all twelve builds. The NeoForge 26.1.2 scripting test used KubeJS 26.1.2-8.0.6, Rhino 2101.2.8-build.91 and Better Advanced Tooltips 2601.1.0-build.11. In the test environment that KubeJS build could not initialize CreativeTabs without `BATIcons`. Better Advanced Tooltips is **not** a Sell Box dependency.
@@ -18,7 +30,7 @@
 
 ## Setup
 
-1. Back up the entire save (including wallets), configuration and scripts. Stop both sides, remove the old Sell Box and install one matching beta on both sides. QShop is required; Fabric also needs Fabric API. Use matching QShop 2.3.x builds (2.3.3-beta.1 or newer in the 2.x line on 26.2–26.4). Omit Jade 26.4.1 with NeoForge 26.4.0.31-beta.
+1. Back up the entire save (including wallets), configuration and scripts. Stop both sides, remove the old Sell Box and install one matching beta on both sides. QShop is required; Fabric also needs Fabric API. For the original targets, use matching QShop 2.3.x builds (2.3.3-beta.1 or newer in the 2.x line on 26.2–26.4). Omit Jade 26.4.1 with NeoForge 26.4.0.31-beta.
 2. **Leave the market lists empty to keep fixed prices.** Nothing is inferred from QShop or Requester. To opt in, edit the logical server configuration with the game stopped. Merge only the two example fields into the generated file; preserve all other settings. Do not define a key twice.
    - Forge and NeoForge: [TOML example](../examples/market-example.toml) for `config/qshop_sellbox-common.toml`.
    - Fabric: [JSON example](../examples/market-example.json) for `config/qshop_sellbox.json`.

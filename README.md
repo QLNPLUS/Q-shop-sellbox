@@ -24,7 +24,7 @@ returns it. Hovering previews a quote and never advances sales.
 | 26.2, 26.3, 26.4 | 25 | Fabric | No | JSON |
 
 Install matching Sell Box and QShop builds on **both** sides; Fabric requires Fabric API.
-Use the QShop 2.3.x build for your loader. On 26.2–26.4, use QShop 2.3.3-beta.1 or
+For the older targets listed above, use the QShop 2.3.x build for your loader. On 26.2–26.4, use QShop 2.3.3-beta.1 or
 newer in the 2.x line. Omit Jade 26.4.1 on NeoForge 26.4.0.31-beta.
 Replace the old Sell Box instead of stacking JARs. Back up the full save, its
 wallet data, configuration and scripts before trying this beta.
@@ -33,6 +33,18 @@ wallet data, configuration and scripts before trying this beta.
 [Fields and scripting / 参数与脚本](docs/market-kubejs-neo121.md) ·
 [TOML](examples/market-example.toml) · [JSON](examples/market-example.json) ·
 [Server script](examples/kubejs/server_scripts/sellbox_market.js)
+
+
+### Additional 2.2 beta ports / 新增移植
+
+| Minecraft | Java | Loaders | QShop used for validation |
+| --- | ---: | --- | --- |
+| 1.21.4 / 1.21.5 / 1.21.8 / 1.21.10 / 1.21.11 | 21 | Fabric, NeoForge | 2.4.1, matching Minecraft and loader |
+| 26.4.1 | 25 | Fabric, NeoForge | 2.4.1, matching Minecraft and loader |
+
+For **these 12 targets**, use the matching **2.2.0-beta.1** Sell Box JAR and QShop **2.4.1**. Do not install both the 2.1 and 2.2 Sell Box JARs. These builds use JSON (Fabric) or TOML (NeoForge) on the logical server. They do **not** add a new KubeJS integration. On Fabric, install the matching Fabric API. QShop Requester is optional and is not a market dependency.
+
+这 12 个新组合使用独立的市场测试版，不覆盖 2.1 基线。选择对应游戏版本和加载器，替换旧 Sell Box；配置清单留空仍为固定价格。升级前一起备份世界、钱包和配置，回退时成套恢复。不要用生产存档测试。
 
 ## Source provenance
 
