@@ -5,6 +5,8 @@ import java.lang.invoke.MethodHandles;
 import java.lang.invoke.MethodType;
 import com.mojang.logging.LogUtils;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.Font;
+import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.Slot;
@@ -20,6 +22,12 @@ public final class SellBoxSurface {
     private static final String API = "com.qshop.client.presentation.ShopUi";
     private static final Links LINKS = link();
     private static final MethodHandle WORKSPACE = linkWorkspace();
+    private static final MethodHandle GLASS = optional("panelGlass",MethodType.methodType(boolean.class,
+            GuiGraphics.class,int.class,int.class,int[].class));
+    private static final MethodHandle SECTION = optional("sectionHeader",MethodType.methodType(boolean.class,
+            GuiGraphics.class,Component.class,int.class,int.class,int.class,int.class,double.class,int[].class));
+    private static final MethodHandle INPUT = optional("inputField",MethodType.methodType(EditBox.class,
+            Font.class,int.class,int.class,int.class,int.class,Component.class,int.class));
     private static boolean incompatible;
     private SellBoxSurface() {}
 
@@ -45,6 +53,12 @@ public final class SellBoxSurface {
             return null;
         }
     }
+    private static MethodHandle optional(String name,MethodType type) {
+        try {
+            Class<?> api=Class.forName(API,false,SellBoxSurface.class.getClassLoader());
+            return MethodHandles.publicLookup().findStatic(api,name,type);
+        } catch(ReflectiveOperationException|LinkageError|SecurityException absent) {return null;}
+    }
     private static MethodHandle linkWorkspace() {
         try {
             Class<?> api=Class.forName(API,false,SellBoxSurface.class.getClassLoader());
@@ -54,7 +68,7 @@ public final class SellBoxSurface {
         } catch(ReflectiveOperationException|LinkageError|SecurityException absent) {return null;}
     }
     public static SellBoxWorkspace layout(int w,int h,boolean command,int claimWidth,int unitWidth,int lineHeight) {
-        if(WORKSPACE==null||!enabled())return null;
+        if(WORKSPACE==null||GLASS==null||SECTION==null||!enabled())return null;
         int p=metric("contentPadding",8),gutter=metric("paneGap",12),q=metric("peerGap",4),
                 section=metric("sectionGap",8),outer=metric("outerMargin",8);
         int head=metric("heading",lineHeight),body=metric("body",lineHeight),control=Math.max(16,metric("controlHeight",2*body+6));
@@ -75,21 +89,63 @@ public final class SellBoxSurface {
         }catch(Throwable fault){failed(fault);return null;}
     }
 
-    public static boolean panel(GuiGraphics g,SellBoxOwnerForm.Rect r) {
-        return draw(g,"panel",r.x(),r.y(),r.w(),r.h(),0);
+    private static int[] tuples(SellBoxOwnerForm.Rect... r){
+        int[] out=new int[r.length*4];
+        for(int i=0;i<r.length;i++){
+            out[i*4]=r[i].x();out[i*4+1]=r[i].y();out[i*4+2]=r[i].w();out[i*4+3]=r[i].h();
+        }
+        return out;
+    }
+    /** Actual screen-space rectangles only. Called once in native renderBg before all foreground. */
+    public static boolean glass(GuiGraphics g,int screenW,int screenH,SellBoxWorkspace w,boolean settings){
+        if(GLASS==null||!enabled())return false;
+        int[] rects;
+        if(settings){
+            var s=w.settings();
+            rects=s.lanes()==1?tuples(w.header(),s.panel(0)):tuples(w.header(),s.panel(0),s.panel(1));
+        }else rects=tuples(w.header(),w.salePane(),w.playerPane());
+        try{return (boolean)GLASS.invokeExact(g,screenW,screenH,rects);}
+        catch(Throwable fault){return failed(fault);}
     }
     public static boolean label(GuiGraphics g,Component value,SellBoxOwnerForm.Rect r,String role) {
         return text(g,value,r.x(),r.y(),r.w(),r.h(),role,false,color(role.equals("description")?"description":"text",-1));
     }
+    /** Use the shared fixed physical header. The available blank peer/panel padding may supply
+     * its additional paint height, without changing any real slot or widget coordinate. */
+    public static boolean section(GuiGraphics g,Component label,SellBoxOwnerForm.Rect r,
+                                  SellBoxOwnerForm.Rect pane,int top,int bottom,boolean reservePad,
+                                  SellBoxOwnerForm.Rect... controls){
+        if(SECTION==null||!enabled())return false;
+        int needed=metric("heading",12)+2*((metric("contentPadding",8)+1)/2);
+        int extra=Math.max(0,needed-r.h()),y=r.y()-extra/2,h=r.h()+extra;
+        if(y<top||y+h>bottom)return false;
+        int x=reservePad?pane.x():r.x(),width=reservePad?pane.w():r.w();
+        try{return (boolean)SECTION.invokeExact(g,label,x,y,width,h,1.0,tuples(controls));}
+        catch(Throwable fault){return failed(fault);}
+    }
     public static void header(GuiGraphics g,SellBoxWorkspace w,Component title) {
-        panel(g,w.header());label(g,title,w.title(),"heading");
+        var r=w.title();var p=w.header();
+        int bottom=w.itemsTab()!=null&&w.stacked()?w.itemsTab().y():p.y()+p.h();
+        boolean painted=w.itemsTab()==null?section(g,title,r,p,p.y(),bottom,true):
+                section(g,title,r,p,p.y(),bottom,true,w.itemsTab(),w.ownerTab());
+        if(!painted)label(g,title,r,"heading");
     }
     public static void workspaceInventory(GuiGraphics g,AbstractContainerMenu menu,SellBoxWorkspace w,boolean command) {
-        panel(g,w.salePane());panel(g,w.playerPane());
-        label(g,Component.translatable("qshop_sellbox.workspace.sale"),w.saleCaption(),"heading");
-        label(g,Component.translatable("container.inventory"),w.playerCaption(),"heading");
+        Component sale=Component.translatable("qshop_sellbox.workspace.sale");
+        Component player=Component.translatable("container.inventory");
+        var a=w.saleCaption();var b=w.playerCaption();
+        int capGap=Math.max(1,metric("peerGap",4));
+        if(!section(g,sale,a,w.salePane(),w.salePane().y(),a.y()+a.h()+capGap,true))label(g,sale,a,"heading");
+        if(!section(g,player,b,w.playerPane(),w.playerPane().y(),b.y()+b.h()+capGap,true))label(g,player,b,"heading");
         for(Slot slot:menu.slots)if(slot.isActive())
             draw(g,"slot",w.root().x()+slot.x-1,w.root().y()+slot.y-1,18,18,0);
+    }
+    /** Optional REAL native edit widget supplied by the compatible library. */
+    public static EditBox inputField(Font font,SellBoxOwnerForm.Rect r,Component name){
+        if(INPUT==null||!enabled()||r.w()<10||r.h()<10)return null;
+        int cap=metric("body",8);
+        try{return (EditBox)INPUT.invokeExact(font,r.x(),r.y(),r.w(),r.h(),name,cap);}
+        catch(Throwable fault){failed(fault);return null;}
     }
 
     private static boolean failed(Throwable cause) {

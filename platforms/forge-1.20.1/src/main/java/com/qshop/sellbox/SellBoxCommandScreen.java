@@ -13,6 +13,7 @@ import net.minecraft.world.entity.player.Inventory;
 public final class SellBoxCommandScreen extends AbstractContainerScreen<SellBoxCommandMenu> {
     private static final int DARK_TEXT_COLOR = 0xFF555555;
     private SellBoxWorkspace workspace;
+    private boolean glassDrawn,glassFailed;
     private final SellBoxWorkspaceMount mount=new SellBoxWorkspaceMount();
 
     public SellBoxCommandScreen(SellBoxCommandMenu menu, Inventory inventory, Component title) {
@@ -24,7 +25,7 @@ public final class SellBoxCommandScreen extends AbstractContainerScreen<SellBoxC
 
     @Override
     protected void init(){
-        mount.restore(menu);workspace=null;imageWidth=176;imageHeight=166;
+        mount.restore(menu);workspace=null;glassDrawn=glassFailed=false;imageWidth=176;imageHeight=166;
         var layout=SellBoxSurface.layout(width,height,true,0,0,font.lineHeight);
         if(mount.mount(menu,layout)){
             workspace=layout;imageWidth=layout.root().w();imageHeight=layout.root().h();
@@ -33,8 +34,8 @@ public final class SellBoxCommandScreen extends AbstractContainerScreen<SellBoxC
         if(workspace!=null){leftPos=workspace.root().x();topPos=workspace.root().y();}
     }
     private boolean ensureWorkspace(){
-        if(workspace!=null&&(!SellBoxSurface.enabled()||!mount.matches(menu))){
-            mount.restore(menu);workspace=null;hoveredSlot=null;
+        if(workspace!=null&&(glassFailed||!SellBoxSurface.enabled()||!mount.matches(menu))){
+            mount.restore(menu);workspace=null;hoveredSlot=null;glassFailed=false;
             imageWidth=176;imageHeight=166;leftPos=(width-imageWidth)/2;topPos=(height-imageHeight)/2;
             if(mount.poisoned())onClose();
             return false;
@@ -49,8 +50,10 @@ public final class SellBoxCommandScreen extends AbstractContainerScreen<SellBoxC
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         if(!ensureWorkspace())return;
+        glassDrawn=false;
         if(workspace!=null)SellBoxSurface.draw(graphics,"backdrop",0,0,width,height,0);
         super.render(graphics, mouseX, mouseY, partialTick);
+        if(glassFailed){ensureWorkspace();return;}
         graphics.pose().pushPose();
         graphics.pose().translate(0, 0, 700);
         super.renderTooltip(graphics, mouseX, mouseY);
@@ -73,6 +76,8 @@ public final class SellBoxCommandScreen extends AbstractContainerScreen<SellBoxC
     @Override
     protected void renderBg(GuiGraphics graphics, float partialTick, int mouseX, int mouseY) {
         if(workspace!=null){
+            if(!glassDrawn){glassDrawn=true;glassFailed=!SellBoxSurface.glass(graphics,width,height,workspace,false);}
+            if(glassFailed)return;
             SellBoxSurface.workspaceInventory(graphics,menu,workspace,true);
             SellBoxSurface.header(graphics,workspace,title);
         }else SellBoxTextures.commandBackground(graphics,leftPos,topPos);

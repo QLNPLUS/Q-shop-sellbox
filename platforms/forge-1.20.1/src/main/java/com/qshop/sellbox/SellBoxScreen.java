@@ -56,9 +56,10 @@ public final class SellBoxScreen extends AbstractContainerScreen<SellBoxMenu> {
     private final EnumMap<SellBoxLayoutDebug.Widget, OwnerActionButton> ownerButtons =
             new EnumMap<>(SellBoxLayoutDebug.Widget.class);
     private final SellInterval.Editor interval;
-    private LayeredEditBox intervalInput;
+    private EditBox intervalInput;
     private boolean settingsCommitted;
     private SellBoxWorkspace workspace;
+    private boolean glassDrawn,glassFailed;
     private final SellBoxWorkspaceMount mount=new SellBoxWorkspaceMount();
     private final int[] settingsScroll={0,0};
     private int scrollbarDrag=-1;
@@ -211,8 +212,9 @@ public final class SellBoxScreen extends AbstractContainerScreen<SellBoxMenu> {
     @Override
     protected void init() {
         boolean restoreIntervalFocus = tab == 1 && intervalInput != null && intervalInput.isFocused();
+        int restoreCursor=intervalInput==null?-1:intervalInput.getCursorPosition();
         mount.restore(menu);
-        workspace=null;scrollbarDrag=-1;
+        workspace=null;scrollbarDrag=-1;glassDrawn=glassFailed=false;
         imageWidth=176;imageHeight=166;
         int unitWidth=0;
         for(SellInterval.Unit unit:SellInterval.Unit.values())
@@ -230,22 +232,9 @@ public final class SellBoxScreen extends AbstractContainerScreen<SellBoxMenu> {
             // Registered for keyboard focus and narration; render on the explicit GUI layer below.
             tabButtons[view] = addWidget(new ViewTabButton(view, tabX(view), tabY(view), tabWidth(), tabHeight()));
         }
-        // Keep the widget slightly inside the 96x12 texture, matching Q-shop's input layout.
-        intervalInput = new LayeredEditBox(font, screenX(SellBoxLayoutDebug.Widget.INTERVAL_INPUT, 10),
-                screenY(SellBoxLayoutDebug.Widget.INTERVAL_INPUT, 123), 92, 14,
-                Component.translatable("qshop_sellbox.setting.interval_input"));
-        intervalInput.setMaxLength(16);
-        intervalInput.setFilter(value -> interval.unit().accepts(value));
-        intervalInput.setBordered(false);
-        intervalInput.setTextColor(TEXT_COLOR);
-        intervalInput.setTextColorUneditable(TEXT_COLOR);
-        intervalInput.setCanLoseFocus(true);
-        intervalInput.setValue(interval.text());
-        intervalInput.setResponder(interval::edit);
-        // The input overlaps the player inventory's second row on the item tab.
-        // Keep it out of the widget hit-test tree until the settings tab is active.
-        intervalInput.setVisible(tab == 1);
-        addRenderableWidget(intervalInput);
+        intervalInput=newIntervalInput();
+        if(restoreCursor>=0)intervalInput.setCursorPosition(Math.min(restoreCursor,intervalInput.getValue().length()));
+        addWidget(intervalInput);
         ownerButtons.clear();
         for (SellBoxLayoutDebug.Widget id : List.of(SellBoxLayoutDebug.Widget.OWNER_BUTTON,
                     SellBoxLayoutDebug.Widget.MODE_INTERVAL, SellBoxLayoutDebug.Widget.MODE_CLOSED_GUI,
@@ -257,6 +246,28 @@ public final class SellBoxScreen extends AbstractContainerScreen<SellBoxMenu> {
         if (restoreIntervalFocus&&intervalInput.visible&&intervalInput.active) setFocused(intervalInput);
     }
 
+    private EditBox newIntervalInput(){
+        Component label=Component.translatable("qshop_sellbox.setting.interval_input");
+        EditBox field=workspace==null?null:SellBoxSurface.inputField(font,settings().rect(Field.INPUT,settingsScroll),label);
+        if(field==null)field=new LayeredEditBox(font,screenX(SellBoxLayoutDebug.Widget.INTERVAL_INPUT,10),
+                screenY(SellBoxLayoutDebug.Widget.INTERVAL_INPUT,123),92,14,label);
+        field.setMaxLength(16);field.setFilter(value->interval.unit().accepts(value));
+        field.setBordered(!(field instanceof LayeredEditBox));
+        field.setTextColor(TEXT_COLOR);field.setTextColorUneditable(TEXT_COLOR);
+        field.setCanLoseFocus(true);field.setValue(interval.text());field.setResponder(interval::edit);
+        field.setVisible(tab==1);
+        return field;
+    }
+    private void restoreNativeField(){
+        if(intervalInput==null||intervalInput instanceof LayeredEditBox)return;
+        boolean focused=intervalInput.isFocused();int cursor=intervalInput.getCursorPosition();
+        if(getFocused()==intervalInput)setFocused(null);
+        removeWidget(intervalInput);
+        intervalInput=newIntervalInput();
+        intervalInput.setCursorPosition(Math.min(cursor,intervalInput.getValue().length()));
+        addWidget(intervalInput);
+        if(focused&&tab==1)setFocused(intervalInput);
+    }
     private void updatePos(){
         if(workspace!=null){
             leftPos=workspace.root().x();topPos=workspace.root().y();
@@ -272,9 +283,9 @@ public final class SellBoxScreen extends AbstractContainerScreen<SellBoxMenu> {
     /** Revalidate before every pointer/key/render entry. A failed restore closes the real menu;
      * a successful restore permits native interaction only after the original geometry is restored. */
     private boolean ensureWorkspace(){
-        if(workspace!=null&&(!SellBoxSurface.enabled()||!mount.matches(menu))){
-            mount.restore(menu);workspace=null;hoveredSlot=null;scrollbarDrag=-1;
-            updatePos();syncTabPositions();syncIntervalInputPosition();syncOwnerActions();
+        if(workspace!=null&&(glassFailed||!SellBoxSurface.enabled()||!mount.matches(menu))){
+            mount.restore(menu);workspace=null;hoveredSlot=null;scrollbarDrag=-1;glassFailed=false;
+            updatePos();restoreNativeField();syncTabPositions();syncIntervalInputPosition();syncOwnerActions();
             if(mount.poisoned())onClose();
             return false; // Consume the input/frame which discovered the geometry transition.
         }
@@ -285,7 +296,8 @@ public final class SellBoxScreen extends AbstractContainerScreen<SellBoxMenu> {
     @Override
     protected void renderBg(GuiGraphics graphics, float partialTick, int mouseX, int mouseY) {
         if(workspace!=null){
-            if(tab==0)SellBoxSurface.workspaceInventory(graphics,menu,workspace,false);
+            if(!glassDrawn){glassDrawn=true;glassFailed=!SellBoxSurface.glass(graphics,width,height,workspace,tab==1);}
+            if(!glassFailed&&tab==0)SellBoxSurface.workspaceInventory(graphics,menu,workspace,false);
             return;
         }
         SellBoxTextures.background(graphics, leftPos, topPos);
@@ -312,6 +324,7 @@ public final class SellBoxScreen extends AbstractContainerScreen<SellBoxMenu> {
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         if(!ensureWorkspace())return;
+        glassDrawn=false;
         SellBoxEmiCompat.setSettingsSuppressed(tab == 1);
         syncOwnerActions();
         syncIntervalInputPosition();
@@ -328,13 +341,12 @@ public final class SellBoxScreen extends AbstractContainerScreen<SellBoxMenu> {
             graphics.flush();
         }
 
+        if(glassFailed){ensureWorkspace();return;}
         graphics.pose().pushPose();
         graphics.pose().translate(0, 0, 300);
         if(workspace!=null)SellBoxSurface.header(graphics,workspace,title);
         if (tab == 1) {
-            if(workspace!=null){
-                for(int lane=0;lane<settings().lanes();lane++)SellBoxSurface.panel(graphics,settings().panel(lane));
-            }else SellBoxTextures.ownerBackground(graphics,leftPos,topPos);
+            if(workspace==null)SellBoxTextures.ownerBackground(graphics,leftPos,topPos);
             flushAll(graphics);
             renderOwnerPage(graphics, mouseX, mouseY);
         }
@@ -344,16 +356,16 @@ public final class SellBoxScreen extends AbstractContainerScreen<SellBoxMenu> {
 
         if (tab == 1 && intervalInput != null && intervalInput.visible) {
             graphics.pose().pushPose();
-            // Use the bordered EditBox text origin with our existing 96x12 frame.
-            // One pose covers vanilla glyphs, caret and selection without changing the hitbox.
-            int textY = screenY(SellBoxLayoutDebug.Widget.INTERVAL_INPUT, INTERVAL_FRAME_Y)
-                    + (SellBoxTextures.INPUT_HEIGHT - EDIT_BOX_GLYPH_HEIGHT) / 2;
-            if (workspace != null) {
-                DebugBounds b = debugBounds(SellBoxLayoutDebug.Widget.INTERVAL_INPUT);
-                textY = b.y() + (b.height() - EDIT_BOX_GLYPH_HEIGHT)/2;
+            if(intervalInput instanceof LayeredEditBox nativeField){
+                int textY=screenY(SellBoxLayoutDebug.Widget.INTERVAL_INPUT,INTERVAL_FRAME_Y)
+                        +(SellBoxTextures.INPUT_HEIGHT-EDIT_BOX_GLYPH_HEIGHT)/2;
+                if(workspace!=null){DebugBounds b=debugBounds(SellBoxLayoutDebug.Widget.INTERVAL_INPUT);textY=b.y()+(b.height()-EDIT_BOX_GLYPH_HEIGHT)/2;}
+                graphics.pose().translate(0,textY-nativeField.getY(),400);
+                nativeField.renderManually(graphics,mouseX,mouseY,partialTick);
+            }else{
+                graphics.pose().translate(0,0,400);
+                intervalInput.render(graphics,mouseX,mouseY,partialTick);
             }
-            graphics.pose().translate(0, textY - intervalInput.getY(), 400);
-            intervalInput.renderManually(graphics, mouseX, mouseY, partialTick);
             graphics.flush();
             graphics.pose().popPose();
         }
@@ -454,10 +466,24 @@ public final class SellBoxScreen extends AbstractContainerScreen<SellBoxMenu> {
         var s=settings();
         for(int lane=0;lane<s.lanes();lane++){
             var clip=s.clip(lane);
+            var pane=s.panel(lane);
+            var painted=java.util.EnumSet.noneOf(Field.class);
+            for(Field id:List.of(Field.OWNER_TITLE,Field.ACCESS_TITLE,Field.SALE_TITLE,Field.NOTIFY_TITLE)){
+                if(s.lane(id)!=lane||!s.fullyVisible(id,settingsScroll))continue;
+                var row=s.rect(id,settingsScroll);
+                int top=settingsScroll[lane]==0?pane.y():clip.y();
+                int bottom=s.maxScroll(lane)==0?Math.min(pane.y()+pane.h(),row.y()+row.h()+s.peer()):Math.min(clip.y()+clip.h(),row.y()+row.h()+s.peer());
+                Component caption=Component.translatable(switch(id){
+                    case OWNER_TITLE->"qshop_sellbox.owner";case ACCESS_TITLE->"qshop_sellbox.workspace.privacy";
+                    case SALE_TITLE->"qshop_sellbox.workspace.sale_rules";default->"qshop_sellbox.workspace.notifications";
+                });
+                if(s.maxScroll(lane)==0?SellBoxSurface.section(g,caption,row,pane,top,bottom,true):
+                        SellBoxSurface.section(g,caption,row,pane,top,bottom,true,s.rail(lane)))painted.add(id);
+            }
             g.enableScissor(clip.x(),clip.y(),clip.x()+clip.w(),clip.y()+clip.h());
             try {
                 for(Field id:Field.values()){
-                    if(s.lane(id)!=lane)continue;
+                    if(s.lane(id)!=lane||painted.contains(id))continue;
                     var r=s.rect(id,settingsScroll);
                     if(r.y()+r.h()<=clip.y()||r.y()>=clip.y()+clip.h())continue;
                     switch(id){
@@ -469,7 +495,8 @@ public final class SellBoxScreen extends AbstractContainerScreen<SellBoxMenu> {
                         }
                         case INPUT -> {
                             int state=canEditInterval()?(intervalInput!=null&&intervalInput.isFocused()?SellBoxSurface.FOCUSED:0):SellBoxSurface.DISABLED;
-                            SellBoxSurface.draw(g,"input",r.x(),r.y(),r.w(),r.h(),state);
+                            if(intervalInput instanceof LayeredEditBox||intervalInput==null||!intervalInput.visible)
+                                SellBoxSurface.draw(g,"input",r.x(),r.y(),r.w(),r.h(),state);
                         }
                         case CLAIM,INTERVAL_MODE,CLOSE_MODE,UNIT,ACTION_BAR,CHAT,PRIVACY -> {}
                         default -> {
@@ -795,9 +822,10 @@ public final class SellBoxScreen extends AbstractContainerScreen<SellBoxMenu> {
 
     private void syncIntervalInputPosition() {
         if (intervalInput == null) return;
+        if(workspace!=null&&tab!=1){intervalInput.setVisible(false);intervalInput.active=false;return;}
         if (tab == 1 && workspace != null) {
             DebugBounds b = debugBounds(SellBoxLayoutDebug.Widget.INTERVAL_INPUT);
-            int pad = Math.max(2,Math.min(4,settings().peer()));
+            int pad=intervalInput instanceof LayeredEditBox?Math.max(2,Math.min(4,settings().peer())):0;
             boolean visible=settings().fullyVisible(Field.INPUT,settingsScroll);
             intervalInput.setVisible(visible);intervalInput.setEditable(canEditInterval());intervalInput.active=visible&&canEditInterval();
             intervalInput.setTextColorUneditable(SellBoxSurface.color("muted",TEXT_COLOR));
