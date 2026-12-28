@@ -52,3 +52,32 @@ Separate, loopback-only dedicated servers were started with exactly two installe
 | NeoForge 1.21.1 | 975cd62ec2cd01aafe1bb8d4e6b229f4d60928333695d0258b9610868be4d30d | Same real block/command checks and clean stop, exit 0. |
 
 These two server checks confirm classloading and registration with the old core. They do not show client appearance or a settled wallet transaction.
+
+## Multi-version isolation
+
+The early NeoForge 1.21.4/1.21.5/1.21.8 port generator reads
+`platforms/neoforge-1.21.1/src/main/java`. This inherited tree therefore retains all
+three original client classes (SellBoxScreen, SellBoxCommandScreen and SellBoxLayoutDebug).
+Only the supported 1.21.1 loader selects their replacements in `src/sightplane/java`.
+Its Gradle source filter compares canonical files, so it excludes an original without
+excluding the same name in the overlay. The shared bridge/geometry directory is also
+registered only by 1.21.1 NeoForge and 1.20.1 Forge. Other loader/version generators
+continue to consume exactly the legacy conforming sources; no presentation dependency
+is added there.
+
+Verification after the isolation-only migration:
+
+- NeoForge 1.21.1: source-set assertion `verifySightplaneSourceIsolation` and a forced
+  `compileJava` passed. All 86 compiled SellBox class entries were compared byte for byte
+  with the previously frozen candidate JAR, with zero differences. No package task
+  was run; its SHA-256 remains the exact candidate above.
+- NeoForge 1.21.4: actual generator and `compileJava` with the pinned 2.4.1 core and
+  Jade SHA-512 checked override passed.
+- NeoForge 1.21.5 and 1.21.8: actual `generateSellbox121Main` passed. Across 1.21.4,
+  1.21.5 and 1.21.8 each generated tree contained 31 Java files, no SellBoxSurface,
+  SellBoxOwnerForm, QShop presentation or Sightplane UI imports/references. All nine
+  generated screen/debug file SHA-256 hashes matched the matching baseline release
+  generated files exactly.
+- Forge 1.20.1 was not changed by this isolation-only correction; its original
+  candidate remains unchanged. Fabric and newer native shared trees do not inherit
+  the modified NeoForge 1.21.1 source overlay.

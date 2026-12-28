@@ -116,3 +116,37 @@ apply from: '../../common/gradle/sellbox-shared.gradle'
 
 // Optional presentation source. Only loaders with a supported native UI Lib ABI include it.
 sourceSets.main.java.srcDir(file('../../common/src/sightplaneClient/java'))
+
+// 1.21.4/5/8 reuse the untouched src/main/java via native-26x/base.gradle.
+// Only this target selects these three client replacements. The file-based filter
+// excludes originals without also excluding the same relative path in the overlay.
+def themedClient = file('src/sightplane/java')
+def originalClientFiles = [
+        'com/qshop/sellbox/SellBoxScreen.java',
+        'com/qshop/sellbox/SellBoxCommandScreen.java',
+        'com/qshop/sellbox/client/SellBoxLayoutDebug.java'
+].collect { file("src/main/java/$it").canonicalFile } as Set
+sourceSets.main.java.srcDir(themedClient)
+sourceSets.main.java.exclude { entry -> originalClientFiles.contains(entry.file.canonicalFile) }
+
+tasks.register('verifySightplaneSourceIsolation') {
+    group = 'verification'
+    description = 'Verify that only the intended NeoForge 1.21.1 overlay is compiled.'
+    doLast {
+        def selected = sourceSets.main.java.files.collect { it.canonicalFile } as Set
+        originalClientFiles.each { original ->
+            File replacement = new File(themedClient, file('src/main/java').toPath()
+                    .relativize(original.toPath()).toString()).canonicalFile
+            if (!selected.contains(replacement) || selected.contains(original)) {
+                throw new GradleException("Client source isolation failed: $replacement")
+            }
+        }
+        if (fileTree('src/main/java').matching {
+            include '**/*.java'
+        }.files.any { it.getText('UTF-8') =~ /\b(SellBoxSurface|SellBoxOwnerForm)\b/ }) {
+            throw new GradleException('The inherited legacy source tree contains optional-presentation calls.')
+        }
+        logger.lifecycle('PASS: NeoForge 1.21.1 uses three exclusive overlay sources; inherited tree is clean.')
+    }
+}
+tasks.named('check') { dependsOn tasks.named('verifySightplaneSourceIsolation') }

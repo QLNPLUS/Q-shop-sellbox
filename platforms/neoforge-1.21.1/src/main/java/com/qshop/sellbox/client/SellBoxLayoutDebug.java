@@ -122,14 +122,6 @@ public final class SellBoxLayoutDebug {
         selected = visible.get(next);
     }
 
-    /** Apply explicit debug nudges to a semantic layout without inheriting the old texture offsets. */
-    public static int adjustedX(Widget widget, int x) {
-        return x + position(widget).x() - DEFAULT_POSITIONS.get(widget).x();
-    }
-    public static int adjustedY(Widget widget, int y) {
-        return y + position(widget).y() - DEFAULT_POSITIONS.get(widget).y();
-    }
-
     public static int x(Widget widget, int normalX) {
         return normalX + position(widget).x();
     }
