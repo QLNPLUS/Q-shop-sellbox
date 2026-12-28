@@ -110,6 +110,11 @@ if (minecraft_version.startsWith('1.21.')) {
                     exclude '**/SellBoxSavedData.java'
                     if (minecraft_version != '1.21.4') exclude '**/SellBoxMarketData.java'
                 }
+                // The early Fabric fixtures predate the 2.2 market. Run its shared
+                // pricing/bounds suite as well as the existing native inventory checks.
+                if (kind == 'test' && nativeLoader == 'fabric') {
+                    from(new File(shared, 'shared/test/java')) { include '**/MarketTermsSmokeTest.java' }
+                }
                 if (kind == 'main') {
                     def ledger = minecraft_version == '1.21.4' ? file('../fabric-1.21.1/src/main/java') : new File(shared, 'shared/main/java')
                     from(ledger) {
@@ -132,6 +137,9 @@ if (minecraft_version.startsWith('1.21.')) {
                 line = line.replace('Identifier.fromNamespaceAndPath(SellBoxMod.MODID, "qshop_sellbox_markets")', '"qshop_sellbox_markets"')
                     .replace('dimensions/minecraft/overworld/data/qshop_sellbox/qshop_sellbox_markets.dat', 'data/qshop_sellbox_markets.dat')
                 if (early) {
+                    if (nativeLoader == 'fabric' && kind == 'test' && line.trim() == 'pricingAndRecovery();') {
+                        line = line.replace('pricingAndRecovery();', 'MarketTermsSmokeTest.run(); pricingAndRecovery();')
+                    }
                     if (nativeLoader == 'neoforge' && kind == 'test') {
                         line = line.replace('public static void main(String[] args) { run(); }', 'public static void main(String[] args) { MarketTermsSmokeTest.run(); run(); }')
                     }
