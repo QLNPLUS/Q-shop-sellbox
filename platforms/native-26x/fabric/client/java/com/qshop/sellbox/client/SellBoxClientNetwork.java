@@ -4,6 +4,8 @@ import com.qshop.sellbox.SellBoxNetwork.ClaimOwnerPacket;
 import com.qshop.sellbox.SellBoxNetwork.SetSettingsPacket;
 import com.qshop.sellbox.SellBoxNetwork.SyncOwnersPacket;
 import com.qshop.sellbox.SellBoxNetwork.SyncPricesPacket;
+import com.qshop.sellbox.SellBoxNetwork.QueryPricePacket;
+import com.qshop.sellbox.SellBoxNetwork.PriceResultPacket;
 import com.qshop.sellbox.SellMode;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.core.BlockPos;
@@ -16,6 +18,12 @@ public final class SellBoxClientNetwork {
                 (packet, context) -> SellBoxClient.applyOwners(packet));
         ClientPlayNetworking.registerGlobalReceiver(SyncPricesPacket.TYPE,
                 (packet, context) -> SellBoxClient.applyPrices(packet));
+        ClientPlayNetworking.registerGlobalReceiver(PriceResultPacket.TYPE,
+                (packet, context) -> SellBoxClient.applyPriceResult(packet));
+    }
+
+    static void query(QueryPricePacket packet) {
+        if (ClientPlayNetworking.canSend(QueryPricePacket.TYPE)) ClientPlayNetworking.send(packet);
     }
 
     public static void sendClaimOwner(int menu, BlockPos pos) {

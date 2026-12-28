@@ -75,6 +75,7 @@ public final class SellBoxMod {
         BLOCK_ENTITIES.register(bus);
         MENUS.register(bus);
         TABS.register(bus);
+        bus.addListener(SellBoxEvents::onConfigReload);
         modContainer.registerConfig(ModConfig.Type.COMMON, SellBoxConfig.SPEC,
                 "qshop_sellbox-common.toml");
         SellBoxNetwork.init(bus);

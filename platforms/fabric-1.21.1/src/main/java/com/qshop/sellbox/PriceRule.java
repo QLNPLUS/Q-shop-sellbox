@@ -1,7 +1,7 @@
 package com.qshop.sellbox;
 
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.item.ItemStack;
 
 import java.util.Objects;
@@ -15,9 +15,16 @@ public final class PriceRule {
     private final double value;
     private final String currency;
     private final Kind kind;
+    private final String marketId;
 
     public PriceRule(String itemId, CompoundTag nbt, double value, String currency,
                      Kind kind) {
+        this(itemId, nbt, value, currency, kind, "");
+    }
+
+    public PriceRule(String itemId, CompoundTag nbt, double value, String currency,
+                     Kind kind, String marketId) {
+        this.marketId = marketId == null ? "" : marketId;
         this.itemId = itemId == null ? "" : itemId;
         this.nbt = nbt == null ? new CompoundTag() : nbt.copy();
         this.value = value;
@@ -30,6 +37,7 @@ public final class PriceRule {
     public double value() { return value; }
     public String currency() { return currency; }
     public Kind kind() { return kind; }
+    public String marketId() { return marketId; }
     public int specificity() { return nbt.getAllKeys().size(); }
 
     public boolean matches(ItemStack stack) {
@@ -38,7 +46,7 @@ public final class PriceRule {
         }
         String actualId = net.minecraft.core.registries.BuiltInRegistries.ITEM
                 .getKey(stack.getItem()).toString();
-        if (!"*".equals(itemId) && !itemId.equals(actualId)) {
+        if (!SellBoxPolicy.matchesItem(itemId, actualId)) {
             return false;
         }
         if (nbt.isEmpty()) return true;
@@ -57,12 +65,13 @@ public final class PriceRule {
                 && Objects.equals(nbt, other.nbt)
                 && Double.compare(value, other.value) == 0
                 && Objects.equals(currency, other.currency)
-                && kind == other.kind;
+                && kind == other.kind
+                && marketId.equals(other.marketId);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(itemId, nbt, value, currency, kind);
+        return Objects.hash(itemId, nbt, value, currency, kind, marketId);
     }
 
     private static final class NbtMatcher {

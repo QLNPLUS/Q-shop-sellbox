@@ -16,6 +16,28 @@ public final class SellBoxCommand {
         dispatcher.register(Commands.literal("sellbox")
                 .requires(source -> !SellBoxConfig.commandRequiresPermission()
                         || source.hasPermission(2))
+                .then(Commands.literal("market").requires(source -> source.hasPermission(2))
+                        .then(Commands.argument("id", net.minecraft.commands.arguments.ResourceLocationArgument.id())
+                                .then(Commands.literal("acknowledge").executes(ctx -> {
+                                    String id = net.minecraft.commands.arguments.ResourceLocationArgument.getId(ctx, "id").toString();
+                                    if (!MarketFence.acknowledge(id)) {
+                                        ctx.getSource().sendFailure(Component.translatable("qshop_sellbox.market.not_paused", id));
+                                        return 0;
+                                    }
+                                    ctx.getSource().sendSuccess(() -> Component.translatable(
+                                            "qshop_sellbox.market.acknowledged", id), true);
+                                    return 1;
+                                }))
+                                .executes(ctx -> {
+                                    String id = net.minecraft.commands.arguments.ResourceLocationArgument.getId(ctx, "id").toString();
+                                    var state = SellBoxMarkets.state(id);
+                                    if (state.isEmpty()) {
+                                        ctx.getSource().sendFailure(Component.translatable("qshop_sellbox.market.unknown", id));
+                                        return 0;
+                                    }
+                                    ctx.getSource().sendSuccess(() -> Component.literal(state.toString()), false);
+                                    return 1;
+                                })))
                 .executes(context -> {
                     CommandSourceStack source = context.getSource();
                     if (!(source.getEntity() instanceof ServerPlayer player)) {

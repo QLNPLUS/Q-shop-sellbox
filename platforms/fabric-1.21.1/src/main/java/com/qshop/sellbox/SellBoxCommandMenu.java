@@ -14,6 +14,7 @@ import net.minecraft.world.item.ItemStack;
  */
 public final class SellBoxCommandMenu extends AbstractContainerMenu {
     private final SellBoxInventory items;
+    private final MarketGuard guard;
     private boolean settled;
 
     /** Client-side factory constructor; the slot contents arrive through the vanilla container sync. */
@@ -23,7 +24,9 @@ public final class SellBoxCommandMenu extends AbstractContainerMenu {
 
     public SellBoxCommandMenu(int id, Inventory inventory) {
         super(SellBoxMod.SELL_BOX_COMMAND_MENU, id);
-        this.items = new SellBoxInventory(() -> {});
+        this.guard = inventory.player instanceof ServerPlayer player ? new MarketGuard(player) : null;
+        this.items = new SellBoxInventory(this::changed);
+
         for (int row = 0; row < 3; row++) {
             for (int col = 0; col < 9; col++) {
                 addSlot(new Slot(items, col + row * 9,
@@ -39,6 +42,19 @@ public final class SellBoxCommandMenu extends AbstractContainerMenu {
         for (int col = 0; col < 9; col++) {
             addSlot(new Slot(inventory, col, 8 + col * 18, 142));
         }
+    }
+
+    private void changed() {
+        if (guard != null) guard.observe(items);
+    }
+
+    boolean staleQuote() {
+        return guard != null && !guard.matches(items);
+    }
+
+    @Override public void broadcastChanges() {
+        super.broadcastChanges();
+        changed();
     }
 
     @Override
@@ -77,6 +93,6 @@ public final class SellBoxCommandMenu extends AbstractContainerMenu {
     public void settle(ServerPlayer player) {
         if (settled) return;
         settled = true;
-        SellBoxSaleService.sellContents(player, items);
+        SellBoxSaleService.sellContents(player, items, guard);
     }
 }

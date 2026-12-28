@@ -14,6 +14,7 @@ import java.util.UUID;
 
 public final class SellBoxMenu extends AbstractContainerMenu {
     private final BlockPos pos;
+    private final MarketGuard guard;
     private final IItemHandler handler;
     private UUID owner;
     private String ownerName = "";
@@ -54,6 +55,8 @@ public final class SellBoxMenu extends AbstractContainerMenu {
         super(SellBoxMod.SELL_BOX_MENU.get(), id);
         this.pos = pos;
         this.handler = handler;
+        guard = inventory.player instanceof net.minecraft.server.level.ServerPlayer server ? new MarketGuard(server) : null;
+        if (guard != null) guard.observe(handler);
         for (int row = 0; row < 3; row++) {
             for (int col = 0; col < 9; col++) {
                 addSlot(new SlotItemHandler(handler, col + row * 9,
@@ -69,6 +72,15 @@ public final class SellBoxMenu extends AbstractContainerMenu {
         for (int col = 0; col < 9; col++) {
             addSlot(new Slot(inventory, col, 8 + col * 18, 142));
         }
+    }
+
+    boolean staleQuote() {
+        return sellMode == SellMode.CLOSED_GUI && guard != null && !guard.matches(handler);
+    }
+
+    @Override public void broadcastChanges() {
+        super.broadcastChanges();
+        if (guard != null) guard.observe(handler);
     }
 
     public BlockPos pos() { return pos; }
@@ -121,7 +133,7 @@ public final class SellBoxMenu extends AbstractContainerMenu {
     public void removed(Player player) {
         if (!player.level().isClientSide()
                 && player.level().getBlockEntity(pos) instanceof SellBoxBlockEntity box) {
-            box.onMenuClosed();
+            box.onMenuClosed(guard);
         }
         super.removed(player);
     }

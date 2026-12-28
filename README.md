@@ -1,8 +1,40 @@
 # QShop Sell Box: Multiversion integration
 
-This local integration candidate builds **a separate Sell Box JAR per loader and
+This branch builds **a separate Sell Box JAR per loader and
 Minecraft version**, not a universal JAR and not part of the QShop core JAR.
 Install the matching QShop mod alongside it.
+
+## 2.2.0-beta.1 · Per-item markets
+
+Sell Box is still a fixed-price seller unless you bind a rule to a market.
+A market belongs to one save and is shared by all sellers and dimensions.
+The price is for **one item**, not a stack. At a price boundary, the current
+sale stops at the remaining quantity. The box keeps the rest; a virtual menu
+returns it. Hovering previews a quote and never advances sales.
+
+| Minecraft | Java | Loader | KubeJS server scripts | Configuration |
+| --- | ---: | --- | --- | --- |
+| 1.20.1 | 17 | Forge | Yes | TOML |
+| 1.20.1 | 17 | Fabric | Yes | JSON |
+| 1.21.1 | 21 | NeoForge | Yes | TOML |
+| 1.21.1 | 21 | Fabric | No | JSON |
+| 26.1.2 | 25 | NeoForge | Yes | TOML |
+| 26.1.2 | 25 | Fabric | No | JSON |
+| 26.2, 26.3, 26.4 | 25 | NeoForge | No | TOML |
+| 26.2, 26.3, 26.4 | 25 | Fabric | No | JSON |
+
+Install matching Sell Box and QShop builds on **both** sides; Fabric requires Fabric API.
+Use the QShop 2.3.x build for your loader. On 26.2–26.4, use QShop 2.3.3-beta.1 or
+newer in the 2.x line. Omit Jade 26.4.1 on NeoForge 26.4.0.31-beta.
+Replace the old Sell Box instead of stacking JARs. Back up the full save, its
+wallet data, configuration and scripts before trying this beta.
+
+[Setup and rollback / 安装与回退](docs/markets.md) ·
+[Fields and scripting / 参数与脚本](docs/market-kubejs-neo121.md) ·
+[TOML](examples/market-example.toml) · [JSON](examples/market-example.json) ·
+[Server script](examples/kubejs/server_scripts/sellbox_market.js)
+
+## Source provenance
 
 | Module | Java | Exact imported source |
 | --- | ---: | --- |
@@ -41,8 +73,14 @@ Earlier targets keep their declared QShop compatibility. No release or publicati
 enabled on this integration branch.
 
 Fabric uses config/qshop_sellbox.json (not the Forge/NeoForge TOML) and the
-native Fabric API hopper/transfer path. Forge/NeoForge KubeJS hooks are not
-advertised on this Fabric module. Jade is optional; latest tick and whole-second
+native Fabric API hopper/transfer path. The 1.20.1 Fabric module supports the
+optional KubeJS 6 Fabric integration: server-side `SellBox.price`, NBT price
+builders and multipliers, dynamic price callbacks, `SellBoxEvents.afterSell`,
+and client-script `SellBox.queryPrice`. The published 2.1.0 Fabric file predates
+this addition. KubeJS/Rhino/Architectury are optional and not embedded.
+For an isolated test with three copper ingots, see
+`platforms/fabric-1.20.1/src/test/fixtures/kubejs/server_scripts/sellbox_smoke.js`.
+Jade is optional; latest tick and whole-second
 display rules do not affect the actual sale cadence. See docs/neo26-compatibility.md
 for the native legacy-world upgrade scope.
 

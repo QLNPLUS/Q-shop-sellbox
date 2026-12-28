@@ -14,6 +14,7 @@ public final class SellBoxNbtSmokeTest {
 
     public static void main(String[] args) {
         com.qshop.sellbox.SellBoxCreditSmokeTest.run();
+        com.qshop.sellbox.MarketTermsSmokeTest.run();
         com.qshop.sellbox.SellIntervalSmokeTest.run();
         Context context = new ContextFactory().enter();
         Scriptable scope = context.initStandardObjects();

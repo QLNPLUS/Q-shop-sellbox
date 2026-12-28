@@ -1,6 +1,8 @@
 package com.qshop.sellbox.kubejs;
 
 import com.qshop.sellbox.SellBoxSaleEvents;
+import com.qshop.sellbox.SellBoxMarkets;
+import dev.latvian.mods.kubejs.script.ScriptManager;
 import dev.latvian.mods.kubejs.event.EventGroup;
 import dev.latvian.mods.kubejs.event.EventGroupRegistry;
 import dev.latvian.mods.kubejs.event.EventHandler;
@@ -26,8 +28,14 @@ public final class SellBoxKubeJSPlugin implements KubeJSPlugin {
     }
 
     @Override
+    public void beforeScriptsLoaded(ScriptManager manager) {
+        // There can be multiple binding scopes per reload. Reset once, never on client reload.
+        if (manager.scriptType.isServer()) SellBoxMarkets.clearScripts();
+    }
+
+    @Override
     public void registerBindings(BindingRegistry registry) {
-        registry.add("SellBox", SellBoxApi.INSTANCE);
+        registry.add("SellBox", registry.type().isServer() ? SellBoxApi.SERVER : SellBoxApi.INSTANCE);
     }
 
     @Override

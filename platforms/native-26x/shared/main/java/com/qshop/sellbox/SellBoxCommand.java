@@ -16,6 +16,36 @@ public final class SellBoxCommand {
         // 26.4 serializes the command tree; a dynamic config lambda cannot be a wire predicate.
         // Always check the live server config at execution, including after a config reload.
         dispatcher.register(Commands.literal("sellbox")
+                .then(Commands.literal("market")
+                        .then(Commands.argument("id", net.minecraft.commands.arguments.IdentifierArgument.id())
+                                .then(Commands.literal("acknowledge").executes(ctx -> {
+                                    if (!ctx.getSource().permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER)) {
+                                        ctx.getSource().sendFailure(Component.translatable("commands.generic.permission"));
+                                        return 0;
+                                    }
+                                    String id = net.minecraft.commands.arguments.IdentifierArgument.getId(ctx, "id").toString();
+                                    if (!MarketFence.acknowledge(id)) {
+                                        ctx.getSource().sendFailure(Component.translatable("qshop_sellbox.market.not_paused", id));
+                                        return 0;
+                                    }
+                                    ctx.getSource().sendSuccess(() -> Component.translatable(
+                                            "qshop_sellbox.market.acknowledged", id), true);
+                                    return 1;
+                                }))
+                                .executes(ctx -> {
+                                    if (!ctx.getSource().permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER)) {
+                                        ctx.getSource().sendFailure(Component.translatable("commands.generic.permission"));
+                                        return 0;
+                                    }
+                                    String id = net.minecraft.commands.arguments.IdentifierArgument.getId(ctx, "id").toString();
+                                    var state = SellBoxMarkets.state(id);
+                                    if (state.isEmpty()) {
+                                        ctx.getSource().sendFailure(Component.translatable("qshop_sellbox.market.unknown", id));
+                                        return 0;
+                                    }
+                                    ctx.getSource().sendSuccess(() -> Component.literal(state.toString()), false);
+                                    return 1;
+                                })))
                 .executes(context -> {
                     CommandSourceStack source = context.getSource();
                     if (SellBoxConfig.commandRequiresPermission()

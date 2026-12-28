@@ -125,3 +125,8 @@ publishing {
 }
 
 apply from: '../../common/gradle/sellbox-shared.gradle'
+
+tasks.named('jar') {
+    preserveFileTimestamps = false
+    reproducibleFileOrder = true
+}

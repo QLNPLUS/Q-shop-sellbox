@@ -26,7 +26,7 @@ public final class SellBoxClientNetwork {
     static void init() {
         register(SellBoxNetwork.OWNERS, 512, SyncOwnersPacket::decode, SellBoxClient::applyOwners);
         register(SellBoxNetwork.PRICES, SellBoxNetwork.MAX_SNAPSHOT, SyncPricesPacket::decode, SellBoxClient::applyPrices);
-        register(SellBoxNetwork.PRICE, 512, PriceResultPacket::decode, SellBoxClient::applyPriceResult);
+        register(SellBoxNetwork.PRICE, 1024, PriceResultPacket::decode, SellBoxClient::applyPriceResult);
     }
 
     private static <T> void register(ResourceLocation channel, int max, Function<FriendlyByteBuf,T> decoder,

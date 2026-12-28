@@ -26,3 +26,32 @@ interval below 20 ticks and whole seconds with a countdown at or above 20.
 
 The Fabric 1.20.1 KubeJS bridge is not included here. Cross-loader and
 cross-Minecraft-version world migration are outside this module's scope.
+
+## Optional markets in 2.2.0
+
+Install matching Sell Box versions on client and server. In the server's
+`config/qshop_sellbox.json`, add these fields alongside your existing rules.
+Missing or empty fields leave fixed prices unchanged.
+
+```json
+{
+  "markets": [
+    {"marketId":"example:iron","referenceItems":100,"dropPercent":5,
+     "minPricePercent":40,"recoveryInterval":1800,"recoveryPercent":5,
+     "randomAmplitudePercent":3,"randomInterval":1800}
+  ],
+  "marketRules":["minecraft:iron_ingot|100|coins|example:iron"]
+}
+```
+
+The price is for **one item**. All bindings with the same ID in a save share
+volume across players and dimensions. Times are seconds of server runtime.
+A sale stops at the next price tier. Extra items stay in physical boxes or
+return to the player from `/sellbox`. A changed quote prevents manual settlement.
+Use `/sellbox market example:iron` with operator permission level 2 to inspect
+a market. After an interrupted session, first check wallet and inventory
+records. Only then use `/sellbox market example:iron acknowledge` to permit
+new sales. This does not reverse payments or restore inventory.
+
+Compile against the 2.3.0 Fabric 1.21.1 production JAR built with Loom 1.10.5;
+newer Loom metadata on 2.3.2 is not consumable by this wrapper at build time.

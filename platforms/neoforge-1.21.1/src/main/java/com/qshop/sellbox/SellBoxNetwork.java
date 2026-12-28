@@ -21,7 +21,7 @@ import java.util.Map;
 import java.util.UUID;
 
 public final class SellBoxNetwork {
-    private static final String PROTOCOL = "5";
+    private static final String PROTOCOL = "7";
 
     private SellBoxNetwork() {}
 
@@ -277,6 +277,7 @@ public final class SellBoxNetwork {
                 buf.writeUtf(rule.currency(), 64);
                 buf.writeEnum(rule.kind());
                 buf.writeBoolean(rule.kubeJs());
+                buf.writeUtf(rule.marketId(), 128);
             }
         }
 
@@ -319,7 +320,7 @@ public final class SellBoxNetwork {
                 String ruleCurrency = buf.readUtf(64);
                 PriceRule.Kind kind = buf.readEnum(PriceRule.Kind.class);
                 boolean kubeJs = buf.readBoolean();
-                rules.add(new PriceRule(item, nbt, value, ruleCurrency, kind, kubeJs));
+                rules.add(new PriceRule(item, nbt, value, ruleCurrency, kind, kubeJs, buf.readUtf(128)));
             }
             return new SyncPricesPacket(currency, rules, showPriceTooltip,
                     hasDynamicPriceFunction, currencyDisplayNames, currencies, priceTooltipCurrencies);
@@ -356,7 +357,7 @@ public final class SellBoxNetwork {
                 context.enqueueWork(() -> {
                     PriceQuote quote = SellBoxPrices.resolve(packet.stack);
                     PacketDistributor.sendToPlayer(sender,
-                            PriceResultPacket.from(packet.requestId, quote));
+                            PriceResultPacket.from(packet.requestId, MarketBatch.preview(sender.containerMenu, quote)));
                 });
             }
         }
@@ -367,31 +368,37 @@ public final class SellBoxNetwork {
 
     }
 
-    public record PriceResultPacket(int requestId, boolean found, double price, String currency)  implements CustomPacketPayload{
+    public record PriceResultPacket(int requestId, PriceQuote quote) implements CustomPacketPayload {
         public static final CustomPacketPayload.Type<PriceResultPacket> TYPE = new CustomPacketPayload.Type<>(
                 net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(SellBoxMod.MODID, "price_result"));
         public static final StreamCodec<RegistryFriendlyByteBuf, PriceResultPacket> STREAM_CODEC =
                 CustomPacketPayload.codec(PriceResultPacket::encode, PriceResultPacket::decode);
 
         private static PriceResultPacket from(int requestId, PriceQuote quote) {
-            return quote == null
-                    ? new PriceResultPacket(requestId, false, 0D, "")
-                    : new PriceResultPacket(requestId, true, quote.price(), quote.currency());
+            return new PriceResultPacket(requestId, quote);
         }
 
         public static void encode(PriceResultPacket packet, RegistryFriendlyByteBuf buf) {
             buf.writeVarInt(packet.requestId);
-            buf.writeBoolean(packet.found);
-            if (packet.found) {
-                buf.writeDouble(packet.price);
-                buf.writeUtf(packet.currency, 64);
+            var q = packet.quote;
+            buf.writeBoolean(q != null);
+            if (q == null) return;
+            buf.writeDouble(q.price());
+            buf.writeUtf(q.currency(), 64);
+            buf.writeUtf(q.marketId(), 128);
+            if (q.market()) {
+                buf.writeDouble(q.originalPrice());
+                buf.writeBoolean(q.stale());
             }
         }
 
         public static PriceResultPacket decode(RegistryFriendlyByteBuf buf) {
             int requestId = buf.readVarInt();
-            if (!buf.readBoolean()) return new PriceResultPacket(requestId, false, 0D, "");
-            return new PriceResultPacket(requestId, true, buf.readDouble(), buf.readUtf(64));
+            if (!buf.readBoolean()) return new PriceResultPacket(requestId, null);
+            double price = buf.readDouble();
+            String currency = buf.readUtf(64), id = buf.readUtf(128);
+            return new PriceResultPacket(requestId, id.isEmpty() ? new PriceQuote(price, currency)
+                    : new PriceQuote(price, currency, id, buf.readDouble(), 0, 0, buf.readBoolean()));
         }
 
         public static void handle(PriceResultPacket packet, IPayloadContext context) {

@@ -8,7 +8,7 @@ From this module, use its standalone Gradle wrapper and the native non-remapped
 QShop 26.1.2 JAR for compilation:
 
 ```text
-gradlew build check jar -Pqshop_jar=/absolute/path/to/qshop-fabric-26.1.2-2.3.0.jar
+gradlew build check jar -Pqshop_jar=/absolute/path/to/qshop-fabric-26.1.2-2.3.2.jar
 ```
 
 On Windows use `gradlew.bat` and a Java 25 JDK. For an offline build,
@@ -24,3 +24,5 @@ the same tick cadence as the other targets.
 
 This target does not include a KubeJS bridge or a cross-version/cross-loader
 world migration utility.
+
+For optional per-item pricing, see [Fabric 26.x markets](../native-26x/fabric/README.md).

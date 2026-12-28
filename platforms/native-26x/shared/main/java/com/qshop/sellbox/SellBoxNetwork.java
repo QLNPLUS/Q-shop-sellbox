@@ -246,6 +246,7 @@ public final class SellBoxNetwork {
                 buf.writeDouble(rule.value());
                 buf.writeUtf(rule.currency(), 64);
                 buf.writeEnum(rule.kind());
+                buf.writeUtf(rule.marketId(), 128);
             }
         }
 
@@ -285,11 +286,63 @@ public final class SellBoxNetwork {
                 double value = buf.readDouble();
                 String ruleCurrency = buf.readUtf(64);
                 PriceRule.Kind kind = buf.readEnum(PriceRule.Kind.class);
-                rules.add(new PriceRule(item, nbt, value, ruleCurrency, kind));
+                rules.add(new PriceRule(item, nbt, value, ruleCurrency, kind, buf.readUtf(128)));
             }
             return new SyncPricesPacket(currency, rules, showPriceTooltip,
                     currencyDisplayNames, currencies, priceTooltipCurrencies);
         }
 
+    }
+
+    // The market matcher uses only the item id and custom_data; never trust an amount, price
+    // or market supplied by the client, and do not deserialize a client-provided item stack.
+    public record QueryPricePacket(int requestId, String itemId,
+                                   net.minecraft.nbt.CompoundTag customData) implements CustomPacketPayload {
+        public static final Type<QueryPricePacket> TYPE = new Type<>(channel("market_query"));
+        public static final StreamCodec<RegistryFriendlyByteBuf, QueryPricePacket> CODEC =
+                bounded(24576, (value, buf) -> {
+                    buf.writeVarInt(value.requestId);
+                    buf.writeUtf(value.itemId, 256);
+                    buf.writeNbt(value.customData);
+                }, buf -> new QueryPricePacket(buf.readVarInt(), buf.readUtf(256), buf.readNbt()));
+        @Override public Type<QueryPricePacket> type() { return TYPE; }
+    }
+
+    public record PriceResultPacket(int requestId, PriceQuote quote) implements CustomPacketPayload {
+        public static final Type<PriceResultPacket> TYPE = new Type<>(channel("market_result"));
+        public static final StreamCodec<RegistryFriendlyByteBuf, PriceResultPacket> CODEC =
+                bounded(1024, (value, buf) -> {
+                    buf.writeVarInt(value.requestId);
+                    var q = value.quote;
+                    buf.writeBoolean(q != null);
+                    if (q == null) return;
+                    buf.writeDouble(q.price());
+                    buf.writeUtf(q.currency(), 64);
+                    buf.writeUtf(q.marketId(), 128);
+                    buf.writeDouble(q.originalPrice());
+                    buf.writeBoolean(q.stale());
+                }, buf -> new PriceResultPacket(buf.readVarInt(), !buf.readBoolean() ? null :
+                        new PriceQuote(buf.readDouble(), buf.readUtf(64), buf.readUtf(128),
+                                buf.readDouble(), 0, 0, buf.readBoolean())));
+        @Override public Type<PriceResultPacket> type() { return TYPE; }
+    }
+
+    private static final Map<ServerPlayer, Integer> LAST_QUERY = new java.util.WeakHashMap<>();
+
+    static void query(ServerPlayer sender, QueryPricePacket query) {
+        if (sender == null || sender.isRemoved() || !SellBoxConfig.showPriceTooltip()) return;
+        int tick = sender.level().getServer().getTickCount();
+        if (Integer.valueOf(tick).equals(LAST_QUERY.put(sender, tick))) return;
+        Identifier id = Identifier.tryParse(query.itemId);
+        if (id == null) return;
+        var item = net.minecraft.core.registries.BuiltInRegistries.ITEM.getValue(id);
+        var sample = new net.minecraft.world.item.ItemStack(item);
+        if (sample.isEmpty()) return;
+        if (query.customData != null && !query.customData.isEmpty()) {
+            sample.set(net.minecraft.core.component.DataComponents.CUSTOM_DATA,
+                    net.minecraft.world.item.component.CustomData.of(query.customData));
+        }
+        var quote = MarketBatch.preview(sender.containerMenu, SellBoxPrices.marketQuote(sample));
+        send(sender, new PriceResultPacket(query.requestId, quote), PriceResultPacket.CODEC);
     }
 }

@@ -15,9 +15,16 @@ public final class PriceRule {
     private final double value;
     private final String currency;
     private final Kind kind;
+    private final String marketId;
 
     public PriceRule(String itemId, CompoundTag nbt, double value, String currency,
                      Kind kind) {
+        this(itemId, nbt, value, currency, kind, "");
+    }
+
+    public PriceRule(String itemId, CompoundTag nbt, double value, String currency,
+                     Kind kind, String marketId) {
+        this.marketId = marketId == null ? "" : marketId;
         this.itemId = itemId == null ? "" : itemId;
         this.nbt = nbt == null ? new CompoundTag() : nbt.copy();
         this.value = value;
@@ -29,6 +36,7 @@ public final class PriceRule {
     public CompoundTag nbt() { return nbt.copy(); }
     public double value() { return value; }
     public String currency() { return currency; }
+    public String marketId() { return marketId; }
     public Kind kind() { return kind; }
     public int specificity() { return nbt.keySet().size(); }
 
@@ -57,12 +65,12 @@ public final class PriceRule {
                 && Objects.equals(nbt, other.nbt)
                 && Double.compare(value, other.value) == 0
                 && Objects.equals(currency, other.currency)
-                && kind == other.kind;
+                && kind == other.kind && marketId.equals(other.marketId);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(itemId, nbt, value, currency, kind);
+        return Objects.hash(itemId, nbt, value, currency, kind, marketId);
     }
 
     private static final class NbtMatcher {

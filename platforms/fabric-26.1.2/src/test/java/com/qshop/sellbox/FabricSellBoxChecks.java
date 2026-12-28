@@ -103,6 +103,34 @@ public final class FabricSellBoxChecks {
         equal("{", Files.readString(path));
         equal("fixture", SellBoxConfig.defaultCurrency());
         equal(3, SellBoxConfig.rules().size());
+
+        Files.writeString(path, """
+                {"defaultCurrency":"fixture","markets":[{"marketId":"qa:iron","referenceItems":8,"dropPercent":5}],
+                 "marketRules":["minecraft:iron_ingot|100||qa:iron","minecraft:apple|3|coins|qa:missing|{qa:1b}"],
+                 "priceRules":["minecraft:iron_ingot|10|fixed","minecraft:stick|3|fixture"]}
+                """);
+        SellBoxConfig.refresh(path);
+        var previous = SellBoxConfig.rules();
+        equal(4, previous.size());
+        equal("fixture", previous.get(0).currency());
+        equal("qa:iron", previous.get(0).marketId());
+        equal("qa:missing", previous.get(1).marketId());
+        equal("fixed", previous.get(2).currency());
+        for (String bad : List.of(
+                "{\"markets\":[{\"marketId\":\"qa:iron\",\"referenceItems\":0}]}",
+                "{\"markets\":[{\"marketId\":\"qa:iron\"},{\"marketId\":\"qa:iron\"}]}",
+                "{\"marketRules\":[null]}",
+                "{\"marketRules\":[\"minecraft:apple|2|fixture|not-namespaced\"]}",
+                "{\"marketRules\":{}}",
+                "{\"marketRules\":[\"minecraft:stick|1||qa:iron\"],\"priceRules\":["
+                        + String.join(",", java.util.Collections.nCopies(1024, "\"minecraft:stone|2\""))
+                        + "],\"nbtMultipliers\":["
+                        + String.join(",", java.util.Collections.nCopies(1024, "\"minecraft:apple|{}|2\"")) + "]}")) {
+            Files.writeString(path, bad);
+            SellBoxConfig.refresh(path);
+            equal(previous, SellBoxConfig.rules());
+            equal("fixture", SellBoxConfig.defaultCurrency());
+        }
     }
 
     private static void pricingAndRecovery() {
@@ -148,7 +176,7 @@ public final class FabricSellBoxChecks {
 
     private static void channels() {
         BlockPos p = new BlockPos(-82, 48, 512);
-        equal("qshop_sellbox:fabric/v3/settings", SellBoxNetwork.SetSettingsPacket.TYPE.id().toString());
+        equal("qshop_sellbox:fabric/v4/settings", SellBoxNetwork.SetSettingsPacket.TYPE.id().toString());
         var packet = new SellBoxNetwork.SetSettingsPacket(3, p, SellMode.INTERVAL, 1, true, false, true);
         var registries = RegistryAccess.fromRegistryOfRegistries(BuiltInRegistries.REGISTRY);
         var wire = new RegistryFriendlyByteBuf(Unpooled.buffer(), registries);

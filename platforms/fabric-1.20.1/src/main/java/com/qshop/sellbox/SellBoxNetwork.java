@@ -24,12 +24,12 @@ public final class SellBoxNetwork {
     public static final ResourceLocation OWNERS = channel("owners");
     public static final ResourceLocation CLAIM = channel("claim");
     public static final ResourceLocation SETTINGS = channel("settings");
-    public static final ResourceLocation PRICES = channel("prices");
-    public static final ResourceLocation QUERY = channel("query");
-    public static final ResourceLocation PRICE = channel("price");
+    public static final ResourceLocation PRICES = channel("market/prices");
+    public static final ResourceLocation QUERY = channel("market/query");
+    public static final ResourceLocation PRICE = channel("market/price");
     public static final int MAX_SNAPSHOT = 512 * 1024;
     private static final int MAX_QUERY = 32 * 1024;
-    private static final int MAX_RULES = 2048;
+    private static final int MAX_RULES = 3072;
     private static final int MAX_CURRENCIES = 1024;
 
     private SellBoxNetwork() {}
@@ -84,9 +84,9 @@ public final class SellBoxNetwork {
     }
 
     private static void price(ServerPlayer player, QueryPricePacket packet) {
-        if (packet.requestId < 0 || packet.stack.isEmpty()
-                || !SellBoxPrices.hasDynamicPriceFunction()) return;
-        send(player, PRICE, PriceResultPacket.from(packet.requestId, SellBoxPrices.resolve(packet.stack)),
+        if (packet.requestId < 0 || packet.stack.isEmpty()) return;
+        PriceQuote quote = SellBoxPrices.resolve(packet.stack);
+        send(player, PRICE, PriceResultPacket.from(packet.requestId, MarketBatch.preview(player.containerMenu, quote)),
                 PriceResultPacket::encode);
     }
 
@@ -250,6 +250,7 @@ public final class SellBoxNetwork {
                 buf.writeUtf(rule.currency(), 64);
                 buf.writeEnum(rule.kind());
                 buf.writeBoolean(rule.kubeJs());
+                buf.writeUtf(rule.marketId(), 128);
             }
         }
 
@@ -291,7 +292,7 @@ public final class SellBoxNetwork {
                 String ruleCurrency = buf.readUtf(64);
                 PriceRule.Kind kind = buf.readEnum(PriceRule.Kind.class);
                 boolean kubeJs = buf.readBoolean();
-                rules.add(new PriceRule(item, nbt, value, ruleCurrency, kind, kubeJs));
+                rules.add(new PriceRule(item, nbt, value, ruleCurrency, kind, kubeJs, buf.readUtf(128)));
             }
             return new SyncPricesPacket(currency, rules, showPriceTooltip,
                     hasDynamicPriceFunction, currencyDisplayNames, currencies, priceTooltipCurrencies);
@@ -311,26 +312,32 @@ public final class SellBoxNetwork {
 
     }
 
-    public record PriceResultPacket(int requestId, boolean found, double price, String currency) {
+    public record PriceResultPacket(int requestId, PriceQuote quote) {
         private static PriceResultPacket from(int requestId, PriceQuote quote) {
-            return quote == null
-                    ? new PriceResultPacket(requestId, false, 0D, "")
-                    : new PriceResultPacket(requestId, true, quote.price(), quote.currency());
+            return new PriceResultPacket(requestId, quote);
         }
 
         public static void encode(PriceResultPacket packet, FriendlyByteBuf buf) {
             buf.writeVarInt(packet.requestId);
-            buf.writeBoolean(packet.found);
-            if (packet.found) {
-                buf.writeDouble(packet.price);
-                buf.writeUtf(packet.currency, 64);
+            var q = packet.quote;
+            buf.writeBoolean(q != null);
+            if (q == null) return;
+            buf.writeDouble(q.price());
+            buf.writeUtf(q.currency(), 64);
+            buf.writeUtf(q.marketId(), 128);
+            if (q.market()) {
+                buf.writeDouble(q.originalPrice());
+                buf.writeBoolean(q.stale());
             }
         }
 
         public static PriceResultPacket decode(FriendlyByteBuf buf) {
             int requestId = buf.readVarInt();
-            if (!buf.readBoolean()) return new PriceResultPacket(requestId, false, 0D, "");
-            return new PriceResultPacket(requestId, true, buf.readDouble(), buf.readUtf(64));
+            if (!buf.readBoolean()) return new PriceResultPacket(requestId, null);
+            double price = buf.readDouble();
+            String currency = buf.readUtf(64), id = buf.readUtf(128);
+            return new PriceResultPacket(requestId, id.isEmpty() ? new PriceQuote(price, currency)
+                    : new PriceQuote(price, currency, id, buf.readDouble(), 0, 0, buf.readBoolean()));
         }
 
     }

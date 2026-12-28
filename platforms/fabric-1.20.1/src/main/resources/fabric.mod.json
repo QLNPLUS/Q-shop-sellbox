@@ -22,5 +22,5 @@
     "fabric-api": ">=0.92.12",
     "qshop": ">=2.3.0 <3.0.0"
   },
-  "suggests": {"jade": ">=11.13.3"}
+  "suggests": {"jade": ">=11.13.3", "kubejs": ">=2001.6.5-build.14"}
 }

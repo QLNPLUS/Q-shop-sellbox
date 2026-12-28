@@ -1,6 +1,7 @@
 package com.qshop.sellbox.kubejs;
 
 import com.qshop.sellbox.SellBoxSaleEvents;
+import com.qshop.sellbox.SellBoxMarkets;
 import dev.latvian.mods.kubejs.KubeJSPlugin;
 import dev.latvian.mods.kubejs.event.EventGroup;
 import dev.latvian.mods.kubejs.event.EventHandler;
@@ -27,7 +28,11 @@ public final class SellBoxKubeJSPlugin extends KubeJSPlugin {
 
     @Override
     public void registerBindings(BindingsEvent event) {
-        event.add("SellBox", SellBoxApi.INSTANCE);
+        // KubeJS 6 creates one top-level BindingsEvent per ScriptManager load.
+        // Do not reset server markets when reloading client resources.
+        boolean server = event.getType() == ScriptType.SERVER;
+        if (server) SellBoxMarkets.clearScripts();
+        event.add("SellBox", server ? SellBoxApi.SERVER : SellBoxApi.INSTANCE);
     }
 
     @Override

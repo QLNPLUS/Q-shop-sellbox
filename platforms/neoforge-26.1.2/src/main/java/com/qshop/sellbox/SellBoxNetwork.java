@@ -1,15 +1,14 @@
 package com.qshop.sellbox;
 
+import com.qshop.currency.Currency;
 import com.qshop.currency.CurrencyRegistry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.bus.api.IEventBus;
-import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
@@ -22,7 +21,7 @@ import java.util.Map;
 import java.util.UUID;
 
 public final class SellBoxNetwork {
-    private static final String PROTOCOL = "5"; // Same-version exact-tick editor and settlement semantics.
+    private static final String PROTOCOL = "7"; // Unit market quote format.
 
     private SellBoxNetwork() {}
 
@@ -73,29 +72,29 @@ public final class SellBoxNetwork {
         PacketDistributor.sendToPlayer(player,
                 new SyncPricesPacket(SellBoxConfig.defaultCurrency(), SellBoxPrices.serverRules(),
                         SellBoxConfig.showPriceTooltip(), SellBoxPrices.hasDynamicPriceFunction(),
-                        currencyDisplayNames(), SellBoxConfig.priceTooltipCurrencies()));
+                        currencyDisplayNames(), CurrencyRegistry.all(), SellBoxConfig.priceTooltipCurrencies()));
     }
 
     public static void sendClaimOwner(BlockPos pos) {
-        ClientPacketDistributor.sendToServer(new ClaimOwnerPacket(pos));
+        net.neoforged.neoforge.client.network.ClientPacketDistributor.sendToServer(new ClaimOwnerPacket(pos));
     }
 
     public static void sendSettings(BlockPos pos, SellMode mode, int intervalTicks,
                                     boolean showActionBarNotification, boolean showChatNotification,
                                     boolean onlyOwnerCanOpen) {
-        ClientPacketDistributor.sendToServer(new SetSettingsPacket(pos, mode, intervalTicks,
+        net.neoforged.neoforge.client.network.ClientPacketDistributor.sendToServer(new SetSettingsPacket(pos, mode, intervalTicks,
                 showActionBarNotification, showChatNotification, onlyOwnerCanOpen));
     }
 
     public static void sendPriceQuery(int requestId, net.minecraft.world.item.ItemStack stack) {
-        ClientPacketDistributor.sendToServer(new QueryPricePacket(requestId, stack.copy()));
+        net.neoforged.neoforge.client.network.ClientPacketDistributor.sendToServer(new QueryPricePacket(requestId, stack.copy()));
     }
 
     public static void broadcastPrices(MinecraftServer server) {
         SyncPricesPacket packet = new SyncPricesPacket(SellBoxConfig.defaultCurrency(),
                 SellBoxPrices.serverRules(), SellBoxConfig.showPriceTooltip(),
                 SellBoxPrices.hasDynamicPriceFunction(), currencyDisplayNames(),
-                SellBoxConfig.priceTooltipCurrencies());
+                CurrencyRegistry.all(), SellBoxConfig.priceTooltipCurrencies());
         for (ServerPlayer player : server.getPlayerList().getPlayers()) {
             PacketDistributor.sendToPlayer(player, packet);
         }
@@ -112,7 +111,7 @@ public final class SellBoxNetwork {
                                    boolean showActionBarNotification, boolean showChatNotification,
                                    boolean onlyOwnerCanOpen) implements CustomPacketPayload {
         public static final CustomPacketPayload.Type<SyncOwnersPacket> TYPE = new CustomPacketPayload.Type<>(
-                Identifier.fromNamespaceAndPath(SellBoxMod.MODID, "sync_owners"));
+                net.minecraft.resources.Identifier.fromNamespaceAndPath(SellBoxMod.MODID, "sync_owners"));
         public static final StreamCodec<RegistryFriendlyByteBuf, SyncOwnersPacket> STREAM_CODEC =
                 CustomPacketPayload.codec(SyncOwnersPacket::encode, SyncOwnersPacket::decode);
 
@@ -153,7 +152,7 @@ public final class SellBoxNetwork {
 
     public record ClaimOwnerPacket(BlockPos pos)  implements CustomPacketPayload{
         public static final CustomPacketPayload.Type<ClaimOwnerPacket> TYPE = new CustomPacketPayload.Type<>(
-                Identifier.fromNamespaceAndPath(SellBoxMod.MODID, "claim_owner"));
+                net.minecraft.resources.Identifier.fromNamespaceAndPath(SellBoxMod.MODID, "claim_owner"));
         public static final StreamCodec<RegistryFriendlyByteBuf, ClaimOwnerPacket> STREAM_CODEC =
                 CustomPacketPayload.codec(ClaimOwnerPacket::encode, ClaimOwnerPacket::decode);
 
@@ -187,7 +186,7 @@ public final class SellBoxNetwork {
                                     boolean showActionBarNotification, boolean showChatNotification,
                                     boolean onlyOwnerCanOpen) implements CustomPacketPayload {
         public static final CustomPacketPayload.Type<SetSettingsPacket> TYPE = new CustomPacketPayload.Type<>(
-                Identifier.fromNamespaceAndPath(SellBoxMod.MODID, "set_settings"));
+                net.minecraft.resources.Identifier.fromNamespaceAndPath(SellBoxMod.MODID, "set_settings"));
         public static final StreamCodec<RegistryFriendlyByteBuf, SetSettingsPacket> STREAM_CODEC =
                 CustomPacketPayload.codec(SetSettingsPacket::encode, SetSettingsPacket::decode);
 
@@ -239,9 +238,10 @@ public final class SellBoxNetwork {
     public record SyncPricesPacket(String defaultCurrency, List<PriceRule> rules,
                                    boolean showPriceTooltip, boolean hasDynamicPriceFunction,
                                    Map<String, String> currencyDisplayNames,
+                                   List<Currency> currencies,
                                    List<String> priceTooltipCurrencies) implements CustomPacketPayload {
         public static final CustomPacketPayload.Type<SyncPricesPacket> TYPE = new CustomPacketPayload.Type<>(
-                Identifier.fromNamespaceAndPath(SellBoxMod.MODID, "sync_prices"));
+                net.minecraft.resources.Identifier.fromNamespaceAndPath(SellBoxMod.MODID, "sync_prices"));
         public static final StreamCodec<RegistryFriendlyByteBuf, SyncPricesPacket> STREAM_CODEC =
                 CustomPacketPayload.codec(SyncPricesPacket::encode, SyncPricesPacket::decode);
 
@@ -253,6 +253,17 @@ public final class SellBoxNetwork {
             for (var entry : packet.currencyDisplayNames.entrySet()) {
                 buf.writeUtf(entry.getKey(), 64);
                 buf.writeUtf(entry.getValue(), 128);
+            }
+            buf.writeVarInt(packet.currencies.size());
+            for (Currency c : packet.currencies) {
+                buf.writeUtf(c.id == null ? "" : c.id, 64);
+                buf.writeUtf(c.displayName == null ? "" : c.displayName, 128);
+                buf.writeInt(c.color);
+                buf.writeUtf(c.nameKey == null ? "" : c.nameKey, 128);
+                buf.writeUtf(c.symbol == null ? "" : c.symbol, 32);
+                buf.writeByte(c.symbolPosition == null ? 0 : c.symbolPosition.ordinal());
+                buf.writeBoolean(c.symbolSpace);
+                buf.writeByte(CurrencyRegistry.decimalsOf(c.id));
             }
             buf.writeVarInt(packet.priceTooltipCurrencies.size());
             for (String currency : packet.priceTooltipCurrencies) {
@@ -266,6 +277,7 @@ public final class SellBoxNetwork {
                 buf.writeUtf(rule.currency(), 64);
                 buf.writeEnum(rule.kind());
                 buf.writeBoolean(rule.kubeJs());
+                buf.writeUtf(rule.marketId(), 128);
             }
         }
 
@@ -277,6 +289,22 @@ public final class SellBoxNetwork {
             Map<String, String> currencyDisplayNames = new LinkedHashMap<>();
             for (int i = 0; i < nameCount; i++) {
                 currencyDisplayNames.put(buf.readUtf(64), buf.readUtf(128));
+            }
+            int currencyCount = Math.min(buf.readVarInt(), 10000);
+            List<Currency> currencies = new ArrayList<>();
+            Currency.SymbolPosition[] positions = Currency.SymbolPosition.values();
+            for (int i = 0; i < currencyCount; i++) {
+                String cid = buf.readUtf(64);
+                String cname = buf.readUtf(128);
+                int color = buf.readInt();
+                String nameKey = buf.readUtf(128);
+                String symbol = buf.readUtf(32);
+                int posOrd = buf.readByte();
+                Currency.SymbolPosition pos = (posOrd >= 0 && posOrd < positions.length)
+                        ? positions[posOrd] : Currency.SymbolPosition.SUFFIX;
+                boolean space = buf.readBoolean();
+                int dec = buf.readByte();
+                currencies.add(new Currency(cid, cname, nameKey, color, symbol, pos, space, dec));
             }
             int tooltipCurrencyCount = Math.min(buf.readVarInt(), 10000);
             List<String> priceTooltipCurrencies = new ArrayList<>();
@@ -292,10 +320,10 @@ public final class SellBoxNetwork {
                 String ruleCurrency = buf.readUtf(64);
                 PriceRule.Kind kind = buf.readEnum(PriceRule.Kind.class);
                 boolean kubeJs = buf.readBoolean();
-                rules.add(new PriceRule(item, nbt, value, ruleCurrency, kind, kubeJs));
+                rules.add(new PriceRule(item, nbt, value, ruleCurrency, kind, kubeJs, buf.readUtf(128)));
             }
             return new SyncPricesPacket(currency, rules, showPriceTooltip,
-                    hasDynamicPriceFunction, currencyDisplayNames, priceTooltipCurrencies);
+                    hasDynamicPriceFunction, currencyDisplayNames, currencies, priceTooltipCurrencies);
         }
 
         public static void handle(SyncPricesPacket packet, IPayloadContext context) {
@@ -310,7 +338,7 @@ public final class SellBoxNetwork {
 
     public record QueryPricePacket(int requestId, net.minecraft.world.item.ItemStack stack)  implements CustomPacketPayload{
         public static final CustomPacketPayload.Type<QueryPricePacket> TYPE = new CustomPacketPayload.Type<>(
-                Identifier.fromNamespaceAndPath(SellBoxMod.MODID, "query_price"));
+                net.minecraft.resources.Identifier.fromNamespaceAndPath(SellBoxMod.MODID, "query_price"));
         public static final StreamCodec<RegistryFriendlyByteBuf, QueryPricePacket> STREAM_CODEC =
                 CustomPacketPayload.codec(QueryPricePacket::encode, QueryPricePacket::decode);
 
@@ -329,7 +357,7 @@ public final class SellBoxNetwork {
                 context.enqueueWork(() -> {
                     PriceQuote quote = SellBoxPrices.resolve(packet.stack);
                     PacketDistributor.sendToPlayer(sender,
-                            PriceResultPacket.from(packet.requestId, quote));
+                            PriceResultPacket.from(packet.requestId, MarketBatch.preview(sender.containerMenu, quote)));
                 });
             }
         }
@@ -340,31 +368,37 @@ public final class SellBoxNetwork {
 
     }
 
-    public record PriceResultPacket(int requestId, boolean found, double price, String currency)  implements CustomPacketPayload{
+    public record PriceResultPacket(int requestId, PriceQuote quote) implements CustomPacketPayload {
         public static final CustomPacketPayload.Type<PriceResultPacket> TYPE = new CustomPacketPayload.Type<>(
-                Identifier.fromNamespaceAndPath(SellBoxMod.MODID, "price_result"));
+                net.minecraft.resources.Identifier.fromNamespaceAndPath(SellBoxMod.MODID, "price_result"));
         public static final StreamCodec<RegistryFriendlyByteBuf, PriceResultPacket> STREAM_CODEC =
                 CustomPacketPayload.codec(PriceResultPacket::encode, PriceResultPacket::decode);
 
         private static PriceResultPacket from(int requestId, PriceQuote quote) {
-            return quote == null
-                    ? new PriceResultPacket(requestId, false, 0D, "")
-                    : new PriceResultPacket(requestId, true, quote.price(), quote.currency());
+            return new PriceResultPacket(requestId, quote);
         }
 
         public static void encode(PriceResultPacket packet, RegistryFriendlyByteBuf buf) {
             buf.writeVarInt(packet.requestId);
-            buf.writeBoolean(packet.found);
-            if (packet.found) {
-                buf.writeDouble(packet.price);
-                buf.writeUtf(packet.currency, 64);
+            var q = packet.quote;
+            buf.writeBoolean(q != null);
+            if (q == null) return;
+            buf.writeDouble(q.price());
+            buf.writeUtf(q.currency(), 64);
+            buf.writeUtf(q.marketId(), 128);
+            if (q.market()) {
+                buf.writeDouble(q.originalPrice());
+                buf.writeBoolean(q.stale());
             }
         }
 
         public static PriceResultPacket decode(RegistryFriendlyByteBuf buf) {
             int requestId = buf.readVarInt();
-            if (!buf.readBoolean()) return new PriceResultPacket(requestId, false, 0D, "");
-            return new PriceResultPacket(requestId, true, buf.readDouble(), buf.readUtf(64));
+            if (!buf.readBoolean()) return new PriceResultPacket(requestId, null);
+            double price = buf.readDouble();
+            String currency = buf.readUtf(64), id = buf.readUtf(128);
+            return new PriceResultPacket(requestId, id.isEmpty() ? new PriceQuote(price, currency)
+                    : new PriceQuote(price, currency, id, buf.readDouble(), 0, 0, buf.readBoolean()));
         }
 
         public static void handle(PriceResultPacket packet, IPayloadContext context) {
