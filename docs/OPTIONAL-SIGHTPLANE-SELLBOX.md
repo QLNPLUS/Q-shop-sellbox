@@ -39,3 +39,16 @@ Build each target with the matching QShop artifact as described in its Gradle fi
 4. Compare the published hashes of the candidate JARs to those used in actual client testing. No release or upload is part of this branch.
 
 A passed build/fixture alone is not a screen capture or a real transaction receipt.
+
+## Candidate receipts (2026-12-28)
+
+Both production loader builds and smoke tests passed: 10 credit cases, 80,035 market checks, interval projections and NBT/Jade checks per loader. The ABI fixture also passed missing, incompatible and toggled providers; it does not exercise game rendering. The 640-case form geometry suite passed.
+
+Separate, loopback-only dedicated servers were started with exactly two installed mods: the original QShop 2.4.1 JAR (verified to lack the optional bridge class) and the new SellBox addon. No client, UI Library, Requester, probe mod or graphics device was used in these two checks.
+
+| Loader | Candidate SellBox SHA-256 | Actual server result |
+|---|---|---|
+| Forge 1.20.1 | 1402c3501f8d58a9b151ab72377bd482f75e49f172327a168c72068c35eef49c | Reached Done; placed a real sell_box; data get read 27 slots, 1200 ticks; help resolved the sellbox command. Clean stop, exit 0. |
+| NeoForge 1.21.1 | 975cd62ec2cd01aafe1bb8d4e6b229f4d60928333695d0258b9610868be4d30d | Same real block/command checks and clean stop, exit 0. |
+
+These two server checks confirm classloading and registration with the old core. They do not show client appearance or a settled wallet transaction.
