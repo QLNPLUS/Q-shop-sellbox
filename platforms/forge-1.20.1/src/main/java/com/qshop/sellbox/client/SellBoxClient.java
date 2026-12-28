@@ -50,12 +50,14 @@ public final class SellBoxClient {
         event.enqueueWork(() -> {
             MenuScreens.register(SellBoxMod.SELL_BOX_MENU.get(), SellBoxScreen::new);
             MenuScreens.register(SellBoxMod.SELL_BOX_COMMAND_MENU.get(), SellBoxCommandScreen::new);
+            SellBoxExternalUi.register();
         });
     }
 
     public static void applyOwners(SellBoxNetwork.SyncOwnersPacket packet) {
         Minecraft minecraft = Minecraft.getInstance();
-        if (minecraft.screen instanceof SellBoxScreen screen
+        Object origin=SellBoxExternalUi.originalFor(minecraft.screen);
+        if (origin instanceof SellBoxScreen screen&&minecraft.player!=null&&minecraft.player.containerMenu==screen.getMenu()
                 && screen.getMenu().pos().equals(packet.pos())) {
             screen.getMenu().setOwnerData(packet.owner(), packet.ownerName());
             screen.getMenu().setSettingsData(packet.sellMode(), packet.saleIntervalTicks(),

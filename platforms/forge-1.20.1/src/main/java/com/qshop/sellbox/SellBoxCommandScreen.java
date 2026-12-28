@@ -2,6 +2,7 @@ package com.qshop.sellbox;
 
 import com.qshop.sellbox.client.SellBoxTextures;
 import com.qshop.sellbox.client.SellBoxSurface;
+import com.qshop.sellbox.client.SellBoxExternalUi;
 import com.qshop.sellbox.client.SellBoxWorkspace;
 import com.qshop.sellbox.client.SellBoxWorkspaceMount;
 import net.minecraft.client.gui.GuiGraphics;
@@ -24,6 +25,10 @@ public final class SellBoxCommandScreen extends AbstractContainerScreen<SellBoxC
         inventoryLabelY = 74;
     }
 
+    public int[] hostItemsDescriptor(){
+        if(!SellBoxExternalUi.available()||!SellBoxSurface.enabled()||workspace!=null||mount.hasLease()||mount.poisoned()||isQuickCrafting)return null;
+        return SellBoxScreen.hostSlots(menu);
+    }
     @Override
     protected void init(){
         densitySignature=SellBoxSurface.densitySignature();
@@ -74,7 +79,7 @@ public final class SellBoxCommandScreen extends AbstractContainerScreen<SellBoxC
     public void removed() {
         mount.restore(menu);
         SellBoxSurface.closeScreen();
-        super.removed();
+        if(!SellBoxExternalUi.presentationSwitch(this))super.removed();
     }
 
     @Override

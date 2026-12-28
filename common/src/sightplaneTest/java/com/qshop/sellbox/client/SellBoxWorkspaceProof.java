@@ -84,6 +84,30 @@ public final class SellBoxWorkspaceProof {
         }
         return null;
     }
+    static SellBoxWorkspace modal(int w,int h,UiDensity preference,int scale,double factor){
+        var ui=new UiScale(scale,new UiFontScale(factor));int[] roles=ui.fontScale().projected(scale);
+        for(int[] t:UiDensity.candidateTokensProjected(scale,true,preference,ui.fontScale())){
+            int pad=t[0],gutter=t[1],gap=t[3],outer=t[5],body=roles[1],control=Math.max(13,roles[7]),
+                band=UiSectionHeader.formalBandForTransform(scale,1,0,ui.fontScale().tokensPx()),
+                top=Math.max(UiSectionHeader.formalBandForTransform(scale,1,control,ui.fontScale().tokensPx()),control+gap+1),
+                claim=measured(45,factor,scale),unit=measured(52,factor,scale),minContent=Math.max(20+claim+4*gap+body*2,24+unit+3*gap);
+            int avail=w-2*outer,preferred=Math.max(162,minContent);boolean stacked=avail<2*(minContent+2*pad)+gutter;
+            int total=Math.min(avail,stacked?preferred+2*pad:2*(preferred+2*pad)+gutter),content=(stacked?total:(total-gutter)/2)-2*pad;
+            if(content<minContent)continue;
+            int modeText=measured(100,factor,scale);boolean modes=(content-gap)/2<modeText+2*gap;
+            int modeW=(modes?content:(content-gap)/2)-2*gap,checkW=content-body-gap;
+            var copy=new SellBoxSettingsLayout.CopyBudget(modes,lines(modeText,modeW),
+                lines(measured(74,factor,scale),content),lines(measured(92,factor,scale),content),
+                lines(measured(220,factor,scale),content),lines(measured(195,factor,scale),content),
+                lines(measured(280,factor,scale),content),lines(measured(230,factor,scale),content),
+                lines(measured(195,factor,scale),content),lines(measured(130,factor,scale),checkW),
+                lines(measured(230,factor,scale),checkW),lines(measured(180,factor,scale),checkW));
+            var m=SellBoxWorkspace.modal(w,h,total,stacked,minContent,pad,gutter,gap,t[2],outer,9,body,control,roles[6],band,top,
+                    claim,unit,t[4],measured(68,factor,scale),copy,geometry(ui));
+            if(m!=null)return m;
+        }
+        return null;
+    }
     static int ox(int i){int first=i<27?0:i<54?27:54;return 8+(i-first)%9*18;}
     static int oy(int i){int first=i<27?0:i<54?27:54;return (first==0?18:first==27?84:142)+(i-first)/9*18;}
     static AbstractContainerMenu fixture(){
@@ -180,10 +204,16 @@ public final class SellBoxWorkspaceProof {
         }
     }
     public static void main(String[] args){
-        int count=0,side=0,stacked=0,scroll=0,fallback=0,stackModes=0;int[] accepted=new int[3];
+        int count=0,side=0,stacked=0,scroll=0,fallback=0,stackModes=0,modalCount=0;int[] accepted=new int[3];
         for(int[] size:new int[][]{{1920,1080},{1600,1000},{1280,960},{1280,720},{2560,1440},{1024,768}})
           for(int scale=1;scale<=4;scale++)for(UiDensity density:UiDensity.values())for(double factor:new double[]{.75,1,1.5}){
             int width=size[0]/scale,height=size[1]/scale;
+            var secondary=modal(width,height,density,scale,factor);
+            if(secondary!=null){
+                modalCount++;require(secondary.modal()&&secondary.coordinates().length==0&&secondary.salePane()==null&&secondary.playerPane()==null,"modal has no native slots");
+                var r=secondary.root();require(Math.abs(2*r.x()+r.w()-width)<=1&&Math.abs(2*r.y()+r.h()-height)<=1,"modal centered");
+                checkSettings(secondary,new UiScale(scale,new UiFontScale(factor)));
+            }
             for(boolean cmd:new boolean[]{false,true}){
                 var w=layout(width,height,cmd,density,scale,factor);
                 if(w==null){fallback++;continue;}
@@ -192,9 +222,10 @@ public final class SellBoxWorkspaceProof {
                 if(w.settings()!=null&&w.settings().maxScroll(0)>0)scroll++;if(w.settings()!=null&&w.settings().stackedModes())stackModes++;
             }
         }
-        require(side>0&&stacked>0&&scroll>0&&stackModes>0&&accepted[0]>0&&accepted[1]>0&&accepted[2]>0,"responsive font modes");
+        require(modalCount>0&&side>0&&stacked>0&&scroll>0&&stackModes>0&&accepted[0]>0&&accepted[1]>0&&accepted[2]>0,"responsive font modes");
         require(layout(120,90,false,UiDensity.DEFAULT,4,1)==null,"unsafe tiny view should fall back");
         var wide=layout(800,540,false,UiDensity.DEFAULT,2,1);
+        int[] topology=SellBoxHostTopology.small();require(topology.length==67&&topology[3]==27,"host descriptor header");for(int i=0;i<63;i++)require(topology[4+i]==i,"all true sale/player slots map once");
         var switching=fixture();Slot[] same=switching.slots.toArray(Slot[]::new);
         var remount=new SellBoxWorkspaceMount();
         for(double factor:new double[]{.75,1,1.5,1,.75}){
@@ -214,6 +245,6 @@ public final class SellBoxWorkspaceProof {
         require(!token.matches(altered),"replacement identity erroneously accepted");
         require(!token.restore(altered)&&token.poisoned(),"identity anomaly must close");
         require(captured.x==ox(5)&&captured.y==oy(5),"captured Slot not restored despite failure");
-        System.out.println("PASS: "+count+" layouts ("+side+" side, "+stacked+" stacked, "+scroll+" scroll, "+stackModes+" stacked mode controls, "+fallback+" safe fallback; font-scale 0.75/1/1.5="+java.util.Arrays.toString(accepted)+"), exact 63-Slot final-field bind/restore; tiny, alien and replaced slots rejected.");
+        System.out.println("PASS: "+count+" layouts ("+side+" side, "+stacked+" stacked, "+scroll+" scroll, "+stackModes+" stacked mode controls, "+modalCount+" no-slot centered modals, "+fallback+" safe fallback; font-scale 0.75/1/1.5="+java.util.Arrays.toString(accepted)+"), exact 63-Slot final-field bind/restore; tiny, alien and replaced slots rejected.");
     }
 }

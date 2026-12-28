@@ -5,6 +5,8 @@ import com.qshop.sellbox.client.SellBoxEmiCompat;
 import com.qshop.sellbox.client.SellBoxLayoutDebug;
 import com.qshop.sellbox.client.SellBoxTextures;
 import com.qshop.sellbox.client.SellBoxSurface;
+import com.qshop.sellbox.client.SellBoxExternalUi;
+import com.qshop.sellbox.client.SellBoxHostTopology;
 import com.qshop.sellbox.client.SellBoxOwnerForm;
 import com.qshop.sellbox.client.SellBoxWorkspace;
 import com.qshop.sellbox.client.SellBoxWorkspaceMount;
@@ -20,11 +22,15 @@ import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.narration.NarratedElementType;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.multiplayer.PlayerInfo;
+import net.minecraft.client.resources.DefaultPlayerSkin;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.Slot;
+import net.minecraftforge.items.SlotItemHandler;
 import org.lwjgl.glfw.GLFW;
 
 import java.util.List;
@@ -59,6 +65,7 @@ public final class SellBoxScreen extends AbstractContainerScreen<SellBoxMenu> {
     private EditBox intervalInput;
     private boolean settingsCommitted;
     private SellBoxWorkspace workspace;
+    private boolean hostedModal,modalOpening;
     private int densitySignature;
     private boolean glassDrawn,glassFailed;
     private final SellBoxWorkspaceMount mount=new SellBoxWorkspaceMount();
@@ -210,6 +217,65 @@ public final class SellBoxScreen extends AbstractContainerScreen<SellBoxMenu> {
         inventoryLabelY = 74;
     }
 
+    static int[] hostSlots(AbstractContainerMenu menu){
+        Minecraft mc=Minecraft.getInstance();
+        if(mc.player==null||mc.player.containerMenu!=menu||!menu.getCarried().isEmpty()||menu.slots.size()!=63||
+                menu.slots.get(0).getClass()!=SlotItemHandler.class)return null;
+        var handler=((SlotItemHandler)menu.slots.get(0)).getItemHandler();
+        for(int i=0;i<63;i++){
+            Slot slot=menu.slots.get(i);if(slot.index!=i)return null;
+            if(i<27){
+                if(slot.getClass()!=SlotItemHandler.class||((SlotItemHandler)slot).getItemHandler()!=handler||
+                        slot.getContainerSlot()!=i||slot.x!=8+(i%9)*18||slot.y!=18+(i/9)*18)return null;
+            }else{
+                int n=i-27,local=n<27?n+9:n-27,y=n<27?84+(n/9)*18:142;
+                if(slot.getClass()!=Slot.class||slot.container!=mc.player.getInventory()||slot.getContainerSlot()!=local||
+                        slot.x!=8+(n%9)*18||slot.y!=y)return null;
+            }
+        }
+        return SellBoxHostTopology.small();
+    }
+    public int[] hostItemsDescriptor(){
+        if(!SellBoxExternalUi.available()||!SellBoxSurface.enabled()||hostedModal||tab!=0||workspace!=null||
+                mount.hasLease()||mount.poisoned()||isQuickCrafting)return null;
+        return hostSlots(menu);
+    }
+    public boolean beginHostModal(){
+        Minecraft mc=Minecraft.getInstance();
+        if(!SellBoxSurface.enabled()||mc.player==null||mc.player.containerMenu!=menu||
+                SellBoxExternalUi.originalFor(mc.screen)!=this||!menu.getCarried().isEmpty()||mount.hasLease())return false;
+        hostedModal=true;modalOpening=true;tab=1;workspace=null;
+        try{
+            init(mc,mc.getWindow().getGuiScaledWidth(),mc.getWindow().getGuiScaledHeight());
+            if(workspace!=null&&workspace.modal()&&intervalInput!=null&&!(intervalInput instanceof LayeredEditBox))return true;
+            hostedModal=false;tab=0;workspace=null;SellBoxSurface.closeScreen();return false;
+        }finally{modalOpening=false;}
+    }
+    public void endHostModal(){
+        if(!hostedModal)return;
+        hostedModal=false;tab=0;scrollbarDrag=-1;workspace=null;
+        if(intervalInput!=null){intervalInput.setVisible(false);unfocusIntervalInput();}
+        setFocused(null);SellBoxSurface.closeScreen();
+        // The existing interval editor retains its draft until actual close.
+    }
+    public void beforeHostRealClose(){
+        if(canEditSettings())commitSettings();
+        if(hostedModal){hostedModal=false;tab=0;workspace=null;}
+        SellBoxSurface.closeScreen();
+    }
+    private boolean abortHostedModal(){
+        workspace=null;
+        if(!modalOpening)SellBoxExternalUi.requestItems(this);
+        return false;
+    }
+    private boolean requestHostItemPage(){
+        if(!SellBoxExternalUi.available()||mount.poisoned()||isQuickCrafting||!menu.getCarried().isEmpty())return false;
+        if(!mount.restore(menu)){onClose();return true;}
+        workspace=null;SellBoxSurface.closeScreen();SellBoxEmiCompat.restore();
+        if(SellBoxExternalUi.requestItems(this))return true;
+        // Host declined the exact parent profile; remount independent geometry.
+        clearWidgets();init();return false;
+    }
     @Override
     protected void init() {
         densitySignature=SellBoxSurface.densitySignature();
@@ -222,14 +288,17 @@ public final class SellBoxScreen extends AbstractContainerScreen<SellBoxMenu> {
                 else if(restoreCursor+selected.length()<=value.length()&&value.regionMatches(restoreCursor,selected,0,selected.length()))restoreAnchor=restoreCursor+selected.length();
             }
         }
-        mount.restore(menu);
+        if(!hostedModal)mount.restore(menu);
         workspace=null;scrollbarDrag=-1;glassDrawn=glassFailed=false;
         imageWidth=176;imageHeight=166;
         int unitWidth=0;
         for(SellInterval.Unit unit:SellInterval.Unit.values())
             unitWidth=Math.max(unitWidth,Math.max(1,SellBoxSurface.textWidth(Component.translatable(unit.translationKey))));
-        SellBoxWorkspace layout=SellBoxSurface.layout(width,height,false,Math.max(1,SellBoxSurface.textWidth(claimLabel())),unitWidth,font.lineHeight);
-        if(mount.mount(menu,layout)){
+        int claimWidth=Math.max(1,SellBoxSurface.textWidth(claimLabel()));
+        SellBoxWorkspace layout=hostedModal?SellBoxSurface.modalLayout(width,height,claimWidth,unitWidth,font.lineHeight):
+            SellBoxSurface.layout(width,height,false,claimWidth,unitWidth,font.lineHeight);
+        if(hostedModal&&layout==null)return;
+        if(hostedModal||mount.mount(menu,layout)){
             workspace=layout;imageWidth=layout.root().w();imageHeight=tab==0?layout.itemHeight():layout.root().h();
             for(int lane=0;lane<settings().lanes();lane++)settingsScroll[lane]=Math.min(settingsScroll[lane],settings().maxScroll(lane));
         }
@@ -296,6 +365,11 @@ public final class SellBoxScreen extends AbstractContainerScreen<SellBoxMenu> {
      * a successful restore permits native interaction only after the original geometry is restored. */
     private boolean ensureWorkspace(){
         int signature=SellBoxSurface.densitySignature();
+        if(hostedModal){
+            if(glassFailed||!SellBoxSurface.enabled()||workspace==null)return abortHostedModal();
+            if(signature!=densitySignature){clearWidgets();init();if(workspace==null)abortHostedModal();return false;}
+            return true;
+        }
         if(densitySignature!=signature){
             if(isQuickCrafting){mount.restore(menu);onClose();return false;}
             if(!mount.restore(menu)){onClose();return false;}
@@ -344,7 +418,7 @@ public final class SellBoxScreen extends AbstractContainerScreen<SellBoxMenu> {
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         if(!ensureWorkspace())return;
         glassDrawn=false;
-        SellBoxEmiCompat.setSettingsSuppressed(tab == 1);
+        if(!hostedModal)SellBoxEmiCompat.setSettingsSuppressed(tab == 1);
         syncOwnerActions();
         syncIntervalInputPosition();
         syncTabPositions();
@@ -407,8 +481,8 @@ public final class SellBoxScreen extends AbstractContainerScreen<SellBoxMenu> {
         // Render after the custom tab layer so item tooltips cannot be covered by it.
     }
 
-    private static Component tabLabel(int view) {
-        return Component.translatable(view == 0 ? "qshop_sellbox.tab.items" : "qshop_sellbox.tab.settings");
+    private Component tabLabel(int view) {
+        return Component.translatable(view == 0 ? hostedModal?"gui.back":"qshop_sellbox.tab.items" : "qshop_sellbox.tab.settings");
     }
 
     private void renderOwnerPage(GuiGraphics graphics, int mouseX, int mouseY) {
@@ -721,8 +795,7 @@ public final class SellBoxScreen extends AbstractContainerScreen<SellBoxMenu> {
     }
 
     private void drawAvatar(GuiGraphics graphics, int x, int y, UUID owner) {
-        ResourceLocation skin = ResourceLocation.fromNamespaceAndPath(
-                "minecraft", "textures/entity/steve.png");
+        ResourceLocation skin=owner==null?DefaultPlayerSkin.getDefaultSkin():DefaultPlayerSkin.getDefaultSkin(owner);
         if (owner != null && Minecraft.getInstance().getConnection() != null) {
             PlayerInfo info = Minecraft.getInstance().getConnection().getPlayerInfo(owner);
             if (info != null) skin = info.getSkinLocation();
@@ -767,8 +840,10 @@ public final class SellBoxScreen extends AbstractContainerScreen<SellBoxMenu> {
     }
 
     private void setTab(int nextTab) {
+        if(hostedModal){if(nextTab==0)SellBoxExternalUi.requestItems(this);return;}
         if(workspace!=null&&nextTab==1&&!menu.getCarried().isEmpty())return;
-        tab = nextTab;scrollbarDrag=-1;
+        int previous=tab;tab = nextTab;scrollbarDrag=-1;
+        if(previous==1&&nextTab==0&&requestHostItemPage())return;
         if(workspace!=null)updatePos();
         if (nextTab == 1 && workspace != null) hoveredSlot = null;
         syncOwnerActions();
@@ -1106,6 +1181,7 @@ public final class SellBoxScreen extends AbstractContainerScreen<SellBoxMenu> {
 
     @Override
     public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+        if(hostedModal&&keyCode==GLFW.GLFW_KEY_ESCAPE){SellBoxExternalUi.requestItems(this);return true;}
         if(!ensureWorkspace())return true;
         if(workspace!=null&&tab==1){syncOwnerActions();syncIntervalInputPosition();}
         if (workspace==null&&keyCode == GLFW.GLFW_KEY_F8) {
@@ -1148,6 +1224,8 @@ public final class SellBoxScreen extends AbstractContainerScreen<SellBoxMenu> {
             setFocused(tabButtons[tab]);
             return true;
         }
+        if(hostedModal&&keyCode!=GLFW.GLFW_KEY_TAB&&keyCode!=GLFW.GLFW_KEY_ENTER&&keyCode!=GLFW.GLFW_KEY_SPACE)return true;
+        if(hostedModal)hoveredSlot=null;
         return super.keyPressed(keyCode, scanCode, modifiers);
     }
 
@@ -1172,13 +1250,19 @@ public final class SellBoxScreen extends AbstractContainerScreen<SellBoxMenu> {
         return super.mouseReleased(x,y,button);
     }
 
+    @Override public void onClose(){
+        if(hostedModal){SellBoxExternalUi.requestItems(this);return;}
+        super.onClose();
+    }
     @Override
     public void removed() {
-        commitSettings();
+        if(hostedModal)return;
+        boolean handoff=SellBoxExternalUi.presentationSwitch(this);
+        if(!handoff)commitSettings();
         SellBoxEmiCompat.restore();
         mount.restore(menu);
         SellBoxSurface.closeScreen();
-        super.removed();
+        if(!handoff)super.removed();
     }
 
     @Override
@@ -1189,7 +1273,7 @@ public final class SellBoxScreen extends AbstractContainerScreen<SellBoxMenu> {
                 && intervalInput.charTyped(codePoint, modifiers)) {
             return true;
         }
-        return super.charTyped(codePoint, modifiers);
+        return hostedModal||super.charTyped(codePoint, modifiers);
     }
 
     @Override

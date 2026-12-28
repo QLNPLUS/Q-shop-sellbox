@@ -4,12 +4,12 @@ import com.qshop.sellbox.client.SellBoxOwnerForm.Rect;
 
 /** Adapter of UI Lib's common workspace geometry to the exact 27+27+9 native slots.
  * All shapes are measured before mounting; the settings page virtualizes only form rows. */
-public record SellBoxWorkspace(boolean stacked, Rect root, Rect header, Rect title, Rect itemsTab,
+public record SellBoxWorkspace(boolean stacked,boolean modal, Rect root, Rect header, Rect title, Rect itemsTab,
         Rect ownerTab, Rect salePane, Rect playerPane, Rect saleCaption, Rect playerCaption,
         SellBoxSettingsLayout settings, int[] coordinates) {
     public static final int PITCH=18;
     @Override public int[] coordinates() { return coordinates.clone(); }
-    public int itemHeight(){return Math.max(bottom(salePane),bottom(playerPane))-root.y();}
+    public int itemHeight(){return modal?root.h():Math.max(bottom(salePane),bottom(playerPane))-root.y();}
     private static Rect rect(int[] a,int i){return new Rect(a[i],a[i+1],a[i+2],a[i+3]);}
     private static Rect shift(Rect r,int dy){return new Rect(r.x(),r.y()+dy,r.w(),r.h());}
     private static int right(Rect r){return r.x()+r.w();}
@@ -18,6 +18,42 @@ public record SellBoxWorkspace(boolean stacked, Rect root, Rect header, Rect tit
         return r.w()>0&&r.h()>0&&r.x()>=outer.x()&&r.y()>=outer.y()&&right(r)<=right(outer)&&bottom(r)<=bottom(outer);
     }
     private static Rect area(int x,int y,int w,int h){return new Rect(x,y,w,h);}
+    /** Settings-only responsive business modal over the actual host canvas.
+     * This receipt owns no inventory, no fake slots and no native position. */
+    public static SellBoxWorkspace modal(int viewportW,int viewportH,int totalW,boolean stacked,int minimumContent,
+            int p,int gutter,int gap,int section,int outer,int fontLine,int bodyCap,int control,int desc,
+            int band,int topBand,int claimWidth,int unitWidth,int rail,int tabText,
+            SellBoxSettingsLayout.CopyBudget copy,SellBoxSettingsLayout.Geometry geometry){
+        int headH=(stacked?band+control+gap:topBand)+2*p;
+        var m=SellBoxSettingsLayout.Metrics.of(p,gap,section,fontLine,band,bodyCap,control,desc,copy);
+        int formH=Math.min(m.naturalHeight(stacked),viewportH-2*outer-headH-gap);
+        if(totalW<=2*p||totalW>viewportW-2*outer||formH<2*p+m.maxRowHeight(stacked)+gap)return null;
+        int totalH=headH+gap+formH,x=(viewportW-totalW)/2,y=(viewportH-totalH)/2;
+        Rect root=area(x,y,totalW,totalH),header=area(x,y,totalW,headH),body=area(x,y+headH+gap,totalW,formH);
+        int[] hp=geometry.panel(header,p,0,0,0,stacked?m.control():0,stacked?gap:0);
+        if(hp==null||hp.length!=20)return null;
+        Rect content=rect(hp,0),title,itemsTab,ownerTab;
+        int tw=Math.max(1,tabText+2*gap);
+        if(stacked){
+            title=rect(hp,8);int[] peers=geometry.fill(rect(hp,12),2,gap,tw);
+            if(peers==null||peers.length!=8)return null;
+            itemsTab=rect(peers,0);ownerTab=rect(peers,4);
+        }else{
+            title=content;int[] peers=geometry.peers(area(content.x(),content.y(),content.w(),m.control()),2,gap,tw,tw,"END");
+            if(peers==null||peers.length!=8)return null;
+            itemsTab=rect(peers,0);ownerTab=rect(peers,4);
+            if(bottom(itemsTab)+gap+1>bottom(title))return null;
+        }
+        Rect left=body,right=body;
+        if(!stacked){
+            int[] peers=geometry.fill(body,2,gutter,minimumContent+2*p);
+            if(peers==null||peers.length!=8)return null;
+            left=rect(peers,0);right=rect(peers,4);
+        }
+        var settings=SellBoxSettingsLayout.of(stacked,left,right,m,claimWidth,unitWidth,rail,geometry);
+        if(settings==null||!valid(title,header)||!valid(itemsTab,content)||!valid(ownerTab,content))return null;
+        return new SellBoxWorkspace(stacked,true,root,header,title,itemsTab,ownerTab,null,null,null,null,settings,new int[0]);
+    }
     public static SellBoxWorkspace resolve(int[] raw,int viewportWidth,int viewportHeight,boolean command,
             int padding,int gutter,int peer,int section,int outer,int lineHeight,int headCap,int bodyCap,int controlH,int descLine,
             int headingBand,int reserveBelowControls,int claimWidth,int unitWidth,int rail,int tabText,SellBoxSettingsLayout.CopyBudget copy,SellBoxSettingsLayout.Geometry geometry) {
@@ -93,6 +129,6 @@ public record SellBoxWorkspace(boolean stacked, Rect root, Rect header, Rect tit
             settings=SellBoxSettingsLayout.of(stacked,left,second,m,claimWidth,unitWidth,rail,geometry);
             if(settings==null)return null;
         }
-        return new SellBoxWorkspace(stacked,root,header,title,itemsTab,ownerTab,sale,player,sc,pc,settings,xy);
+        return new SellBoxWorkspace(stacked,false,root,header,title,itemsTab,ownerTab,sale,player,sc,pc,settings,xy);
     }
 }

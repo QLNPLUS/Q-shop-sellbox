@@ -32,6 +32,7 @@ public final class SellBoxWorkspaceMount {
         }
     }
     public boolean poisoned(){return poisoned;}
+    public boolean hasLease(){return lease!=null;}
     public boolean mount(AbstractContainerMenu menu,SellBoxWorkspace layout){
         if(lease!=null||poisoned||LINKS==null||layout==null||menu.slots.size()!=63)return false;
         // Known slots only. If another mod has changed the structure or original geometry, the old screen owns it.

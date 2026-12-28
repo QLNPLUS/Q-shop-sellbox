@@ -118,13 +118,14 @@ apply from: '../../common/gradle/sellbox-shared.gradle'
 sourceSets.main.java.srcDir(file('../../common/src/sightplaneClient/java'))
 
 // 1.21.4/5/8 reuse the untouched src/main/java via native-26x/base.gradle.
-// Only this target selects these three client replacements. The file-based filter
+// Only this target selects these four client replacements. The file-based filter
 // excludes originals without also excluding the same relative path in the overlay.
 def themedClient = file('src/sightplane/java')
 def originalClientFiles = [
         'com/qshop/sellbox/SellBoxScreen.java',
         'com/qshop/sellbox/SellBoxCommandScreen.java',
-        'com/qshop/sellbox/client/SellBoxLayoutDebug.java'
+        'com/qshop/sellbox/client/SellBoxLayoutDebug.java',
+        'com/qshop/sellbox/client/SellBoxClient.java'
 ].collect { file("src/main/java/$it").canonicalFile } as Set
 sourceSets.main.java.srcDir(themedClient)
 sourceSets.main.java.exclude { entry -> originalClientFiles.contains(entry.file.canonicalFile) }
@@ -143,10 +144,10 @@ tasks.register('verifySightplaneSourceIsolation') {
         }
         if (fileTree('src/main/java').matching {
             include '**/*.java'
-        }.files.any { it.getText('UTF-8') =~ /\b(SellBoxSurface|SellBoxOwnerForm|SellBoxWorkspace|SellBoxWorkspaceMount|SellBoxSettingsLayout)\b/ }) {
+        }.files.any { it.getText('UTF-8') =~ /\b(SellBoxSurface|SellBoxOwnerForm|SellBoxWorkspace|SellBoxWorkspaceMount|SellBoxSettingsLayout|SellBoxExternalUi)\b/ }) {
             throw new GradleException('The inherited legacy source tree contains optional-presentation calls.')
         }
-        logger.lifecycle('PASS: NeoForge 1.21.1 uses three exclusive overlay sources; inherited tree is clean.')
+        logger.lifecycle('PASS: NeoForge 1.21.1 uses four exclusive overlay sources; inherited tree is clean.')
     }
 }
 tasks.named('check') { dependsOn tasks.named('verifySightplaneSourceIsolation') }

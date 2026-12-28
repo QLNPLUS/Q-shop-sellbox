@@ -210,6 +210,30 @@ public final class SellBoxSurface {
         }catch(Throwable fault){failed(fault);return null;}
     }
 
+    /** Same approved form rows and shared typography, independent of any
+     * native inventory geometry or host free-layout/preset. */
+    public static SellBoxWorkspace modalLayout(int w,int h,int claimWidth,int unitWidth,int lineHeight){
+        if(!enabled())return null;
+        int[] roles=fontRoles(false);if(roles.length!=9||fontRoles(true).length!=9)return null;
+        for(int[] profile:densities()){
+            if(profile==null||profile.length!=8||profile[6]!=roles[1]||profile[7]!=roles[3])continue;
+            int pad=profile[0],gutter=profile[1],section=profile[2],gap=profile[3],rail=profile[4],outer=profile[5],
+                body=roles[1],control=Math.max(lineHeight+4,roles[7]),band=formalHeader(0),desc=roles[6],
+                topBand=Math.max(formalHeader(control),control+gap+1);
+            int minContent=Math.max(20+claimWidth+4*gap+body*2,24+unitWidth+3*gap);
+            int available=w-2*outer,preferred=Math.max(162,minContent);
+            boolean stacked=available<2*(minContent+2*pad)+gutter;
+            int totalW=Math.min(available,stacked?preferred+2*pad:2*(preferred+2*pad)+gutter);
+            int content=(stacked?totalW:(totalW-gutter)/2)-2*pad;
+            if(content<minContent)continue;
+            var copy=copyBudget(content,body,gap);
+            var modal=SellBoxWorkspace.modal(w,h,totalW,stacked,minContent,pad,gutter,gap,section,outer,lineHeight,body,control,desc,band,topBand,
+                    claimWidth,unitWidth,rail,Math.max(textWidth(Component.translatable("gui.back")),textWidth(Component.translatable("qshop_sellbox.tab.settings"))),copy,GEOMETRY);
+            if(modal!=null)return modal;
+        }
+        return null;
+    }
+
     private static int[] tuples(SellBoxOwnerForm.Rect... r){
         int[] out=new int[r.length*4];
         for(int i=0;i<r.length;i++){
@@ -221,7 +245,8 @@ public final class SellBoxSurface {
     public static boolean glass(GuiGraphics g,int screenW,int screenH,SellBoxWorkspace w,boolean settings){
         if(GLASS==null||!enabled())return false;
         int[] rects;
-        if(settings){
+        if(w.modal())rects=tuples(w.root());
+        else if(settings){
             var s=w.settings();
             rects=s.lanes()==1?tuples(w.header(),s.panel(0)):tuples(w.header(),s.panel(0),s.panel(1));
         }else rects=tuples(w.header(),w.salePane(),w.playerPane());
