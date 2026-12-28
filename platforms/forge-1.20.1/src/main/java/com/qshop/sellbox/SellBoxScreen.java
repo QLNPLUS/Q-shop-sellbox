@@ -295,8 +295,8 @@ public final class SellBoxScreen extends AbstractContainerScreen<SellBoxMenu> {
         for(SellInterval.Unit unit:SellInterval.Unit.values())
             unitWidth=Math.max(unitWidth,Math.max(1,SellBoxSurface.textWidth(Component.translatable(unit.translationKey))));
         int claimWidth=Math.max(1,SellBoxSurface.textWidth(claimLabel()));
-        SellBoxWorkspace layout=hostedModal?SellBoxSurface.modalLayout(width,height,claimWidth,unitWidth,font.lineHeight):
-            SellBoxSurface.layout(width,height,false,claimWidth,unitWidth,font.lineHeight);
+        SellBoxWorkspace layout=hostedModal?SellBoxSurface.modalLayout(width,height,claimWidth,unitWidth,font.lineHeight,title):
+            SellBoxSurface.layout(width,height,false,claimWidth,unitWidth,font.lineHeight,title);
         if(hostedModal&&layout==null)return;
         if(hostedModal||mount.mount(menu,layout)){
             workspace=layout;imageWidth=layout.root().w();imageHeight=tab==0?layout.itemHeight():layout.root().h();
@@ -351,8 +351,9 @@ public final class SellBoxScreen extends AbstractContainerScreen<SellBoxMenu> {
     }
     private void updatePos(){
         if(workspace!=null){
-            leftPos=workspace.root().x();topPos=workspace.root().y();
-            imageWidth=workspace.root().w();imageHeight=tab==0?workspace.itemHeight():workspace.root().h();
+            var page=workspace.pageRoot(tab);
+            leftPos=page.x();topPos=page.y();
+            imageWidth=page.w();imageHeight=tab==0?workspace.itemHeight():page.h();
         }
         else{
             imageWidth=176;imageHeight=166;
@@ -437,7 +438,7 @@ public final class SellBoxScreen extends AbstractContainerScreen<SellBoxMenu> {
         if(glassFailed){ensureWorkspace();return;}
         graphics.pose().pushPose();
         graphics.pose().translate(0, 0, 300);
-        if(workspace!=null)SellBoxSurface.header(graphics,workspace,title);
+        if(workspace!=null)SellBoxSurface.header(graphics,workspace,title,tab);
         if (tab == 1) {
             if(workspace==null)SellBoxTextures.ownerBackground(graphics,leftPos,topPos);
             flushAll(graphics);
@@ -567,7 +568,7 @@ public final class SellBoxScreen extends AbstractContainerScreen<SellBoxMenu> {
                     case OWNER_TITLE->"qshop_sellbox.owner";case ACCESS_TITLE->"qshop_sellbox.workspace.privacy";
                     case SALE_TITLE->"qshop_sellbox.workspace.sale_rules";default->"qshop_sellbox.workspace.notifications";
                 });
-                if(SellBoxSurface.panelHeader(g,caption,row))painted.add(id);
+                if(SellBoxSurface.settingsSectionHeader(g,workspace,caption,row))painted.add(id);
             }
             g.enableScissor(clip.x(),clip.y(),clip.x()+clip.w(),clip.y()+clip.h());
             try {
@@ -641,7 +642,7 @@ public final class SellBoxScreen extends AbstractContainerScreen<SellBoxMenu> {
                 }
                 g.flush();
             }finally{g.disableScissor();}
-            if(s.maxScroll(lane)>0){
+            if(s.ownsScroll(lane)&&s.maxScroll(lane)>0){
                 var rail=s.rail(lane);var thumb=s.thumb(lane,settingsScroll[lane]);
                 SellBoxSurface.draw(g,"track",rail.x(),rail.y(),rail.w(),rail.h(),0);
                 SellBoxSurface.draw(g,"thumb",thumb.x(),thumb.y(),thumb.w(),thumb.h(),
@@ -844,7 +845,7 @@ public final class SellBoxScreen extends AbstractContainerScreen<SellBoxMenu> {
         if(workspace!=null&&nextTab==1&&!menu.getCarried().isEmpty())return;
         int previous=tab;tab = nextTab;scrollbarDrag=-1;
         if(previous==1&&nextTab==0&&requestHostItemPage())return;
-        if(workspace!=null)updatePos();
+        if(workspace!=null){updatePos();syncTabPositions();}
         if (nextTab == 1 && workspace != null) hoveredSlot = null;
         syncOwnerActions();
         SellBoxEmiCompat.setSettingsSuppressed(nextTab == 1);
@@ -880,24 +881,24 @@ public final class SellBoxScreen extends AbstractContainerScreen<SellBoxMenu> {
     private int tabX(int page) {
         SellBoxLayoutDebug.Widget widget = page == 0
                 ? SellBoxLayoutDebug.Widget.TAB_ITEMS : SellBoxLayoutDebug.Widget.TAB_OWNER;
-        if(workspace!=null)return (page==0?workspace.itemsTab():workspace.ownerTab()).x();
+        if(workspace!=null)return workspace.pageTab(tab,page).x();
         return screenX(widget, TAB_GAP + page * (tabWidth(page) + TAB_GAP));
     }
 
     private int tabY(int page) {
         SellBoxLayoutDebug.Widget widget = page == 0
                 ? SellBoxLayoutDebug.Widget.TAB_ITEMS : SellBoxLayoutDebug.Widget.TAB_OWNER;
-        if(workspace!=null)return (page==0?workspace.itemsTab():workspace.ownerTab()).y();
+        if(workspace!=null)return workspace.pageTab(tab,page).y();
         return screenY(widget, Math.max(-topPos, -tabHeight() - TAB_PANEL_GAP));
     }
 
     private int tabWidth(int page) {
-        if(workspace!=null)return (page==0?workspace.itemsTab():workspace.ownerTab()).w();
+        if(workspace!=null)return workspace.pageTab(tab,page).w();
         return (imageWidth - 3 * TAB_GAP) / 2;
     }
 
     private int tabHeight() {
-        if(workspace!=null)return workspace.itemsTab().h();
+        if(workspace!=null)return workspace.pageTab(tab,0).h();
         return Mth.clamp(height - imageHeight - TAB_PANEL_GAP, TAB_MIN_HEIGHT, TAB_MAX_HEIGHT);
     }
 
@@ -973,13 +974,15 @@ public final class SellBoxScreen extends AbstractContainerScreen<SellBoxMenu> {
         var r=settings().clip(settings().lane(f));return inside(x,y,r.x(),r.y(),r.w(),r.h());
     }
     private void setScroll(int lane,int value){
+        lane=settings().scrollLane(lane);
         settingsScroll[lane]=Mth.clamp(value,0,settings().maxScroll(lane));
+        if(settings().formal())settingsScroll[1]=settingsScroll[0];
         syncOwnerActions();syncIntervalInputPosition();
     }
     private boolean handleScrollClick(double x,double y){
         if(workspace==null||tab!=1)return false;
         for(int lane=0;lane<settings().lanes();lane++){
-            if(settings().maxScroll(lane)==0)continue;
+            if(!settings().ownsScroll(lane)||settings().maxScroll(lane)==0)continue;
             var rail=settings().rail(lane);
             if(!inside(x,y,rail.x(),rail.y(),rail.w(),rail.h()))continue;
             var thumb=settings().thumb(lane,settingsScroll[lane]);
@@ -992,6 +995,12 @@ public final class SellBoxScreen extends AbstractContainerScreen<SellBoxMenu> {
     }
     private boolean scrollSettings(double x,double y,double wheel){
         if(workspace==null||tab!=1||wheel==0)return false;
+        if(settings().formal()){
+            var form=settings().formalBody();
+            if(!inside(x,y,form.x(),form.y(),form.w(),form.h()))return false;
+            int step=Math.max(1,settings().lineHeight()*2);
+            setScroll(0,settingsScroll[0]-(int)Math.copySign(Math.max(1,Math.round(Math.abs(wheel)*step)),wheel));return true;
+        }
         for(int lane=0;lane<settings().lanes();lane++){
             var panel=settings().panel(lane);
             if(!inside(x,y,panel.x(),panel.y(),panel.w(),panel.h()))continue;

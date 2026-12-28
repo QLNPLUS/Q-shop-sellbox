@@ -17,8 +17,30 @@ import net.minecraft.world.inventory.Slot;
  * immutable coordinate-field, as in Minecraft; a CPU fixture, not a game client. */
 public final class SellBoxWorkspaceProof {
     private static void require(boolean ok,String reason){if(!ok)throw new AssertionError(reason);}
+    private static Object call(String owner,String method,Class<?>[] types,Object... args){
+        try{return Class.forName("dev.sightplane.ui."+owner).getMethod(method,types).invoke(null,args);}
+        catch(ReflectiveOperationException e){throw new AssertionError("missing real formal library ABI",e);}
+    }
     static SellBoxSettingsLayout.Geometry geometry(UiScale actualScale){
         return new SellBoxSettingsLayout.Geometry(){
+            public int[] formalMetrics(int[] controls,int insetPx){
+                return (int[])call("UiFormalHeader","bandForTransform",new Class[]{double.class,double.class,int[].class,int.class,int[].class},actualScale.guiScale(),1.0,controls,insetPx,actualScale.fontScale().tokensPx());
+            }
+            public int[] formalTrailing(SellBoxOwnerForm.Rect band,int rowH,int peer,int[] widths,int[] heights){
+                return (int[])call("UiFormalHeader","trailingRects",new Class[]{int[].class,int.class,int.class,int[].class,int[].class},new int[]{band.x(),band.y(),band.w(),band.h()},rowH,peer,widths,heights);
+            }
+            public int[] formFrame(int sw,int sh,int pl,int pr,int ml,int mr,int pad,int gutter,int outer,int band,int after,int rail,int natural){
+                Class<?>[] i=new Class<?>[15];java.util.Arrays.fill(i,int.class);
+                return (int[])call("UiFormColumns","frameRects",i,sw,sh,pl,pr,ml,mr,pad,gutter,outer,band,after,0,0,rail,natural);
+            }
+            public int[] formProbe(SellBoxOwnerForm.Rect b,int gutter,int ml,int mr,int sec){
+                Class<?>[] i=new Class<?>[8];java.util.Arrays.fill(i,int.class);
+                return (int[])call("UiFormColumns","columnRects",i,b.x(),b.y(),b.w(),b.h(),gutter,ml,mr,sec);
+            }
+            public int[] formColumns(SellBoxOwnerForm.Rect b,int gutter,int ml,int mr,int sec,int at,int[] ah,int[] ag,int[] bh,int[] bg){
+                return (int[])call("UiFormColumns","planRects",new Class[]{int.class,int.class,int.class,int.class,int.class,int.class,int.class,int.class,int.class,int[].class,int[].class,int[].class,int[].class},
+                    b.x(),b.y(),b.w(),b.h(),gutter,ml,mr,sec,at,ah,ag,bh,bg);
+            }
             public int[] panel(SellBoxOwnerForm.Rect r,int p,int rail,int head,int after,int foot,int before){
                 return UiPanelContent.planRects(r.x(),r.y(),r.w(),r.h(),p,rail,head,after,foot,before);
             }
@@ -246,5 +268,116 @@ public final class SellBoxWorkspaceProof {
         require(!token.restore(altered)&&token.poisoned(),"identity anomaly must close");
         require(captured.x==ox(5)&&captured.y==oy(5),"captured Slot not restored despite failure");
         System.out.println("PASS: "+count+" layouts ("+side+" side, "+stacked+" stacked, "+scroll+" scroll, "+stackModes+" stacked mode controls, "+modalCount+" no-slot centered modals, "+fallback+" safe fallback; font-scale 0.75/1/1.5="+java.util.Arrays.toString(accepted)+"), exact 63-Slot final-field bind/restore; tiny, alien and replaced slots rejected.");
+        if(formalPresent())formalMatrix();else System.out.println("SellBox V2 matrix not requested: legacy library has no UiFormColumns ABI.");
+    }
+
+    private static boolean formalPresent(){try{Class.forName("dev.sightplane.ui.UiFormColumns");return true;}catch(ClassNotFoundException absent){return false;}}
+    private static SellBoxSettingsLayout.CopyBudget formalCopy(int l,int r,int body,int peer,double factor,int scale){
+        int mode=measured(100,factor,scale),modeW=Math.max(1,(r-peer)/2-2*peer),checkW=Math.max(1,l-body-peer);boolean stack=(r-peer)/2<mode+2*peer;
+        if(stack)modeW=Math.max(1,r-2*peer);
+        return new SellBoxSettingsLayout.CopyBudget(stack,lines(mode,modeW),lines(measured(74,factor,scale),r),lines(measured(92,factor,scale),r),
+            lines(measured(220,factor,scale),l),lines(measured(195,factor,scale),l),lines(measured(280,factor,scale),r),
+            lines(measured(230,factor,scale),r),lines(measured(195,factor,scale),l),lines(measured(130,factor,scale),checkW),
+            lines(measured(230,factor,scale),checkW),lines(measured(180,factor,scale),checkW));
+    }
+    static void formalMatrix(){
+        int modal=0,independent=0,wide=0,stacked=0,scroll=0,exact=0,fallback=0;
+        for(int[] size:new int[][]{{1920,1080},{1600,1000},{1280,960},{1280,720},{2560,1440},{1024,768},{800,900},{640,800},{600,500}})
+            for(int scale=1;scale<=4;scale++)for(UiDensity request:UiDensity.values())for(double factor:new double[]{.75,1,1.5})for(boolean longLabels:new boolean[]{false,true}){
+            int w=size[0]/scale,h=size[1]/scale;final int gs=scale;var ui=new UiScale(scale,new UiFontScale(factor));var geo=geometry(ui);
+            int[] roles=ui.fontScale().projected(scale);int[][] projected=UiDensity.candidateTokensProjected(scale,true,request,ui.fontScale()),physical=UiDensity.candidateTokens(request,ui.fontScale());
+            require(projected.length==physical.length,"density profile order");SellBoxWorkspace.FormalPage page=null;SellBoxWorkspace items=null;
+            int[] selected=null;int[] measuredWidth={0,0};
+            for(int i=0;i<projected.length;i++){
+                int[] p=projected[i];int pad=p[0],gutter=p[1],peer=p[3],section=p[2],margin=p[5],body=roles[1],control=Math.max(13,roles[7]);
+                int claim=measured(longLabels?190:45,factor,scale),unit=measured(longLabels?150:52,factor,scale),tab=measured(longLabels?110:68,factor,scale);
+                page=SellBoxWorkspace.formal(w,h,pad,gutter,peer,section,margin,p[4],9,body,control,roles[6],claim,unit,tab,physical[i][0],
+                    (l,r)->{measuredWidth[0]=l;measuredWidth[1]=r;return formalCopy(l,r,body,peer,factor,gs);},geo);
+                if(page==null)continue;
+                selected=p;
+                // Same authentic native container receipt as the existing item page.
+                int band=UiSectionHeader.formalBandForTransform(scale,1,0,ui.fontScale().tokensPx()),
+                    top=Math.max(UiSectionHeader.formalBandForTransform(scale,1,control,ui.fontScale().tokensPx()),control+peer+1);
+                int[] raw=UiContainerWorkspace.fit(w,h,1,9,3,18,top+2*pad,band+peer,pad,gutter,peer,margin);
+                if(raw!=null&&raw.length==24&&raw[0]==1)raw=UiContainerWorkspace.fit(w,h,1,9,3,18,band+control+peer+2*pad,band+peer,pad,gutter,peer,margin);
+                if(raw!=null&&raw.length==24){
+                    int width=raw[11]-2*pad;var copy=formalCopy(width,width,body,peer,factor,scale);
+                    items=SellBoxWorkspace.resolve(raw,w,h,false,pad,gutter,peer,section,margin,9,roles[0],body,control,roles[6],band,peer+1,claim,unit,p[4],tab,copy,geo,page);
+                    if(items!=null){
+                        var old=SellBoxWorkspace.resolve(raw,w,h,false,pad,gutter,peer,section,margin,9,roles[0],body,control,roles[6],band,peer+1,claim,unit,p[4],tab,copy,geo);
+                        if(old!=null){require(items.root().equals(old.root())&&java.util.Arrays.equals(items.coordinates(),old.coordinates()),"formal settings changes native item geometry");exact++;}
+                    }
+                }
+                break;
+            }
+            if(page==null){fallback++;continue;}
+            var m=SellBoxWorkspace.modalFormal(page);modal++;require(m.modal()&&m.coordinates().length==0&&m.salePane()==null&&m.playerPane()==null,"host modal owns no slots");
+            var s=page.settings();var box=page.frame();var content=page.content();int pad=selected[0];
+            require(Math.abs(2*box.x()+box.w()-w)<=1&&Math.abs(2*box.y()+box.h()-h)<=1,"centered one outer frame");
+            require(content.x()-box.x()==pad&&content.y()-box.y()==pad&&box.x()+box.w()-content.x()-content.w()==pad&&box.y()+box.h()-content.y()-content.h()==pad,"single four-side shared inset");
+            require(page.band().x()==page.body().x()&&page.band().w()==page.body().w()&&page.body().y()-page.band().y()-page.band().h()==page.afterSection(),"single formal header/body rectangle");
+            require(page.itemsTab().w()==page.ownerTab().w()&&page.itemsTab().h()==page.ownerTab().h()&&page.ownerTab().x()-page.itemsTab().x()-page.itemsTab().w()==selected[3],"equal actual trailing buttons");
+            require(Math.abs(2*(page.itemsTab().y()-page.band().y())+page.itemsTab().h()-page.rowH())<=1,"native peers center in formal row");
+            proveFormalHeader(page.band(),page.rowH(),page.densityPx(),ui,page.itemsTab(),page.ownerTab());
+            proveFormalHeader(s.rect(SellBoxSettingsLayout.Field.OWNER_TITLE,new int[]{0,0}),page.nestedRowH(),page.densityPx(),ui);
+            require(s.formal()&&s.ownsScroll(0)&&s.rail(0).equals(page.rail())&&page.rail().x()==page.body().x()+page.body().w()&&page.rail().x()+page.rail().w()<=box.x()+box.w(),"one outer rail");
+            require(s.clip(0).w()==measuredWidth[0],"left actual measured width");
+            if(page.stacked()){
+                stacked++;require(s.lanes()==1&&s.clip(0).w()==measuredWidth[1],"actual one column");
+                int[] zero={0,0};var access=s.rect(SellBoxSettingsLayout.Field.ACCESS_TITLE,zero);
+                var sale=s.rect(SellBoxSettingsLayout.Field.SALE_TITLE,zero);var notify=s.rect(SellBoxSettingsLayout.Field.NOTIFY_TITLE,zero);
+                require(access.y()<sale.y()&&sale.y()<notify.y(),"approved stacked business order");
+            }else{
+                wide++;require(s.lanes()==2&&s.clip(1).w()==measuredWidth[1]&&!s.ownsScroll(1)&&s.rail(1).w()==0,"two measured columns, exactly one scroll owner");
+                require(s.clip(1).x()-s.clip(0).x()-s.clip(0).w()==selected[1],"actual one shared gutter");
+                require(s.maxScroll(1)==s.maxScroll(0)&&s.scrollLane(1)==0,"one common scroll extent");
+            }
+            int[] zero={0,0};int after=geo.formalMetrics(new int[0],page.densityPx())[2];
+            for(var pair:new SellBoxSettingsLayout.Field[][]{
+                    {SellBoxSettingsLayout.Field.OWNER_TITLE,SellBoxSettingsLayout.Field.IDENTITY},
+                    {SellBoxSettingsLayout.Field.ACCESS_TITLE,SellBoxSettingsLayout.Field.PRIVACY},
+                    {SellBoxSettingsLayout.Field.SALE_TITLE,SellBoxSettingsLayout.Field.MODE_LABEL},
+                    {SellBoxSettingsLayout.Field.NOTIFY_TITLE,SellBoxSettingsLayout.Field.ACTION_BAR}}){
+                var hd=s.rect(pair[0],zero);var next=s.rect(pair[1],zero);
+                int y=next.y();if(pair[0]==SellBoxSettingsLayout.Field.OWNER_TITLE)y=Math.min(y,Math.min(s.rect(SellBoxSettingsLayout.Field.AVATAR,zero).y(),s.rect(SellBoxSettingsLayout.Field.CLAIM,zero).y()));
+                require(y==hd.y()+hd.h()+after,"formal heading uses section gap before first domain row");
+            }
+            int max=s.maxScroll(0);if(max>0)scroll++;
+            boolean[] reached=new boolean[SellBoxSettingsLayout.Field.values().length];
+            for(int at=0;at<=max;at++){
+                int[] offset={at,at};
+                for(var field:SellBoxSettingsLayout.Field.values())reached[field.ordinal()]|=s.fullyVisible(field,offset);
+            }
+            for(boolean yes:reached)require(yes,"all actual owner controls reachable by one scroll");
+            if(max>0){var thumb=s.thumb(0,max);require(s.scrollFromThumb(0,thumb.y())==max,"shared scroll end");}
+            if(items!=null){
+                independent++;var real=fixture();var mount=new SellBoxWorkspaceMount();Slot[] ids=real.slots.toArray(Slot[]::new);int[] coords=items.coordinates();
+                require(items.pageRoot(1).equals(page.frame())&&items.settings()==s&&coords.length==126,"same settings receipt for independent/host paths");
+                require(mount.mount(real,items)&&mount.matches(real),"native item lease unchanged");
+                for(int i=0;i<63;i++)require(ids[i]==real.slots.get(i)&&ids[i].x==coords[2*i]&&ids[i].y==coords[2*i+1],"native slot identity and exact coordinate");
+                require(mount.restore(real),"native item restore");
+            }
+        }
+        require(modal>0&&independent>0&&wide>0&&stacked>0&&scroll>0&&exact>0,"formal matrix spans all modes");
+        var tiny=new UiScale(4,new UiFontScale(1.5));
+        var profile=UiDensity.candidateTokensProjected(4,true,UiDensity.DEFAULT,tiny.fontScale())[0];int[] roles=tiny.fontScale().projected(4);
+        require(SellBoxWorkspace.formal(80,60,profile[0],profile[1],profile[3],profile[2],profile[5],profile[4],9,roles[1],Math.max(13,roles[7]),roles[6],70,60,50,24,(l,r)->formalCopy(l,r,roles[1],profile[3],1.5,4),geometry(tiny))==null,"unsafe tiny V2 settings reject");fallback++;
+        System.out.println("SellBox Formal V2: "+modal+" host modals, "+independent+" independent workspaces, "+wide+" two-column, "+stacked+" stacked, "+scroll+" shared scroll, "+exact+" byte-identical native item coordinate mappings, "+fallback+" safe no-fit.");
+    }
+
+    private static void proveFormalHeader(SellBoxOwnerForm.Rect band,int rowH,int inset,UiScale scale,SellBoxOwnerForm.Rect... controls){
+        var density=inset==16?UiDensity.COMPACT:inset==24?UiDensity.DEFAULT:UiDensity.COMFORTABLE;
+        var h=actual(band);var row=new UiGeometry.Rect(h.x(),h.y(),h.w(),rowH);
+        var style=UiSectionHeader.Style.section(scale);
+        UiSectionHeader.TextMeasure fixture=(label,cap)->Math.max(1,label.codePointCount(0,label.length())*cap/2);
+        var actual=java.util.Arrays.stream(controls).map(SellBoxWorkspaceProof::actual).toList();
+        var plan=(java.util.Optional<?>)call("UiFormalHeader","measure",new Class[]{UiGeometry.Rect.class,UiGeometry.Rect.class,java.util.Collection.class,String.class,UiScale.class,UiSectionHeader.Style.class,UiDensity.class,UiSectionHeader.TextMeasure.class,double.class},
+                h,row,actual,"Settings",scale,style,density,fixture,1.0);
+        require(plan.isPresent(),"real formal physical caption/control measure feasible");
+        try{
+            Object p=plan.orElseThrow(),rule=p.getClass().getMethod("rule").invoke(p),ink=p.getClass().getMethod("row").invoke(p);
+            int ruleY=(int)rule.getClass().getMethod("y").invoke(rule),inkY=(int)ink.getClass().getMethod("y").invoke(ink),inkH=(int)ink.getClass().getMethod("h").invoke(ink);
+            require(ruleY-inkY-inkH==(inset==16?10:inset==24?12:16)&&(int)rule.getClass().getMethod("h").invoke(rule)==1,"exact physical title-divider gap and hairline");
+        }catch(ReflectiveOperationException e){throw new AssertionError(e);}
     }
 }
