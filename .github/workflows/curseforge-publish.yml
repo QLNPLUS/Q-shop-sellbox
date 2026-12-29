@@ -1,0 +1,79 @@
+name: Shade1 RC-B fixed two-file CurseForge beta (sellbox)
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Exact public neutral Shade1 prerelease tag
+        required: true
+        type: string
+      loader:
+        description: Confirm the fixed two-target batch with all
+        required: true
+        type: choice
+        options: [all]
+
+permissions: {}
+concurrency:
+  group: curseforge-1664977-shade1
+  cancel-in-progress: false
+env:
+  EXPECTED_TAG: '${{ inputs.tag }}'
+  EXPECTED_BATCH: '${{ inputs.loader }}'
+jobs:
+  preflight:
+    if: github.repository == 'QLNPLUS/Q-shop-sellbox' && github.ref == 'refs/heads/ops/qshop-sellbox-shade1-2.2.0-beta.2-20261229' && github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: '${{ github.sha }}'
+          persist-credentials: false
+      - name: Verify frozen source, exact prerelease metadata and bytes, attempt ledger and CF duplicates
+        env:
+          GH_READ_TOKEN: '${{ github.token }}'
+        run: python3 -B .github/scripts/shade1-release.py preflight
+
+  publish:
+    needs: preflight
+    if: github.repository == 'QLNPLUS/Q-shop-sellbox' && github.ref == 'refs/heads/ops/qshop-sellbox-shade1-2.2.0-beta.2-20261229' && github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: '${{ github.sha }}'
+          persist-credentials: false
+      - name: Confirm no previous attempt before creating immutable run marker
+        env:
+          GH_READ_TOKEN: '${{ github.token }}'
+        run: |
+          python3 -B .github/scripts/shade1-release.py verify-attempt-free
+          printf '%s\n' 'Freeze SHA: 400764c76e0de210b6b4bcc0ae121013834c47b8' "Run: $GITHUB_RUN_ID" > "$RUNNER_TEMP/shade1-attempt.txt"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        id: marker
+        with:
+          name: cf-shade1-sellbox-2.2.0-beta.2-attempt
+          path: '${{ runner.temp }}/shade1-attempt.txt'
+          if-no-files-found: error
+          retention-days: 90
+      - name: Revalidate immediately before each exact submission; stop on ambiguous response
+        env:
+          GH_READ_TOKEN: '${{ github.token }}'
+          CF_UPLOAD_TOKEN: '${{ secrets.CURSEFORGE_TOKEN }}'
+          ATTEMPT_ID: '${{ steps.marker.outputs.artifact-id }}'
+        run: python3 -B .github/scripts/shade1-release.py submit
+      - name: Preserve all accepted IDs and ambiguous attempt records
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: cf-shade1-sellbox-receipts-${{ github.run_id }}
+          path: '${{ runner.temp }}/shade1-receipts.jsonl'
+          if-no-files-found: warn
+          retention-days: 90

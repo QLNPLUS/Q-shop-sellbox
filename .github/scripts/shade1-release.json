@@ -1,0 +1,248 @@
+{
+  "repo": "QLNPLUS/Q-shop-sellbox",
+  "role": "sellbox",
+  "branch": "ops/qshop-sellbox-shade1-2.2.0-beta.2-20261229",
+  "tag": "sightplane-shade1-sellbox-2.2.0-beta.2-20261229",
+  "version": "2.2.0-beta.2",
+  "sourceCommit": "400764c76e0de210b6b4bcc0ae121013834c47b8",
+  "projectId": 1664977,
+  "input_gate": "all",
+  "attemptMarker": "cf-shade1-sellbox-2.2.0-beta.2-attempt",
+  "assets": [
+    {
+      "project": "Q Shop Addon Sellbox",
+      "curseForgeProjectId": 1664977,
+      "slug": "q-shop-addon-sellbox",
+      "loader": "forge",
+      "mcVersion": "1.20.1",
+      "jar": "qshop-sellbox-forge-1.20.1-2.2.0-beta.2.jar",
+      "embeddedModId": "qshop_sellbox",
+      "embeddedVersion": "2.2.0-beta.2",
+      "sourceCommit": "400764c76e0de210b6b4bcc0ae121013834c47b8",
+      "sha256": "731b11e8ef28c901f707db176a4ab7d93a48da56e434c5d032347c6621a9c0b3",
+      "bytes": 276711,
+      "modLoaderRange": "[47.0,48)",
+      "minecraftRange": "[1.20.1,1.21)",
+      "embeddedDependencyMetadata": [
+        {
+          "modId": "forge",
+          "mandatory": true,
+          "versionRange": "[47.0,48)",
+          "ordering": "NONE",
+          "side": "BOTH"
+        },
+        {
+          "modId": "minecraft",
+          "mandatory": true,
+          "versionRange": "[1.20.1,1.21)",
+          "ordering": "NONE",
+          "side": "BOTH"
+        },
+        {
+          "modId": "qshop",
+          "mandatory": true,
+          "versionRange": "[2.0.0,3.0)",
+          "ordering": "AFTER",
+          "side": "BOTH"
+        }
+      ],
+      "tags": [
+        {
+          "id": 9990,
+          "name": "1.20.1"
+        },
+        {
+          "id": 7498,
+          "name": "Forge"
+        },
+        {
+          "id": 9638,
+          "name": "Client"
+        },
+        {
+          "id": 9639,
+          "name": "Server"
+        }
+      ],
+      "relations": [
+        {
+          "slug": "q-shop",
+          "type": "requiredDependency",
+          "projectID": "1654563"
+        }
+      ],
+      "changelog": "## Q Shop Addon Sellbox 2.2.0-beta.2 (1.20.1 forge)\n\nOptional Sightplane UI integration with a single configurable shared world shade and frosted-glass panels. Nested windows no longer darken the world again. Without a compatible library or when disabled, the original UI remains available. Tested with QShop 2.4.2-beta.1. Beta; exact frozen RC-B build checked in game. Java 17 / Forge 47.4.20.\n"
+    },
+    {
+      "project": "Q Shop Addon Sellbox",
+      "curseForgeProjectId": 1664977,
+      "slug": "q-shop-addon-sellbox",
+      "loader": "neoforge",
+      "mcVersion": "1.21.1",
+      "jar": "qshop_sellbox-neoforge-1.21.1-2.2.0-beta.2.jar",
+      "embeddedModId": "qshop_sellbox",
+      "embeddedVersion": "2.2.0-beta.2",
+      "sourceCommit": "400764c76e0de210b6b4bcc0ae121013834c47b8",
+      "sha256": "fb31fb87945e7c89b9d78553be3db9333d0a26bc4b3104f1d89fb6a6c595b5da",
+      "bytes": 275566,
+      "modLoaderRange": "[21.1.248,)",
+      "minecraftRange": "[1.21.1]",
+      "embeddedDependencyMetadata": [
+        {
+          "modId": "neoforge",
+          "type": "required",
+          "versionRange": "[21.1.248,)",
+          "ordering": "NONE",
+          "side": "BOTH"
+        },
+        {
+          "modId": "minecraft",
+          "type": "required",
+          "versionRange": "[1.21.1]",
+          "ordering": "NONE",
+          "side": "BOTH"
+        },
+        {
+          "modId": "qshop",
+          "type": "required",
+          "versionRange": "[2.0.0,3.0)",
+          "ordering": "AFTER",
+          "side": "BOTH"
+        }
+      ],
+      "tags": [
+        {
+          "id": 11779,
+          "name": "1.21.1"
+        },
+        {
+          "id": 10150,
+          "name": "NeoForge"
+        },
+        {
+          "id": 9638,
+          "name": "Client"
+        },
+        {
+          "id": 9639,
+          "name": "Server"
+        }
+      ],
+      "relations": [
+        {
+          "slug": "q-shop",
+          "type": "requiredDependency",
+          "projectID": "1654563"
+        }
+      ],
+      "changelog": "## Q Shop Addon Sellbox 2.2.0-beta.2 (1.21.1 neoforge)\n\nOptional Sightplane UI integration with a single configurable shared world shade and frosted-glass panels. Nested windows no longer darken the world again. Without a compatible library or when disabled, the original UI remains available. Tested with QShop 2.4.2-beta.1. Beta; exact frozen RC-B build checked in game. Java 21 / NeoForge 21.1.248.\n"
+    }
+  ],
+  "core_acceptance": [],
+  "core_expected": [
+    {
+      "project": "Q Shop",
+      "curseForgeProjectId": 1654563,
+      "slug": "q-shop",
+      "loader": "neoforge",
+      "mcVersion": "1.21.1",
+      "jar": "qshop-neoforge-1.21.1-2.4.2-beta.1.jar",
+      "embeddedModId": "qshop",
+      "embeddedVersion": "2.4.2-beta.1",
+      "sourceCommit": "7b5313ca7a94f45c645ca9e33bb8e970490ed29d",
+      "sha256": "5fd22d4555a1e069617c4505aa5af7bdd1cfa32adf118afd784bf894ab1b1fbd",
+      "bytes": 967615,
+      "modLoaderRange": "[21.1.248,)",
+      "minecraftRange": "[1.21.1]",
+      "embeddedDependencyMetadata": [
+        {
+          "modId": "neoforge",
+          "type": "required",
+          "versionRange": "[21.1.248,)",
+          "ordering": "NONE",
+          "side": "BOTH"
+        },
+        {
+          "modId": "minecraft",
+          "type": "required",
+          "versionRange": "[1.21.1]",
+          "ordering": "NONE",
+          "side": "BOTH"
+        },
+        {
+          "modId": "kubejs",
+          "type": "optional",
+          "versionRange": "[2101.7.2-build.374,)",
+          "ordering": "AFTER",
+          "side": "BOTH"
+        },
+        {
+          "modId": "ftbquests",
+          "type": "optional",
+          "versionRange": "[2101.1.34,)",
+          "ordering": "AFTER",
+          "side": "BOTH"
+        },
+        {
+          "modId": "sightplane_ui",
+          "type": "optional",
+          "versionRange": "[0,)",
+          "ordering": "AFTER",
+          "side": "CLIENT"
+        }
+      ]
+    },
+    {
+      "project": "Q Shop",
+      "curseForgeProjectId": 1654563,
+      "slug": "q-shop",
+      "loader": "forge",
+      "mcVersion": "1.20.1",
+      "jar": "qshop-forge-1.20.1-2.4.2-beta.1.jar",
+      "embeddedModId": "qshop",
+      "embeddedVersion": "2.4.2-beta.1",
+      "sourceCommit": "7b5313ca7a94f45c645ca9e33bb8e970490ed29d",
+      "sha256": "eaba1a4fcc5d3da6bbd8ab2b25693dc2628f9b16f8bf95d4b0665a5f295357bb",
+      "bytes": 967266,
+      "modLoaderRange": "[47,)",
+      "minecraftRange": "[1.20.1,1.21)",
+      "embeddedDependencyMetadata": [
+        {
+          "modId": "forge",
+          "mandatory": true,
+          "versionRange": "[47,)",
+          "ordering": "NONE",
+          "side": "BOTH"
+        },
+        {
+          "modId": "minecraft",
+          "mandatory": true,
+          "versionRange": "[1.20.1,1.21)",
+          "ordering": "NONE",
+          "side": "BOTH"
+        },
+        {
+          "modId": "kubejs",
+          "mandatory": false,
+          "versionRange": "[6,)",
+          "ordering": "AFTER",
+          "side": "BOTH"
+        },
+        {
+          "modId": "ftbquests",
+          "mandatory": false,
+          "versionRange": "[2001.4,)",
+          "ordering": "AFTER",
+          "side": "BOTH"
+        },
+        {
+          "modId": "sightplane_ui",
+          "mandatory": false,
+          "versionRange": "[0,)",
+          "ordering": "AFTER",
+          "side": "CLIENT"
+        }
+      ]
+    }
+  ]
+}
