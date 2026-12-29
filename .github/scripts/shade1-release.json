@@ -1,7 +1,7 @@
 {
   "repo": "QLNPLUS/Q-shop-sellbox",
   "role": "sellbox",
-  "branch": "ops/qshop-sellbox-shade1-2.2.0-beta.2-20261229",
+  "branch": "ops/cf-auto-release",
   "tag": "sightplane-shade1-sellbox-2.2.0-beta.2-20261229",
   "version": "2.2.0-beta.2",
   "sourceCommit": "400764c76e0de210b6b4bcc0ae121013834c47b8",
