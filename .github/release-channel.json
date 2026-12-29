@@ -2,7 +2,7 @@
   "schema": 1,
   "state": "staged",
   "verified_source": "400764c76e0de210b6b4bcc0ae121013834c47b8",
-  "tested_manifest_sha256": "b319096ec29d4f5e7a441bd87abd1ce97a8df1994c0dfbbbd3d764084fd31aab",
+  "tested_manifest_sha256": "49756a9277d2bc1e6bf5aa4f08bc17f53ef146a10ba234fb1dc526c3fea22c1f",
   "verified_assets": {
     "qshop-sellbox-forge-1.20.1-2.2.0-beta.2.jar": "731b11e8ef28c901f707db176a4ab7d93a48da56e434c5d032347c6621a9c0b3",
     "qshop_sellbox-neoforge-1.21.1-2.2.0-beta.2.jar": "fb31fb87945e7c89b9d78553be3db9333d0a26bc4b3104f1d89fb6a6c595b5da"
