@@ -413,8 +413,11 @@ public final class SellBoxScreen extends AbstractContainerScreen<SellBoxMenu> {
 
     @Override
     public void renderBackground(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-        if(workspace==null||!SellBoxSurface.draw(graphics,"backdrop",0,0,width,height,0))
+        if(workspace==null||!SellBoxSurface.draw(graphics,"backdrop",0,0,width,height,0)){
+            // A hosted overlay must never replace the root by painting a legacy dim.
+            if(hostedModal){abortHostedModal();return;}
             graphics.fill(0, 0, this.width, this.height, 0x66000000);
+        }
         renderBg(graphics, partialTick, mouseX, mouseY);
     }
 
@@ -438,12 +441,14 @@ public final class SellBoxScreen extends AbstractContainerScreen<SellBoxMenu> {
 
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+        boolean wasHosted=hostedModal;
         if(!ensureWorkspace())return;
         glassDrawn=false;
         if(!hostedModal)SellBoxEmiCompat.setSettingsSuppressed(tab == 1);
         syncOwnerActions();
         syncIntervalInputPosition();
         syncTabPositions();
+        if(wasHosted&&(!hostedModal||workspace==null))return;
         if (tab == 0) {
             // Keep the vanilla container path on the item page, including item tooltips.
             super.render(graphics, mouseX, mouseY, partialTick);
@@ -452,6 +457,7 @@ public final class SellBoxScreen extends AbstractContainerScreen<SellBoxMenu> {
             // The settings page has no visible slots; avoid rendering their item decorations
             // in the first place instead of trying to cover them afterward.
             renderBackground(graphics, mouseX, mouseY, partialTick);
+            if(wasHosted&&(!hostedModal||workspace==null))return;
             graphics.flush();
         }
 

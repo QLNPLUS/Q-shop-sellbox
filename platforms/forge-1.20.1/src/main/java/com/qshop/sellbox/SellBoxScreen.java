@@ -431,13 +431,19 @@ public final class SellBoxScreen extends AbstractContainerScreen<SellBoxMenu> {
 
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+        boolean wasHosted=hostedModal;
         if(!ensureWorkspace())return;
         glassDrawn=false;
         if(!hostedModal)SellBoxEmiCompat.setSettingsSuppressed(tab == 1);
         syncOwnerActions();
         syncIntervalInputPosition();
         syncTabPositions();
-        if (workspace==null||!SellBoxSurface.draw(graphics,"backdrop",0,0,width,height,0)) renderBackground(graphics);
+        if(wasHosted&&(!hostedModal||workspace==null))return;
+        if (workspace==null||!SellBoxSurface.draw(graphics,"backdrop",0,0,width,height,0)) {
+            // A hosted overlay must never replace the root by painting a legacy dim.
+            if(wasHosted){abortHostedModal();return;}
+            renderBackground(graphics);
+        }
         if (tab == 0) {
             // Keep the vanilla container path on the item page, including item tooltips.
             super.render(graphics, mouseX, mouseY, partialTick);

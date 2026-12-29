@@ -137,7 +137,7 @@ public final class SellBoxSurface {
         try {
             Class<?> api = Class.forName(API, false, SellBoxSurface.class.getClassLoader());
             MethodHandles.Lookup lookup = MethodHandles.publicLookup();
-            return new Links(lookup.findStatic(api, "enabled", MethodType.methodType(boolean.class)),
+            return new Links(lookup.findStatic(api, "worldBackdropEnabled", MethodType.methodType(boolean.class)),
                     lookup.findStatic(api, "draw", MethodType.methodType(boolean.class, GuiGraphics.class,
                             String.class, int.class, int.class, int.class, int.class, int.class)),
                     lookup.findStatic(api, "text", MethodType.methodType(boolean.class, GuiGraphics.class,
