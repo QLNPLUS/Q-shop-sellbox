@@ -50,7 +50,7 @@ public final class SellBoxBlock extends NativeBlock {
         if (level.getBlockEntity(pos) instanceof SellBoxBlockEntity box) {
             if (!box.canOpen(serverPlayer)) {
                 serverPlayer.sendSystemMessage(
-                        Component.translatable("qshop_sellbox.message.not_owner_open"), true);
+                        BusinessNotice.mark(Component.translatable("qshop_sellbox.message.not_owner_open")), true);
                 return InteractionResult.CONSUME;
             }
             serverPlayer.openMenu(new ExtendedMenuProvider<BlockPos>() {

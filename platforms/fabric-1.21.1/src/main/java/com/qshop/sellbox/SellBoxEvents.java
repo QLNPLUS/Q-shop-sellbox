@@ -72,6 +72,7 @@ final class SellBoxEvents {
             SellBoxSaleService.postCurrency(player, player.getUUID(), id, receipt, null);
             Component message = Component.translatable("qshop_sellbox.message.synced",
                     CurrencyRegistry.format(id, amount), CurrencyRegistry.displayName(id));
+            if (pending.showActionBarNotification() || pending.showChatNotification()) message = BusinessNotice.mark(message);
             if (pending.showActionBarNotification()) player.displayClientMessage(message, true);
             if (pending.showChatNotification()) player.sendSystemMessage(message);
         }

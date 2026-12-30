@@ -87,6 +87,7 @@ public final class SellBoxEvents {
             net.minecraft.network.chat.Component message = net.minecraft.network.chat.Component.translatable(
                     "qshop_sellbox.message.synced", format(entry.getValue()),
                     CurrencyRegistry.displayName(entry.getKey()));
+            if (pending.showActionBarNotification() || pending.showChatNotification()) message = BusinessNotice.mark(message);
             if (pending.showActionBarNotification()) player.sendSystemMessage(message, true);
             if (pending.showChatNotification()) player.sendSystemMessage(message);
         }

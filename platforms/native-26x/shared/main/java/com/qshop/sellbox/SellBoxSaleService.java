@@ -66,6 +66,7 @@ public final class SellBoxSaleService {
             if (SellBoxConfig.blockSellSoundEnabled()) playSound(level, online);
             Component message = buildSoldMessage("qshop_sellbox.message.sold",
                     "qshop_sellbox.message.sold_multi", sale.quantity, sale.earnings);
+            if (box.showActionBarNotification() || box.showChatNotification()) message = BusinessNotice.mark(message);
             if (box.showActionBarNotification()) online.sendSystemMessage(message, true);
             if (box.showChatNotification()) online.sendSystemMessage(message);
         } finally {
@@ -101,8 +102,8 @@ public final class SellBoxSaleService {
             ServerLevel level = player.level();
             announce(sale, player.getUUID(), player, level, null);
             if (SellBoxConfig.sellSoundEnabled()) playSound(level, player);
-            Component message = buildSoldMessage("qshop_sellbox.message.command_sold",
-                    "qshop_sellbox.message.command_sold_multi", sale.quantity, sale.earnings);
+            Component message = BusinessNotice.mark(buildSoldMessage("qshop_sellbox.message.command_sold",
+                    "qshop_sellbox.message.command_sold_multi", sale.quantity, sale.earnings));
             player.sendSystemMessage(message, true);
             player.sendSystemMessage(message);
         } finally {

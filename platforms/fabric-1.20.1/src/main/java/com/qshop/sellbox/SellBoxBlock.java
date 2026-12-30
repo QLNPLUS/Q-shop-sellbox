@@ -54,7 +54,7 @@ public final class SellBoxBlock extends BaseEntityBlock {
         if (level.getBlockEntity(pos) instanceof SellBoxBlockEntity box) {
             if (!box.canOpen(serverPlayer)) {
                 serverPlayer.displayClientMessage(
-                        Component.translatable("qshop_sellbox.message.not_owner_open"), true);
+                        BusinessNotice.mark(Component.translatable("qshop_sellbox.message.not_owner_open")), true);
                 return InteractionResult.CONSUME;
             }
             serverPlayer.openMenu(new ExtendedScreenHandlerFactory() {

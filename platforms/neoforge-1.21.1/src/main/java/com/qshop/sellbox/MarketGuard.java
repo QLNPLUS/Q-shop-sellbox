@@ -28,7 +28,7 @@ final class MarketGuard {
 
     boolean current(IItemHandler inventory) {
         if (matches(inventory)) return true;
-        player.displayClientMessage(Component.translatable("qshop_sellbox.market.stale"), false);
+        player.displayClientMessage(BusinessNotice.mark(Component.translatable("qshop_sellbox.market.stale")), false);
         return false;
     }
 

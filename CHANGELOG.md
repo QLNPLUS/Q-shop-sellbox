@@ -4,6 +4,11 @@ All notable changes to QShop Sell Box are documented here.
 
 Release notes are grouped by Minecraft loader when a release supports both Forge and NeoForge.
 
+## [2.2.1]
+
+- Tag existing sale feedback, pending-credit messages, stale market quote warnings and ownership notices for optional Bubble Anyway presentation. Keep the original server-directed actionbar/chat delivery and translation intact; clients without compatible Bubble support display the usual feedback. No new dependency or gameplay change.
+- A sale or credit event delivers a single notification identity even when both native output channels are enabled.
+
 ## [2.2.0-beta.1]
 
 - Ported the opt-in 2.2 market to Minecraft 1.21.4, 1.21.5, 1.21.8, 1.21.10, 1.21.11 and 26.4.1, with separate Fabric and NeoForge builds paired with QShop 2.4.1. This candidate does not replace the 2.1 baseline.

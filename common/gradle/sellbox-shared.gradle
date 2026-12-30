@@ -1,7 +1,18 @@
 // Loader builds deliberately share sources, not a universal artifact.
 def sellboxCommon = file('../../common')
 sourceSets.main.java.srcDir(new File(sellboxCommon, 'src/main/java'))
+// Native chat components are shared across Mojang-mapped targets, not the neutral Java core.
+sourceSets.main.java.srcDir(new File(sellboxCommon, 'src/minecraft/java'))
 sourceSets.main.resources.srcDir(new File(sellboxCommon, 'src/main/resources'))
 tasks.named('processResources') {
     duplicatesStrategy = DuplicatesStrategy.FAIL
 }
+
+sourceSets.test.java.srcDir(new File(sellboxCommon, 'src/minecraftTest/java'))
+tasks.register('businessNoticeChecks', JavaExec) {
+    group = 'verification'
+    dependsOn tasks.named('testClasses')
+    classpath = sourceSets.test.runtimeClasspath + sourceSets.test.compileClasspath
+    mainClass = 'com.qshop.sellbox.BusinessNoticeChecks'
+}
+tasks.named('check') { dependsOn tasks.named('businessNoticeChecks') }
