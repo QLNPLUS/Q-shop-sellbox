@@ -9,6 +9,11 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.io.IOException;
+//? if legacy {
+import java.io.DataInputStream;
+import java.io.BufferedInputStream;
+import java.util.zip.GZIPInputStream;
+//?}
 import java.nio.ByteBuffer;
 import java.nio.channels.FileChannel;
 import java.nio.charset.StandardCharsets;
@@ -40,12 +45,20 @@ final class MarketFence {
         flags.clear();
         live = null;
         stopping = false;
+        //? if modern {
+        /*root = server.getWorldPath(LevelResource.ROOT).normalize();
+        *///?} else {
         root = server.getWorldPath(LevelResource.ROOT).resolve("data").normalize();
+        //?}
     }
 
     private static Path path(String id) {
         var key = UUID.nameUUIDFromBytes(id.getBytes(StandardCharsets.UTF_8));
+        //? if modern {
+        /*return root.resolve("data/qshop_sellbox_guard").resolve(key + ".dirty");
+        *///?} else {
         return root.resolve("qshop_sellbox_guard").resolve(key + ".dirty");
+        //?}
     }
 
     static boolean paused(String id) {
@@ -101,9 +114,22 @@ final class MarketFence {
     static void stopped() {
         try {
             if (!stopping || live == null) return;
-            CompoundTag disk = NbtIo.readCompressed(root.resolve("qshop_sellbox_markets.dat"),
+            //? if legacy {
+            CompoundTag disk;
+            try (var raw = Files.newInputStream(root.resolve("qshop_sellbox_markets.dat"));
+                 var in = new DataInputStream(new BufferedInputStream(new GZIPInputStream(raw)))) {
+                disk = NbtIo.read(in, new NbtAccounter(64L * 1024 * 1024)).getCompound("data");
+            }
+            if (!live.save(new CompoundTag()).equals(disk)) {
+            //?} else if modern {
+            /*CompoundTag disk = NbtIo.readCompressed(root.resolve("dimensions/minecraft/overworld/data/qshop_sellbox/qshop_sellbox_markets.dat"),
+                    NbtAccounter.create(64L * 1024 * 1024)).getCompoundOrEmpty("data");
+            if (!live.saveTag().equals(disk)) {
+            *///?} else {
+            /*CompoundTag disk = NbtIo.readCompressed(root.resolve("qshop_sellbox_markets.dat"),
                     NbtAccounter.create(64L * 1024 * 1024)).getCompound("data");
             if (!live.save(new CompoundTag(), null).equals(disk)) {
+            *///?}
                 LOG.error("Saved Sell Box market data differs from memory; leaving guard markers in place");
                 return;
             }

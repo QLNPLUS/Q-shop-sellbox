@@ -1,0 +1,1163 @@
+{
+  "schema": 1,
+  "scope": "SellBox two market production sources + separately reviewed direct Fabric1.21.1 native tooling compatibility",
+  "base": "fc58a9988feda104b9c4385673374fe18df8c885",
+  "sourceMigrationCommit": "6e81076",
+  "directFabricBuildRepairCommit": "1cb394f",
+  "pairedQShopCommit": "872030288e4087a578b6b89b2eef4f309b72015d",
+  "requesterAuditCommit": "092b04adfeca8cb662dcaaccb893748faa2419fd",
+  "versions": {
+    "qshop": "2.4.3",
+    "sellbox": "2.2.1",
+    "bubble": "1.8.0",
+    "stonecutter": "0.10.2"
+  },
+  "nativeReceiptSHA256": "298ee3a42e8f491bfed936cf548edb1a46a1f558dd7417d6efc6507eb6477666",
+  "officialExportReceiptSHA256": "5af765b46db1e5eaca5e53d1d84ae90da2184504efe5cf664b8543909e452d6e",
+  "nativeWrapperChecksum": {
+    "distribution": "9.6.1",
+    "distributionSHA256": "9c0f7faeeb306cb14e4279a3e084ca6b596894089a0638e68a07c945a32c9e14",
+    "bootstrapOfficialVersion": "8.8",
+    "bootstrapSHA256": "cb0da6751c2b753a16ac168bb354870ebb1e162e9083f116729cec9c781156b8",
+    "controllerBootstrapOfficialVersion": "8.14.3",
+    "controllerBootstrapSHA256": "7d3a4ac4de1c32b59bc6a4eb8ecb8e612ccd0cf1ae1e99f66902da64df296172",
+    "controllerDistribution": "9.8.0",
+    "controllerDistributionSHA256": "bafd5ce9cfaea0fbccfdc8439a1ac42fbd4cd9c89dc9a988228d8a2639a58e6c",
+    "officialSource": "https://gradle.org/release-checksums/"
+  },
+  "targets": {
+    "fabric-1.20.1": {
+      "profile": "legacy",
+      "nativeJava": 17,
+      "coreSHA256": "0673c6e2c6ac79f013fdb45367712e32b044bf0fbad80bfb50d267fa597cc9ca",
+      "jadeSHA512": "50d3917fa89fa382ab972ea4029eb4a5a0a9d74dde1d1e38ab5aa898b953dd0b7ee62565fbffb9b990829f95b298a6ac5ff34ecc8eecb35082cca1f7e15ffbeb",
+      "sourceProjection": {
+        "com/qshop/sellbox/MarketFence.java": {
+          "lines": 128,
+          "sourceSHA256": "27ff47a6d6778d1041592ab3e738c7692801b06238620352ec851c6bd859f990",
+          "officialDocNormalization": false
+        },
+        "com/qshop/sellbox/NbtStrings.java": {
+          "lines": 65,
+          "sourceSHA256": "ee97c9e59755e9e35c14de04fbd1f8f35a5c8fbe1dc3ef2df638eb604dce5439",
+          "officialDocNormalization": false
+        }
+      },
+      "compilerInputs": {
+        "com/qshop/sellbox/MarketFence.java": {
+          "projectedSHA256": "27ff47a6d6778d1041592ab3e738c7692801b06238620352ec851c6bd859f990",
+          "nativeSHA256": "27ff47a6d6778d1041592ab3e738c7692801b06238620352ec851c6bd859f990"
+        },
+        "com/qshop/sellbox/NbtStrings.java": {
+          "projectedSHA256": "ee97c9e59755e9e35c14de04fbd1f8f35a5c8fbe1dc3ef2df638eb604dce5439",
+          "nativeSHA256": "ee97c9e59755e9e35c14de04fbd1f8f35a5c8fbe1dc3ef2df638eb604dce5439"
+        }
+      },
+      "candidateSHA256": "5f982209679efbfd80c31e35280c94cf9cf312747e929274fec1d9f06a746816",
+      "baselineSHA256": "5f982209679efbfd80c31e35280c94cf9cf312747e929274fec1d9f06a746816",
+      "classes": 85,
+      "entries": 122,
+      "rawChanged": [],
+      "exactAllowedMetadataFields": [],
+      "contentParity": true,
+      "wholeParity": true,
+      "nativeGuardChecks": 16,
+      "nativeLogSHA256": "90a34a2f8817e41c232a05df70e5ef30a94b87050b09686432e7477d5d6099d4"
+    },
+    "fabric-1.21.1": {
+      "profile": "modern121",
+      "nativeJava": 21,
+      "coreSHA256": "ae8cf22840c72afcc5c659fbc3916a48965347c4c3f29c23be0b17d3b42bc4ee",
+      "jadeSHA512": "14b8ff98fc964d31a650e953fca7b4dcef07b976195a8061b8258469a227bd990205cf3682ccf6ad0e5243258d4be46def7deff6fed0434c136d189cdccf184a",
+      "sourceProjection": {
+        "com/qshop/sellbox/MarketFence.java": {
+          "lines": 122,
+          "sourceSHA256": "38cbe859e61d7879df33463de133fa6c717ae21556e8fe99fa3461ce913f36f4",
+          "officialDocNormalization": false
+        },
+        "com/qshop/sellbox/NbtStrings.java": {
+          "lines": 65,
+          "sourceSHA256": "ee97c9e59755e9e35c14de04fbd1f8f35a5c8fbe1dc3ef2df638eb604dce5439",
+          "officialDocNormalization": false
+        }
+      },
+      "compilerInputs": {
+        "com/qshop/sellbox/MarketFence.java": {
+          "projectedSHA256": "38cbe859e61d7879df33463de133fa6c717ae21556e8fe99fa3461ce913f36f4",
+          "nativeSHA256": "38cbe859e61d7879df33463de133fa6c717ae21556e8fe99fa3461ce913f36f4"
+        },
+        "com/qshop/sellbox/NbtStrings.java": {
+          "projectedSHA256": "ee97c9e59755e9e35c14de04fbd1f8f35a5c8fbe1dc3ef2df638eb604dce5439",
+          "nativeSHA256": "ee97c9e59755e9e35c14de04fbd1f8f35a5c8fbe1dc3ef2df638eb604dce5439"
+        }
+      },
+      "candidateSHA256": "dc657775a6bd8e722a1b1658ef9aa04daa1e418847d1226d9e76706e34c63aab",
+      "baselineSHA256": "de1845e60de005c54aae3eaf8a30d2886eeef0d9d219533ba8ebc1d8803b910b",
+      "classes": 76,
+      "entries": 112,
+      "rawChanged": [
+        "META-INF/MANIFEST.MF"
+      ],
+      "exactAllowedMetadataFields": [
+        "META-INF/MANIFEST.MF: Fabric-Loom-Mixin-Remap-Type: mixin -> Fabric-Loom-Mixin-Remap-Type: static",
+        "META-INF/MANIFEST.MF: Fabric-Gradle-Version: 8.12 -> Fabric-Gradle-Version: 9.6.1",
+        "META-INF/MANIFEST.MF: Fabric-Loom-Version: 1.10.5 -> Fabric-Loom-Version: 1.17.21",
+        "META-INF/MANIFEST.MF: Fabric-Tiny-Remapper-Version: 0.11.1 -> Fabric-Tiny-Remapper-Version: 0.14.0"
+      ],
+      "contentParity": true,
+      "wholeParity": false,
+      "nativeGuardChecks": 16,
+      "nativeLogSHA256": "136768ed43af683b118fab6e2d2010bee5a8b947a349d4e3d13cce04d2e927dc"
+    },
+    "forge-1.20.1": {
+      "profile": "legacy",
+      "nativeJava": 17,
+      "coreSHA256": "994d3103a02ce0e329dc90084a5a785c598d45622eb3dc58976d210f28f4dec2",
+      "jadeSHA512": "612c7535d28ae0cb336f31b790770b3dcb5173d496fb74eabcb28d06e3b88e72733128060cefc4ae4147cce528a8e8c09688a36d8f9e11dbf77e93d89b743560",
+      "sourceProjection": {
+        "com/qshop/sellbox/MarketFence.java": {
+          "lines": 128,
+          "sourceSHA256": "27ff47a6d6778d1041592ab3e738c7692801b06238620352ec851c6bd859f990",
+          "officialDocNormalization": false
+        },
+        "com/qshop/sellbox/NbtStrings.java": {
+          "lines": 65,
+          "sourceSHA256": "ee97c9e59755e9e35c14de04fbd1f8f35a5c8fbe1dc3ef2df638eb604dce5439",
+          "officialDocNormalization": false
+        }
+      },
+      "compilerInputs": {
+        "com/qshop/sellbox/MarketFence.java": {
+          "projectedSHA256": "27ff47a6d6778d1041592ab3e738c7692801b06238620352ec851c6bd859f990",
+          "nativeSHA256": "27ff47a6d6778d1041592ab3e738c7692801b06238620352ec851c6bd859f990"
+        },
+        "com/qshop/sellbox/NbtStrings.java": {
+          "projectedSHA256": "ee97c9e59755e9e35c14de04fbd1f8f35a5c8fbe1dc3ef2df638eb604dce5439",
+          "nativeSHA256": "ee97c9e59755e9e35c14de04fbd1f8f35a5c8fbe1dc3ef2df638eb604dce5439"
+        }
+      },
+      "candidateSHA256": "7a1914c3badb5a0928fc5fc924e67a9d92b653e8474b6812d8bea629cb17883e",
+      "baselineSHA256": "9b94d0015b5bdbbb1d23211716cd4fce6a52a5e2547bc6352836ae5eb2d2ec92",
+      "classes": 107,
+      "entries": 143,
+      "rawChanged": [],
+      "exactAllowedMetadataFields": [],
+      "contentParity": true,
+      "wholeParity": false,
+      "nativeGuardChecks": 16,
+      "nativeLogSHA256": "0bad52ccf12159663cacf35277b5f954f6d6ad897608c71e3c160cad3fa0421b",
+      "zipEntryTimestampChangesOnly": 143,
+      "allZipRecords": 169
+    },
+    "neoforge-1.21.1": {
+      "profile": "modern121",
+      "nativeJava": 21,
+      "coreSHA256": "625762963059bd2f9bb08cf8403cbd0fbeec897bcf5055c472af7d5c9af3a8d4",
+      "jadeSHA512": "678b998677a3d73f98f82dac4093893bfc8a3c2335ec627b4147811c381a040475decdb8db31cc3cbe600abb5a7a6dedcd356eed0ba471af0becdcf49bf5b137",
+      "sourceProjection": {
+        "com/qshop/sellbox/MarketFence.java": {
+          "lines": 122,
+          "sourceSHA256": "38cbe859e61d7879df33463de133fa6c717ae21556e8fe99fa3461ce913f36f4",
+          "officialDocNormalization": false
+        },
+        "com/qshop/sellbox/NbtStrings.java": {
+          "lines": 65,
+          "sourceSHA256": "ee97c9e59755e9e35c14de04fbd1f8f35a5c8fbe1dc3ef2df638eb604dce5439",
+          "officialDocNormalization": false
+        }
+      },
+      "compilerInputs": {
+        "com/qshop/sellbox/MarketFence.java": {
+          "projectedSHA256": "38cbe859e61d7879df33463de133fa6c717ae21556e8fe99fa3461ce913f36f4",
+          "nativeSHA256": "38cbe859e61d7879df33463de133fa6c717ae21556e8fe99fa3461ce913f36f4"
+        },
+        "com/qshop/sellbox/NbtStrings.java": {
+          "projectedSHA256": "ee97c9e59755e9e35c14de04fbd1f8f35a5c8fbe1dc3ef2df638eb604dce5439",
+          "nativeSHA256": "ee97c9e59755e9e35c14de04fbd1f8f35a5c8fbe1dc3ef2df638eb604dce5439"
+        }
+      },
+      "candidateSHA256": "bb09b04a4984ba451939cceb07905998418a9917a8dcd17a73b3b36566d2af5e",
+      "baselineSHA256": "68a0dc7c78a35147b34233a498805028317fda6be0924dc7a1aa8f3eb39fa993",
+      "classes": 106,
+      "entries": 142,
+      "rawChanged": [],
+      "exactAllowedMetadataFields": [],
+      "contentParity": true,
+      "wholeParity": false,
+      "nativeGuardChecks": 16,
+      "nativeLogSHA256": "dafb420399f85f6bd2538db02860768f9bbc4fe970cfc6dfb0b9cba7db79483b",
+      "zipEntryTimestampChangesOnly": 168,
+      "allZipRecords": 168
+    },
+    "neoforge-26.1.2": {
+      "profile": "neo26raw",
+      "nativeJava": 25,
+      "coreSHA256": "e5a03ad9cc2706c1be3ec191e2a9c4a26cb486f6e1f1df86fab4c6e8a9861511",
+      "jadeSHA512": "f4573527b106aa5beedbe6c0945181f01c04a01b8711d815ba6b20c1f136bd22a32bea67169e24be895d380d7360b8ad8a2a9531de11c0150224a31be4f3b173",
+      "sourceProjection": {
+        "com/qshop/sellbox/MarketFence.java": {
+          "lines": 122,
+          "sourceSHA256": "a0bc5f439be2643e9d4e4ca53f328af231738aa1be634c5aac5e5dccb25a0f0b",
+          "officialDocNormalization": false
+        },
+        "com/qshop/sellbox/NbtStrings.java": {
+          "lines": 65,
+          "sourceSHA256": "e5153c5c96ec34666fab2e637728860d8a32bbfea2652ce61287f18447330427",
+          "officialDocNormalization": false
+        }
+      },
+      "compilerInputs": {
+        "com/qshop/sellbox/MarketFence.java": {
+          "projectedSHA256": "a0bc5f439be2643e9d4e4ca53f328af231738aa1be634c5aac5e5dccb25a0f0b",
+          "nativeSHA256": "a0bc5f439be2643e9d4e4ca53f328af231738aa1be634c5aac5e5dccb25a0f0b"
+        },
+        "com/qshop/sellbox/NbtStrings.java": {
+          "projectedSHA256": "e5153c5c96ec34666fab2e637728860d8a32bbfea2652ce61287f18447330427",
+          "nativeSHA256": "e5153c5c96ec34666fab2e637728860d8a32bbfea2652ce61287f18447330427"
+        }
+      },
+      "candidateSHA256": "75dabdf3fd8daf6150a937e9f3b2388dbf6320f3744ec649cacb6e07266cd018",
+      "baselineSHA256": "75dabdf3fd8daf6150a937e9f3b2388dbf6320f3744ec649cacb6e07266cd018",
+      "classes": 84,
+      "entries": 121,
+      "rawChanged": [],
+      "exactAllowedMetadataFields": [],
+      "contentParity": true,
+      "wholeParity": true,
+      "nativeGuardChecks": 16,
+      "nativeLogSHA256": "decd9c22a1c2d75cd1051db49b15b6aa5c1e6244cf47972f91f5c5aec683666e"
+    },
+    "fabric-26.1.2": {
+      "profile": "shared26",
+      "nativeJava": 25,
+      "coreSHA256": "ddf58231ce6cb80a5156c208f96f511d5a5da9ac96af2688301d0410b427affd",
+      "jadeSHA512": "41f0357c1c23406d92e64c300aba8b07d264d94bc89467b6a1bb2982facc1187c94f681790a173fb106f1411061b38ba3c7fb68f195c3e75cb9b74321487552e",
+      "sourceProjection": {
+        "com/qshop/sellbox/MarketFence.java": {
+          "lines": 122,
+          "sourceSHA256": "a0bc5f439be2643e9d4e4ca53f328af231738aa1be634c5aac5e5dccb25a0f0b",
+          "officialDocNormalization": false
+        },
+        "com/qshop/sellbox/NbtStrings.java": {
+          "lines": 64,
+          "sourceSHA256": "7a49c22f9fedc78abf02172de637255d183a621f0ca74bd89b6ba9474d055533",
+          "officialDocNormalization": true
+        }
+      },
+      "compilerInputs": {
+        "com/qshop/sellbox/MarketFence.java": {
+          "projectedSHA256": "a0bc5f439be2643e9d4e4ca53f328af231738aa1be634c5aac5e5dccb25a0f0b",
+          "nativeSHA256": "a0bc5f439be2643e9d4e4ca53f328af231738aa1be634c5aac5e5dccb25a0f0b"
+        },
+        "com/qshop/sellbox/NbtStrings.java": {
+          "projectedSHA256": "7a49c22f9fedc78abf02172de637255d183a621f0ca74bd89b6ba9474d055533",
+          "nativeSHA256": "7a49c22f9fedc78abf02172de637255d183a621f0ca74bd89b6ba9474d055533"
+        }
+      },
+      "candidateSHA256": "c3fd963a96a2cf239d05109db27a55d07ec02214b072014c630cd347a2ad30e4",
+      "baselineSHA256": "c3fd963a96a2cf239d05109db27a55d07ec02214b072014c630cd347a2ad30e4",
+      "classes": 83,
+      "entries": 121,
+      "rawChanged": [],
+      "exactAllowedMetadataFields": [],
+      "contentParity": true,
+      "wholeParity": true,
+      "nativeGuardChecks": 16,
+      "nativeLogSHA256": "803cab15c2f5995e4dedbf99e41ca31e2582edb2e341a8314ea5c315838e8286"
+    },
+    "fabric-1.21.10": {
+      "profile": "shared26",
+      "nativeJava": 21,
+      "coreSHA256": "6df1f6c6d2a1f4965f1145f08006259930c216f7e4a230de9a9b36d991c85c0a",
+      "jadeSHA512": "17a5bfa8c1884dcf8d5226158a079ebfd7dabd4365f4d8974a165e979c24eb7de5d1f4d8d6a3dd41b17cf7645aa69222dc7904dbaaf40eac8518b7c62a266646",
+      "sourceProjection": {
+        "com/qshop/sellbox/MarketFence.java": {
+          "lines": 122,
+          "sourceSHA256": "a0bc5f439be2643e9d4e4ca53f328af231738aa1be634c5aac5e5dccb25a0f0b",
+          "officialDocNormalization": false
+        },
+        "com/qshop/sellbox/NbtStrings.java": {
+          "lines": 64,
+          "sourceSHA256": "7a49c22f9fedc78abf02172de637255d183a621f0ca74bd89b6ba9474d055533",
+          "officialDocNormalization": true
+        }
+      },
+      "compilerInputs": {
+        "com/qshop/sellbox/MarketFence.java": {
+          "projectedSHA256": "a0bc5f439be2643e9d4e4ca53f328af231738aa1be634c5aac5e5dccb25a0f0b",
+          "nativeSHA256": "414014c9295fa7c3e4e38d7bcfc8e0a3df3777ea7d0aced8f4cbf88bfea1d317"
+        },
+        "com/qshop/sellbox/NbtStrings.java": {
+          "projectedSHA256": "7a49c22f9fedc78abf02172de637255d183a621f0ca74bd89b6ba9474d055533",
+          "nativeSHA256": "fb17b1c364cf35da3bbd9f0ad845491c25310e6b4e18eadb5be4cad616f4f88c"
+        }
+      },
+      "candidateSHA256": "855f5c1ab9b591a1c07ce7970d85f7f16fb3138819c19b0c3b3099aa218c7b17",
+      "baselineSHA256": "855f5c1ab9b591a1c07ce7970d85f7f16fb3138819c19b0c3b3099aa218c7b17",
+      "classes": 86,
+      "entries": 124,
+      "rawChanged": [],
+      "exactAllowedMetadataFields": [],
+      "contentParity": true,
+      "wholeParity": true,
+      "nativeGuardChecks": 16,
+      "nativeLogSHA256": "08400ed7e48b8d4c6c6a51a470df1bd5e5cb925963b250763616135fb8c51a60"
+    },
+    "fabric-1.21.11": {
+      "profile": "shared26",
+      "nativeJava": 21,
+      "coreSHA256": "99d081a88ef07ce8b7809a36251d61a654d8fa5cd9e531839f4b0cafbdc85e76",
+      "jadeSHA512": "6dee10effa6d68c822c59b7704f5506fe674c50d6195da25171641decfa684dc4f14d919656f768fe8fc39003c6193126cb05bb59eed8a1a2bd354dc53875e6d",
+      "sourceProjection": {
+        "com/qshop/sellbox/MarketFence.java": {
+          "lines": 122,
+          "sourceSHA256": "a0bc5f439be2643e9d4e4ca53f328af231738aa1be634c5aac5e5dccb25a0f0b",
+          "officialDocNormalization": false
+        },
+        "com/qshop/sellbox/NbtStrings.java": {
+          "lines": 64,
+          "sourceSHA256": "7a49c22f9fedc78abf02172de637255d183a621f0ca74bd89b6ba9474d055533",
+          "officialDocNormalization": true
+        }
+      },
+      "compilerInputs": {
+        "com/qshop/sellbox/MarketFence.java": {
+          "projectedSHA256": "a0bc5f439be2643e9d4e4ca53f328af231738aa1be634c5aac5e5dccb25a0f0b",
+          "nativeSHA256": "414014c9295fa7c3e4e38d7bcfc8e0a3df3777ea7d0aced8f4cbf88bfea1d317"
+        },
+        "com/qshop/sellbox/NbtStrings.java": {
+          "projectedSHA256": "7a49c22f9fedc78abf02172de637255d183a621f0ca74bd89b6ba9474d055533",
+          "nativeSHA256": "fb17b1c364cf35da3bbd9f0ad845491c25310e6b4e18eadb5be4cad616f4f88c"
+        }
+      },
+      "candidateSHA256": "d0300e0a53c77b6b4b8445f08ac0079dca63223cc14f717494a890a1a612577d",
+      "baselineSHA256": "d0300e0a53c77b6b4b8445f08ac0079dca63223cc14f717494a890a1a612577d",
+      "classes": 86,
+      "entries": 124,
+      "rawChanged": [],
+      "exactAllowedMetadataFields": [],
+      "contentParity": true,
+      "wholeParity": true,
+      "nativeGuardChecks": 16,
+      "nativeLogSHA256": "a305c474fda1108efa72e836ba7e32153a661c097ceeb785a829c7c2d7c1ff6d"
+    },
+    "fabric-1.21.4": {
+      "profile": "modern121",
+      "nativeJava": 21,
+      "coreSHA256": "74bc09b343d2d3257ef42fb8e8864bfb04f8024c391b1b5f1317e67f2d24deae",
+      "jadeSHA512": "dbe2ce335170c7a7079595c6341188ef07f54704faab7e3919a7c24130d3b25f321425c5f28107ea706f8d7e47e1d49147882ab05c35cbe6af7ac9d371ca68e7",
+      "sourceProjection": {
+        "com/qshop/sellbox/MarketFence.java": {
+          "lines": 122,
+          "sourceSHA256": "38cbe859e61d7879df33463de133fa6c717ae21556e8fe99fa3461ce913f36f4",
+          "officialDocNormalization": false
+        },
+        "com/qshop/sellbox/NbtStrings.java": {
+          "lines": 65,
+          "sourceSHA256": "ee97c9e59755e9e35c14de04fbd1f8f35a5c8fbe1dc3ef2df638eb604dce5439",
+          "officialDocNormalization": false
+        }
+      },
+      "compilerInputs": {
+        "com/qshop/sellbox/MarketFence.java": {
+          "projectedSHA256": "38cbe859e61d7879df33463de133fa6c717ae21556e8fe99fa3461ce913f36f4",
+          "nativeSHA256": "ba9d7e02b60bb0fe6bd45ba243a0c868fd6338d56206079f1a3bcb37d3ed5443"
+        },
+        "com/qshop/sellbox/NbtStrings.java": {
+          "projectedSHA256": "ee97c9e59755e9e35c14de04fbd1f8f35a5c8fbe1dc3ef2df638eb604dce5439",
+          "nativeSHA256": "ca247ab526eb29bef17d9f292c0d44cb0cda3af71db2a33a7dd38b56d3c44719"
+        }
+      },
+      "candidateSHA256": "4902f296249f28f20381e23406f00ee1fcfd3823b6bc5284c0628d65e25343e0",
+      "baselineSHA256": "4902f296249f28f20381e23406f00ee1fcfd3823b6bc5284c0628d65e25343e0",
+      "classes": 76,
+      "entries": 114,
+      "rawChanged": [],
+      "exactAllowedMetadataFields": [],
+      "contentParity": true,
+      "wholeParity": true,
+      "nativeGuardChecks": 16,
+      "nativeLogSHA256": "7773e2444e9d0f29b8c784eda4eae81cd1f66eccffb2527f0738e48486a87ca7"
+    },
+    "fabric-1.21.5": {
+      "profile": "modern121",
+      "nativeJava": 21,
+      "coreSHA256": "aa88f5bdc1334a2921f0c0748d1996e7369986f8c5fd05b0225c543b7c8a0bf1",
+      "jadeSHA512": "440901b13b9519d05a8b202b18d86f0a834cccef48f7f12ff34184301b21c38b2fc801f9e07f0a7d3368e0f259430f812d124a6759670296c88ab22a96c511ea",
+      "sourceProjection": {
+        "com/qshop/sellbox/MarketFence.java": {
+          "lines": 122,
+          "sourceSHA256": "38cbe859e61d7879df33463de133fa6c717ae21556e8fe99fa3461ce913f36f4",
+          "officialDocNormalization": false
+        },
+        "com/qshop/sellbox/NbtStrings.java": {
+          "lines": 65,
+          "sourceSHA256": "ee97c9e59755e9e35c14de04fbd1f8f35a5c8fbe1dc3ef2df638eb604dce5439",
+          "officialDocNormalization": false
+        }
+      },
+      "compilerInputs": {
+        "com/qshop/sellbox/MarketFence.java": {
+          "projectedSHA256": "38cbe859e61d7879df33463de133fa6c717ae21556e8fe99fa3461ce913f36f4",
+          "nativeSHA256": "c4b48e9befc8b7ccbd616b2487dcd7306b95129ad9f2f0d4be4fae4a1c60774f"
+        },
+        "com/qshop/sellbox/NbtStrings.java": {
+          "projectedSHA256": "ee97c9e59755e9e35c14de04fbd1f8f35a5c8fbe1dc3ef2df638eb604dce5439",
+          "nativeSHA256": "399c6b52ddfdd634be8bcecac7e655d4133642c665d5c7e019f8e5c480317f73"
+        }
+      },
+      "candidateSHA256": "57689f9b06944747d39c5dea30562f994ca3b6f38526ed2b9aa101c65bf6056f",
+      "baselineSHA256": "57689f9b06944747d39c5dea30562f994ca3b6f38526ed2b9aa101c65bf6056f",
+      "classes": 76,
+      "entries": 114,
+      "rawChanged": [],
+      "exactAllowedMetadataFields": [],
+      "contentParity": true,
+      "wholeParity": true,
+      "nativeGuardChecks": 16,
+      "nativeLogSHA256": "a5af72a06f0571c72eaca3fa426bbf6972b11cb875975d31287420b318a7e74a"
+    },
+    "fabric-1.21.8": {
+      "profile": "modern121",
+      "nativeJava": 21,
+      "coreSHA256": "285dc124aeba92407a99fc859731453e2bece598d67b93676e71574ecd40c8dd",
+      "jadeSHA512": "3cf66c4a859805886777f18d354f587db366f2a7bb47781dee782bd2d29ed19500e0521b1d19c2701c8a16d6e116e7256b0ab287d387e57d02a0430e1312ed4b",
+      "sourceProjection": {
+        "com/qshop/sellbox/MarketFence.java": {
+          "lines": 122,
+          "sourceSHA256": "38cbe859e61d7879df33463de133fa6c717ae21556e8fe99fa3461ce913f36f4",
+          "officialDocNormalization": false
+        },
+        "com/qshop/sellbox/NbtStrings.java": {
+          "lines": 65,
+          "sourceSHA256": "ee97c9e59755e9e35c14de04fbd1f8f35a5c8fbe1dc3ef2df638eb604dce5439",
+          "officialDocNormalization": false
+        }
+      },
+      "compilerInputs": {
+        "com/qshop/sellbox/MarketFence.java": {
+          "projectedSHA256": "38cbe859e61d7879df33463de133fa6c717ae21556e8fe99fa3461ce913f36f4",
+          "nativeSHA256": "c4b48e9befc8b7ccbd616b2487dcd7306b95129ad9f2f0d4be4fae4a1c60774f"
+        },
+        "com/qshop/sellbox/NbtStrings.java": {
+          "projectedSHA256": "ee97c9e59755e9e35c14de04fbd1f8f35a5c8fbe1dc3ef2df638eb604dce5439",
+          "nativeSHA256": "399c6b52ddfdd634be8bcecac7e655d4133642c665d5c7e019f8e5c480317f73"
+        }
+      },
+      "candidateSHA256": "b2f859634a15e4584ddc8e0f9200d514be73ada4b2fa5a411dff5c5140e6fbe9",
+      "baselineSHA256": "b2f859634a15e4584ddc8e0f9200d514be73ada4b2fa5a411dff5c5140e6fbe9",
+      "classes": 76,
+      "entries": 114,
+      "rawChanged": [],
+      "exactAllowedMetadataFields": [],
+      "contentParity": true,
+      "wholeParity": true,
+      "nativeGuardChecks": 16,
+      "nativeLogSHA256": "2e8dca0a4593d80c92108fe3a8bbe1de0ee0f4a3dae41d06c0a2d72c7dd98fa9"
+    },
+    "fabric-26.2": {
+      "profile": "shared26",
+      "nativeJava": 25,
+      "coreSHA256": "f6bfe2a5eeec632ccd634548e603f1dadc08cc790cb321d8e32f71f1c3cc7c37",
+      "jadeSHA512": "730e07dd5cbbf850ba0e7fd4852b528867d3e2fc2de63b156c89eee9ee6dd92d882b744f97fe724f2aa0afc5b468577486d9558f80d3e46cc5fa133ba241b9c9",
+      "sourceProjection": {
+        "com/qshop/sellbox/MarketFence.java": {
+          "lines": 122,
+          "sourceSHA256": "a0bc5f439be2643e9d4e4ca53f328af231738aa1be634c5aac5e5dccb25a0f0b",
+          "officialDocNormalization": false
+        },
+        "com/qshop/sellbox/NbtStrings.java": {
+          "lines": 64,
+          "sourceSHA256": "7a49c22f9fedc78abf02172de637255d183a621f0ca74bd89b6ba9474d055533",
+          "officialDocNormalization": true
+        }
+      },
+      "compilerInputs": {
+        "com/qshop/sellbox/MarketFence.java": {
+          "projectedSHA256": "a0bc5f439be2643e9d4e4ca53f328af231738aa1be634c5aac5e5dccb25a0f0b",
+          "nativeSHA256": "a0bc5f439be2643e9d4e4ca53f328af231738aa1be634c5aac5e5dccb25a0f0b"
+        },
+        "com/qshop/sellbox/NbtStrings.java": {
+          "projectedSHA256": "7a49c22f9fedc78abf02172de637255d183a621f0ca74bd89b6ba9474d055533",
+          "nativeSHA256": "7a49c22f9fedc78abf02172de637255d183a621f0ca74bd89b6ba9474d055533"
+        }
+      },
+      "candidateSHA256": "13076537cf5526f6c3740f15e9dc59ac383dcd4e2d67972a6ced5f22b4206573",
+      "baselineSHA256": "13076537cf5526f6c3740f15e9dc59ac383dcd4e2d67972a6ced5f22b4206573",
+      "classes": 86,
+      "entries": 124,
+      "rawChanged": [],
+      "exactAllowedMetadataFields": [],
+      "contentParity": true,
+      "wholeParity": true,
+      "nativeGuardChecks": 16,
+      "nativeLogSHA256": "8ee60227dd7eefb13b7adf99fac9c241712a03e712c14bdd4bcb281105403cfd"
+    },
+    "fabric-26.3": {
+      "profile": "shared26",
+      "nativeJava": 25,
+      "coreSHA256": "033018bdf5b79f1700befea7d42fe23941a54fd3d0d78fb627efb695b831660e",
+      "jadeSHA512": "2e7331e62eb6658268ae92dc42de8b469f50dd6c6a9d2546a6f649bae97c2cdfd8d4c1560948cf46269175d2c79c6c47a36a02685e39d476768d18fbb2a28703",
+      "sourceProjection": {
+        "com/qshop/sellbox/MarketFence.java": {
+          "lines": 122,
+          "sourceSHA256": "a0bc5f439be2643e9d4e4ca53f328af231738aa1be634c5aac5e5dccb25a0f0b",
+          "officialDocNormalization": false
+        },
+        "com/qshop/sellbox/NbtStrings.java": {
+          "lines": 64,
+          "sourceSHA256": "7a49c22f9fedc78abf02172de637255d183a621f0ca74bd89b6ba9474d055533",
+          "officialDocNormalization": true
+        }
+      },
+      "compilerInputs": {
+        "com/qshop/sellbox/MarketFence.java": {
+          "projectedSHA256": "a0bc5f439be2643e9d4e4ca53f328af231738aa1be634c5aac5e5dccb25a0f0b",
+          "nativeSHA256": "a0bc5f439be2643e9d4e4ca53f328af231738aa1be634c5aac5e5dccb25a0f0b"
+        },
+        "com/qshop/sellbox/NbtStrings.java": {
+          "projectedSHA256": "7a49c22f9fedc78abf02172de637255d183a621f0ca74bd89b6ba9474d055533",
+          "nativeSHA256": "7a49c22f9fedc78abf02172de637255d183a621f0ca74bd89b6ba9474d055533"
+        }
+      },
+      "candidateSHA256": "4885d56120db13e27d6422c25f3ac1fe2a260b49c944451f93765b6ddd25c7d9",
+      "baselineSHA256": "4885d56120db13e27d6422c25f3ac1fe2a260b49c944451f93765b6ddd25c7d9",
+      "classes": 86,
+      "entries": 124,
+      "rawChanged": [],
+      "exactAllowedMetadataFields": [],
+      "contentParity": true,
+      "wholeParity": true,
+      "nativeGuardChecks": 16,
+      "nativeLogSHA256": "a599bc5d044b7c8cb8ab10af12972f81f9e2f5123924d38844bea421fafcc78a"
+    },
+    "fabric-26.4": {
+      "profile": "shared26",
+      "nativeJava": 25,
+      "coreSHA256": "34285e83b8b01332e6ee6c05312471fd1bec9596a878fbb8877c013fba7b0609",
+      "jadeSHA512": "e382354d7677493781267f7bfcc79337166c5df4d90ad375a10c27f84aab7af9ce203a12a012c7f18867f1b5b5239bdf7e16a72f3f5cab040b659d1f431904c3",
+      "sourceProjection": {
+        "com/qshop/sellbox/MarketFence.java": {
+          "lines": 122,
+          "sourceSHA256": "a0bc5f439be2643e9d4e4ca53f328af231738aa1be634c5aac5e5dccb25a0f0b",
+          "officialDocNormalization": false
+        },
+        "com/qshop/sellbox/NbtStrings.java": {
+          "lines": 64,
+          "sourceSHA256": "7a49c22f9fedc78abf02172de637255d183a621f0ca74bd89b6ba9474d055533",
+          "officialDocNormalization": true
+        }
+      },
+      "compilerInputs": {
+        "com/qshop/sellbox/MarketFence.java": {
+          "projectedSHA256": "a0bc5f439be2643e9d4e4ca53f328af231738aa1be634c5aac5e5dccb25a0f0b",
+          "nativeSHA256": "a0bc5f439be2643e9d4e4ca53f328af231738aa1be634c5aac5e5dccb25a0f0b"
+        },
+        "com/qshop/sellbox/NbtStrings.java": {
+          "projectedSHA256": "7a49c22f9fedc78abf02172de637255d183a621f0ca74bd89b6ba9474d055533",
+          "nativeSHA256": "7a49c22f9fedc78abf02172de637255d183a621f0ca74bd89b6ba9474d055533"
+        }
+      },
+      "candidateSHA256": "e200d0c7f03218d8850d105c429e6ccce36de2b8b67c53aa409850e700cc787c",
+      "baselineSHA256": "e200d0c7f03218d8850d105c429e6ccce36de2b8b67c53aa409850e700cc787c",
+      "classes": 86,
+      "entries": 124,
+      "rawChanged": [],
+      "exactAllowedMetadataFields": [],
+      "contentParity": true,
+      "wholeParity": true,
+      "nativeGuardChecks": 16,
+      "nativeLogSHA256": "dc3fac76a3d422ef32e28445716d01d5162cb9bc87b014cfb03d944e57733499"
+    },
+    "fabric-26.4.1": {
+      "profile": "shared26",
+      "nativeJava": 25,
+      "coreSHA256": "5972b334466f8f2a92697f4f924cd4168506e5506f108afbf193a9beee08eb9e",
+      "jadeSHA512": "e382354d7677493781267f7bfcc79337166c5df4d90ad375a10c27f84aab7af9ce203a12a012c7f18867f1b5b5239bdf7e16a72f3f5cab040b659d1f431904c3",
+      "sourceProjection": {
+        "com/qshop/sellbox/MarketFence.java": {
+          "lines": 122,
+          "sourceSHA256": "a0bc5f439be2643e9d4e4ca53f328af231738aa1be634c5aac5e5dccb25a0f0b",
+          "officialDocNormalization": false
+        },
+        "com/qshop/sellbox/NbtStrings.java": {
+          "lines": 64,
+          "sourceSHA256": "7a49c22f9fedc78abf02172de637255d183a621f0ca74bd89b6ba9474d055533",
+          "officialDocNormalization": true
+        }
+      },
+      "compilerInputs": {
+        "com/qshop/sellbox/MarketFence.java": {
+          "projectedSHA256": "a0bc5f439be2643e9d4e4ca53f328af231738aa1be634c5aac5e5dccb25a0f0b",
+          "nativeSHA256": "a0bc5f439be2643e9d4e4ca53f328af231738aa1be634c5aac5e5dccb25a0f0b"
+        },
+        "com/qshop/sellbox/NbtStrings.java": {
+          "projectedSHA256": "7a49c22f9fedc78abf02172de637255d183a621f0ca74bd89b6ba9474d055533",
+          "nativeSHA256": "7a49c22f9fedc78abf02172de637255d183a621f0ca74bd89b6ba9474d055533"
+        }
+      },
+      "candidateSHA256": "9ea831ce503b3fa3f1bcf61ec8b25d9856b285d7b48e0568a5c2b17b47ae71b9",
+      "baselineSHA256": "9ea831ce503b3fa3f1bcf61ec8b25d9856b285d7b48e0568a5c2b17b47ae71b9",
+      "classes": 86,
+      "entries": 124,
+      "rawChanged": [],
+      "exactAllowedMetadataFields": [],
+      "contentParity": true,
+      "wholeParity": true,
+      "nativeGuardChecks": 16,
+      "nativeLogSHA256": "469f0bb2b54bbc63ecd59828db4157fbdab81ba462e0b65e7d7d77d70263f0b2"
+    },
+    "neoforge-1.21.10": {
+      "profile": "shared26",
+      "nativeJava": 21,
+      "coreSHA256": "1f8fcfd1e937392deb358d924bcd128b047e8663a2ace67fc7ecf477d31cf244",
+      "jadeSHA512": "11396d043e89460086e2bdf68eecfbfbc79a77000ad2999dae1fe5bb439de02def95f284d42a7c659e25dece70ac2f8d93cf6e158eaa0166c3a1ee07669a30fc",
+      "sourceProjection": {
+        "com/qshop/sellbox/MarketFence.java": {
+          "lines": 122,
+          "sourceSHA256": "a0bc5f439be2643e9d4e4ca53f328af231738aa1be634c5aac5e5dccb25a0f0b",
+          "officialDocNormalization": false
+        },
+        "com/qshop/sellbox/NbtStrings.java": {
+          "lines": 64,
+          "sourceSHA256": "7a49c22f9fedc78abf02172de637255d183a621f0ca74bd89b6ba9474d055533",
+          "officialDocNormalization": true
+        }
+      },
+      "compilerInputs": {
+        "com/qshop/sellbox/MarketFence.java": {
+          "projectedSHA256": "a0bc5f439be2643e9d4e4ca53f328af231738aa1be634c5aac5e5dccb25a0f0b",
+          "nativeSHA256": "414014c9295fa7c3e4e38d7bcfc8e0a3df3777ea7d0aced8f4cbf88bfea1d317"
+        },
+        "com/qshop/sellbox/NbtStrings.java": {
+          "projectedSHA256": "7a49c22f9fedc78abf02172de637255d183a621f0ca74bd89b6ba9474d055533",
+          "nativeSHA256": "fb17b1c364cf35da3bbd9f0ad845491c25310e6b4e18eadb5be4cad616f4f88c"
+        }
+      },
+      "candidateSHA256": "dc34f621a8d62ce52e70794b50deec34141aa093c2d75a55bef075bda771844e",
+      "baselineSHA256": "dc34f621a8d62ce52e70794b50deec34141aa093c2d75a55bef075bda771844e",
+      "classes": 87,
+      "entries": 125,
+      "rawChanged": [],
+      "exactAllowedMetadataFields": [],
+      "contentParity": true,
+      "wholeParity": true,
+      "nativeGuardChecks": 16,
+      "nativeLogSHA256": "48ad4dd3a3268fa5abc7cd720310468715d820f9f334e339fa2ed75c78900cb9"
+    },
+    "neoforge-1.21.11": {
+      "profile": "shared26",
+      "nativeJava": 21,
+      "coreSHA256": "b3e6875e35a5f85470cc82711b27f6aa5209b11d0bedc774e4f20c59644f5cff",
+      "jadeSHA512": "0ced9be214e2bfd3d5afe9cff1cd3e243de7f8ca3d4b9fe773f5019bfd9f831a31a5f185865cd94688294a8375ed142c52be2ccb565bfc38c4623d18c2c265c4",
+      "sourceProjection": {
+        "com/qshop/sellbox/MarketFence.java": {
+          "lines": 122,
+          "sourceSHA256": "a0bc5f439be2643e9d4e4ca53f328af231738aa1be634c5aac5e5dccb25a0f0b",
+          "officialDocNormalization": false
+        },
+        "com/qshop/sellbox/NbtStrings.java": {
+          "lines": 64,
+          "sourceSHA256": "7a49c22f9fedc78abf02172de637255d183a621f0ca74bd89b6ba9474d055533",
+          "officialDocNormalization": true
+        }
+      },
+      "compilerInputs": {
+        "com/qshop/sellbox/MarketFence.java": {
+          "projectedSHA256": "a0bc5f439be2643e9d4e4ca53f328af231738aa1be634c5aac5e5dccb25a0f0b",
+          "nativeSHA256": "414014c9295fa7c3e4e38d7bcfc8e0a3df3777ea7d0aced8f4cbf88bfea1d317"
+        },
+        "com/qshop/sellbox/NbtStrings.java": {
+          "projectedSHA256": "7a49c22f9fedc78abf02172de637255d183a621f0ca74bd89b6ba9474d055533",
+          "nativeSHA256": "fb17b1c364cf35da3bbd9f0ad845491c25310e6b4e18eadb5be4cad616f4f88c"
+        }
+      },
+      "candidateSHA256": "bbf89b790d9672bdad65fc20eb601da0d1e7fe6515144d283b07fb9128add741",
+      "baselineSHA256": "bbf89b790d9672bdad65fc20eb601da0d1e7fe6515144d283b07fb9128add741",
+      "classes": 87,
+      "entries": 125,
+      "rawChanged": [],
+      "exactAllowedMetadataFields": [],
+      "contentParity": true,
+      "wholeParity": true,
+      "nativeGuardChecks": 16,
+      "nativeLogSHA256": "50a49d18b60820cbe6a8b030a02dd2ebf490a5252ac9b2d06a67c6e1c8adfd36"
+    },
+    "neoforge-1.21.4": {
+      "profile": "modern121",
+      "nativeJava": 21,
+      "coreSHA256": "f8ad2855ee4fa4977d60177ebd0446d4786a9fd267c1fdebafc6fa34298b8d6a",
+      "jadeSHA512": "e8c92ecf2c00425c4002a80f3c2f2048d344b9192d6d7c21135b15dddc93bbc60419f5702f032a38aab876e22d4fb9397074ca49f47aab8d71264d814d85cdd0",
+      "sourceProjection": {
+        "com/qshop/sellbox/MarketFence.java": {
+          "lines": 122,
+          "sourceSHA256": "38cbe859e61d7879df33463de133fa6c717ae21556e8fe99fa3461ce913f36f4",
+          "officialDocNormalization": false
+        },
+        "com/qshop/sellbox/NbtStrings.java": {
+          "lines": 65,
+          "sourceSHA256": "ee97c9e59755e9e35c14de04fbd1f8f35a5c8fbe1dc3ef2df638eb604dce5439",
+          "officialDocNormalization": false
+        }
+      },
+      "compilerInputs": {
+        "com/qshop/sellbox/MarketFence.java": {
+          "projectedSHA256": "38cbe859e61d7879df33463de133fa6c717ae21556e8fe99fa3461ce913f36f4",
+          "nativeSHA256": "ba9d7e02b60bb0fe6bd45ba243a0c868fd6338d56206079f1a3bcb37d3ed5443"
+        },
+        "com/qshop/sellbox/NbtStrings.java": {
+          "projectedSHA256": "ee97c9e59755e9e35c14de04fbd1f8f35a5c8fbe1dc3ef2df638eb604dce5439",
+          "nativeSHA256": "ca247ab526eb29bef17d9f292c0d44cb0cda3af71db2a33a7dd38b56d3c44719"
+        }
+      },
+      "candidateSHA256": "e0b63607e9fce85ee13a2fdc0f0b19a3d78bada5456c3662276c9cebaf9f0bfc",
+      "baselineSHA256": "e0b63607e9fce85ee13a2fdc0f0b19a3d78bada5456c3662276c9cebaf9f0bfc",
+      "classes": 77,
+      "entries": 115,
+      "rawChanged": [],
+      "exactAllowedMetadataFields": [],
+      "contentParity": true,
+      "wholeParity": true,
+      "nativeGuardChecks": 16,
+      "nativeLogSHA256": "bf75b1c82396ddb9a949f55b92bcb1b122ce33fe14491231cd5871a0b0515e27"
+    },
+    "neoforge-1.21.5": {
+      "profile": "modern121",
+      "nativeJava": 21,
+      "coreSHA256": "06a65d0fb6ee4ac436293a1a7ccdc97aac1b8ecf1242724de9bc9e687ea8e475",
+      "jadeSHA512": "b93cfaef673cb60c999c4d9aaa6b08a25d3a7fcbf70ed70672d3b523e1110ccc1e531d4c905058122f9d583eb5fc1c4962a594be610723439eaa6e0fa6e4a90f",
+      "sourceProjection": {
+        "com/qshop/sellbox/MarketFence.java": {
+          "lines": 122,
+          "sourceSHA256": "38cbe859e61d7879df33463de133fa6c717ae21556e8fe99fa3461ce913f36f4",
+          "officialDocNormalization": false
+        },
+        "com/qshop/sellbox/NbtStrings.java": {
+          "lines": 65,
+          "sourceSHA256": "ee97c9e59755e9e35c14de04fbd1f8f35a5c8fbe1dc3ef2df638eb604dce5439",
+          "officialDocNormalization": false
+        }
+      },
+      "compilerInputs": {
+        "com/qshop/sellbox/MarketFence.java": {
+          "projectedSHA256": "38cbe859e61d7879df33463de133fa6c717ae21556e8fe99fa3461ce913f36f4",
+          "nativeSHA256": "c4b48e9befc8b7ccbd616b2487dcd7306b95129ad9f2f0d4be4fae4a1c60774f"
+        },
+        "com/qshop/sellbox/NbtStrings.java": {
+          "projectedSHA256": "ee97c9e59755e9e35c14de04fbd1f8f35a5c8fbe1dc3ef2df638eb604dce5439",
+          "nativeSHA256": "399c6b52ddfdd634be8bcecac7e655d4133642c665d5c7e019f8e5c480317f73"
+        }
+      },
+      "candidateSHA256": "a2afc8ab4a6816d638c5437d45bbf3a12dfde3e0dd1a03b1b0bacf9aa35d28e9",
+      "baselineSHA256": "a2afc8ab4a6816d638c5437d45bbf3a12dfde3e0dd1a03b1b0bacf9aa35d28e9",
+      "classes": 77,
+      "entries": 115,
+      "rawChanged": [],
+      "exactAllowedMetadataFields": [],
+      "contentParity": true,
+      "wholeParity": true,
+      "nativeGuardChecks": 16,
+      "nativeLogSHA256": "51ada2b76c110a743529d44f5f569e9da56f661f194bf35fa80f210283e77597"
+    },
+    "neoforge-1.21.8": {
+      "profile": "modern121",
+      "nativeJava": 21,
+      "coreSHA256": "a26e8fa1bb1fbd3b48818505ae11083e65c3a228a2a8b2082129ad2bea2ac7c5",
+      "jadeSHA512": "f9e6772a1b7fa8a040f7ddace402d12cd0f109bd4a37a38a95bdc972020d5d37df6735d0204bcedb7133c008f1ac19b45d8e7a40908b4d3f86d54ac05b596bc1",
+      "sourceProjection": {
+        "com/qshop/sellbox/MarketFence.java": {
+          "lines": 122,
+          "sourceSHA256": "38cbe859e61d7879df33463de133fa6c717ae21556e8fe99fa3461ce913f36f4",
+          "officialDocNormalization": false
+        },
+        "com/qshop/sellbox/NbtStrings.java": {
+          "lines": 65,
+          "sourceSHA256": "ee97c9e59755e9e35c14de04fbd1f8f35a5c8fbe1dc3ef2df638eb604dce5439",
+          "officialDocNormalization": false
+        }
+      },
+      "compilerInputs": {
+        "com/qshop/sellbox/MarketFence.java": {
+          "projectedSHA256": "38cbe859e61d7879df33463de133fa6c717ae21556e8fe99fa3461ce913f36f4",
+          "nativeSHA256": "c4b48e9befc8b7ccbd616b2487dcd7306b95129ad9f2f0d4be4fae4a1c60774f"
+        },
+        "com/qshop/sellbox/NbtStrings.java": {
+          "projectedSHA256": "ee97c9e59755e9e35c14de04fbd1f8f35a5c8fbe1dc3ef2df638eb604dce5439",
+          "nativeSHA256": "399c6b52ddfdd634be8bcecac7e655d4133642c665d5c7e019f8e5c480317f73"
+        }
+      },
+      "candidateSHA256": "1b74d962f627f56e5b3796284b5a85444612368e3246c3f236f48d36fdd0d6e1",
+      "baselineSHA256": "1b74d962f627f56e5b3796284b5a85444612368e3246c3f236f48d36fdd0d6e1",
+      "classes": 77,
+      "entries": 115,
+      "rawChanged": [],
+      "exactAllowedMetadataFields": [],
+      "contentParity": true,
+      "wholeParity": true,
+      "nativeGuardChecks": 16,
+      "nativeLogSHA256": "086bbe1a9a161a9defa8320ed827c8eaec2c1cd9f22369dd20ed13abb656f956"
+    },
+    "neoforge-26.2": {
+      "profile": "shared26",
+      "nativeJava": 25,
+      "coreSHA256": "9507323df49c3134d8d35ae72e4a12321e589dffea0f08c55055b703a82918c3",
+      "jadeSHA512": "23c4ce0e0aec0d70b38ba5c8a346e5233aaa3923a94f54dc1b412e48ef98d394d3a1ac3ceaa9fe674dc1653bbef489a228be167f011d163db7ae6e4a947051b9",
+      "sourceProjection": {
+        "com/qshop/sellbox/MarketFence.java": {
+          "lines": 122,
+          "sourceSHA256": "a0bc5f439be2643e9d4e4ca53f328af231738aa1be634c5aac5e5dccb25a0f0b",
+          "officialDocNormalization": false
+        },
+        "com/qshop/sellbox/NbtStrings.java": {
+          "lines": 64,
+          "sourceSHA256": "7a49c22f9fedc78abf02172de637255d183a621f0ca74bd89b6ba9474d055533",
+          "officialDocNormalization": true
+        }
+      },
+      "compilerInputs": {
+        "com/qshop/sellbox/MarketFence.java": {
+          "projectedSHA256": "a0bc5f439be2643e9d4e4ca53f328af231738aa1be634c5aac5e5dccb25a0f0b",
+          "nativeSHA256": "a0bc5f439be2643e9d4e4ca53f328af231738aa1be634c5aac5e5dccb25a0f0b"
+        },
+        "com/qshop/sellbox/NbtStrings.java": {
+          "projectedSHA256": "7a49c22f9fedc78abf02172de637255d183a621f0ca74bd89b6ba9474d055533",
+          "nativeSHA256": "7a49c22f9fedc78abf02172de637255d183a621f0ca74bd89b6ba9474d055533"
+        }
+      },
+      "candidateSHA256": "e32a229cf7de95cae6c8ee80cb0f5449cf9849498b2948f1136ba80b9dd92b90",
+      "baselineSHA256": "e32a229cf7de95cae6c8ee80cb0f5449cf9849498b2948f1136ba80b9dd92b90",
+      "classes": 87,
+      "entries": 125,
+      "rawChanged": [],
+      "exactAllowedMetadataFields": [],
+      "contentParity": true,
+      "wholeParity": true,
+      "nativeGuardChecks": 16,
+      "nativeLogSHA256": "ee3e161f37bd44552dffdc930e9796a14503ddbdca12eef0ab82e7f0a7f13bbb"
+    },
+    "neoforge-26.3": {
+      "profile": "shared26",
+      "nativeJava": 25,
+      "coreSHA256": "44b70b7d69848ff25d2777b350aeee8d292dd3393b2cdf0ba0d14f7ea9d31375",
+      "jadeSHA512": "32219fb2a8b004d027179bdf2707647be4c08ab374ca5204432d63601e7e4cbc4f4574273289bb867a8afa476db63a69a5a0d08746e9bc134d52eb41489e3add",
+      "sourceProjection": {
+        "com/qshop/sellbox/MarketFence.java": {
+          "lines": 122,
+          "sourceSHA256": "a0bc5f439be2643e9d4e4ca53f328af231738aa1be634c5aac5e5dccb25a0f0b",
+          "officialDocNormalization": false
+        },
+        "com/qshop/sellbox/NbtStrings.java": {
+          "lines": 64,
+          "sourceSHA256": "7a49c22f9fedc78abf02172de637255d183a621f0ca74bd89b6ba9474d055533",
+          "officialDocNormalization": true
+        }
+      },
+      "compilerInputs": {
+        "com/qshop/sellbox/MarketFence.java": {
+          "projectedSHA256": "a0bc5f439be2643e9d4e4ca53f328af231738aa1be634c5aac5e5dccb25a0f0b",
+          "nativeSHA256": "a0bc5f439be2643e9d4e4ca53f328af231738aa1be634c5aac5e5dccb25a0f0b"
+        },
+        "com/qshop/sellbox/NbtStrings.java": {
+          "projectedSHA256": "7a49c22f9fedc78abf02172de637255d183a621f0ca74bd89b6ba9474d055533",
+          "nativeSHA256": "7a49c22f9fedc78abf02172de637255d183a621f0ca74bd89b6ba9474d055533"
+        }
+      },
+      "candidateSHA256": "59b11074735be14a8c844aca942b5811f0ad43a4c02b650a68c7887ad8249c91",
+      "baselineSHA256": "59b11074735be14a8c844aca942b5811f0ad43a4c02b650a68c7887ad8249c91",
+      "classes": 87,
+      "entries": 125,
+      "rawChanged": [],
+      "exactAllowedMetadataFields": [],
+      "contentParity": true,
+      "wholeParity": true,
+      "nativeGuardChecks": 16,
+      "nativeLogSHA256": "d303f103371d2b11ee44eae454847e312371c6026b2895abd46e3efa86c08415"
+    },
+    "neoforge-26.4": {
+      "profile": "shared26",
+      "nativeJava": 25,
+      "coreSHA256": "1e4c383650feec84998b2a82e3bac5f3b9f6d4e7811f71db30b85ff92ec2e217",
+      "jadeSHA512": "73215e0f25d405b26ec35f99b0dd0887d6a6735ff8fdfe097cebb633b901a799e0cfb09752493f34fee8a8c0db008f59146c65140770bde5778194daf97ebf6b",
+      "sourceProjection": {
+        "com/qshop/sellbox/MarketFence.java": {
+          "lines": 122,
+          "sourceSHA256": "a0bc5f439be2643e9d4e4ca53f328af231738aa1be634c5aac5e5dccb25a0f0b",
+          "officialDocNormalization": false
+        },
+        "com/qshop/sellbox/NbtStrings.java": {
+          "lines": 64,
+          "sourceSHA256": "7a49c22f9fedc78abf02172de637255d183a621f0ca74bd89b6ba9474d055533",
+          "officialDocNormalization": true
+        }
+      },
+      "compilerInputs": {
+        "com/qshop/sellbox/MarketFence.java": {
+          "projectedSHA256": "a0bc5f439be2643e9d4e4ca53f328af231738aa1be634c5aac5e5dccb25a0f0b",
+          "nativeSHA256": "a0bc5f439be2643e9d4e4ca53f328af231738aa1be634c5aac5e5dccb25a0f0b"
+        },
+        "com/qshop/sellbox/NbtStrings.java": {
+          "projectedSHA256": "7a49c22f9fedc78abf02172de637255d183a621f0ca74bd89b6ba9474d055533",
+          "nativeSHA256": "7a49c22f9fedc78abf02172de637255d183a621f0ca74bd89b6ba9474d055533"
+        }
+      },
+      "candidateSHA256": "6a080293d6fb35f2ede51c6db56e4d5106fa5f3d410da22a1099e72ac0cbb73d",
+      "baselineSHA256": "6a080293d6fb35f2ede51c6db56e4d5106fa5f3d410da22a1099e72ac0cbb73d",
+      "classes": 87,
+      "entries": 125,
+      "rawChanged": [],
+      "exactAllowedMetadataFields": [],
+      "contentParity": true,
+      "wholeParity": true,
+      "nativeGuardChecks": 16,
+      "nativeLogSHA256": "e5f891e0caa05ed1d3e805985d07bd1a9912dbd785f7b7d4ba5514b0ad97b385"
+    },
+    "neoforge-26.4.1": {
+      "profile": "shared26",
+      "nativeJava": 25,
+      "coreSHA256": "b9691efef1a08a59fa6144fe0a6c6347c7e79db0f2d27377d46b27b462dcdd18",
+      "jadeSHA512": "73215e0f25d405b26ec35f99b0dd0887d6a6735ff8fdfe097cebb633b901a799e0cfb09752493f34fee8a8c0db008f59146c65140770bde5778194daf97ebf6b",
+      "sourceProjection": {
+        "com/qshop/sellbox/MarketFence.java": {
+          "lines": 122,
+          "sourceSHA256": "a0bc5f439be2643e9d4e4ca53f328af231738aa1be634c5aac5e5dccb25a0f0b",
+          "officialDocNormalization": false
+        },
+        "com/qshop/sellbox/NbtStrings.java": {
+          "lines": 64,
+          "sourceSHA256": "7a49c22f9fedc78abf02172de637255d183a621f0ca74bd89b6ba9474d055533",
+          "officialDocNormalization": true
+        }
+      },
+      "compilerInputs": {
+        "com/qshop/sellbox/MarketFence.java": {
+          "projectedSHA256": "a0bc5f439be2643e9d4e4ca53f328af231738aa1be634c5aac5e5dccb25a0f0b",
+          "nativeSHA256": "a0bc5f439be2643e9d4e4ca53f328af231738aa1be634c5aac5e5dccb25a0f0b"
+        },
+        "com/qshop/sellbox/NbtStrings.java": {
+          "projectedSHA256": "7a49c22f9fedc78abf02172de637255d183a621f0ca74bd89b6ba9474d055533",
+          "nativeSHA256": "7a49c22f9fedc78abf02172de637255d183a621f0ca74bd89b6ba9474d055533"
+        }
+      },
+      "candidateSHA256": "9daa6746df23777e213386ccac943b1e06983f78fbea47ab556052bee9fc22eb",
+      "baselineSHA256": "9daa6746df23777e213386ccac943b1e06983f78fbea47ab556052bee9fc22eb",
+      "classes": 87,
+      "entries": 125,
+      "rawChanged": [],
+      "exactAllowedMetadataFields": [],
+      "contentParity": true,
+      "wholeParity": true,
+      "nativeGuardChecks": 16,
+      "nativeLogSHA256": "aefa53394782702f9283b979f4b78fcb6d1a5e673e5b7ce449759234697722b4"
+    }
+  },
+  "runtimeScenarios": [
+    {
+      "node": "fabric-1.20.1",
+      "mode": "bubble",
+      "loader": "fabric 0.16.14",
+      "passed": true,
+      "receiptSHA256": "2e98ab75d150de7c5577f101df79a0031edb7739db0b136431d7689db0920d1f",
+      "artifactHashes": {
+        "qshop-fabric-1.20.1-2.4.3.jar": "0673c6e2c6ac79f013fdb45367712e32b044bf0fbad80bfb50d267fa597cc9ca",
+        "qshop-sellbox-fabric-1.20.1-2.2.1.jar": "5f982209679efbfd80c31e35280c94cf9cf312747e929274fec1d9f06a746816",
+        "bubble_anyway-1.8.0.jar": "d7b518c17b58294cd56c2f66c5c4bb2921a2dd5ba921d2feeee1066b07bac75f"
+      },
+      "trades": [
+        {
+          "session": 1,
+          "itemsSold": 8,
+          "proceeds": 800,
+          "wallet": 800,
+          "remainingItems": 3,
+          "markerSHA256": "ab5f478c503b00ae7c9e585d73a75da53d434993452eb04e2af9e51fca811c8b"
+        },
+        {
+          "session": 1,
+          "itemsSold": 3,
+          "proceeds": 285,
+          "wallet": 1085,
+          "remainingItems": 0,
+          "markerSHA256": "ab5f478c503b00ae7c9e585d73a75da53d434993452eb04e2af9e51fca811c8b"
+        },
+        {
+          "session": 2,
+          "itemsSold": 1,
+          "proceeds": 95,
+          "wallet": 1180,
+          "remainingItems": 0,
+          "markerSHA256": "ab5f478c503b00ae7c9e585d73a75da53d434993452eb04e2af9e51fca811c8b"
+        }
+      ],
+      "restart": true,
+      "cleanStop1": {
+        "market": {
+          "total": 11,
+          "progress": 3,
+          "trend": 9500,
+          "anchor": 579
+        },
+        "salt": -7725958630465939001,
+        "savedSHA256": "3b9c3aa26143138a73c12a10bb72722576cb267107eda7d58213b3911f1db1fd",
+        "guardRemovedAfterCleanStop": true
+      },
+      "cleanStop2": {
+        "market": {
+          "total": 12,
+          "progress": 4,
+          "trend": 9500,
+          "anchor": 1065
+        },
+        "salt": -7725958630465939001,
+        "savedSHA256": "aa9667a87d8f93f2c5ec94210b01bb7cfd585a41314eb7581ae7fe0d058d5fd8",
+        "guardRemovedAfterCleanStop": true
+      },
+      "freshWalletReadbacks": false
+    },
+    {
+      "node": "fabric-1.21.1",
+      "mode": "bubble",
+      "loader": "fabric 0.20.1",
+      "passed": true,
+      "receiptSHA256": "9644a6b9d10b5803f0152fdaa28864f983b1fc79cc9ebce6b417fd24c34b9347",
+      "artifactHashes": {
+        "qshop-fabric-1.21.1-2.4.3.jar": "ae8cf22840c72afcc5c659fbc3916a48965347c4c3f29c23be0b17d3b42bc4ee",
+        "qshop-sellbox-fabric-1.21.1-2.2.1.jar": "dc657775a6bd8e722a1b1658ef9aa04daa1e418847d1226d9e76706e34c63aab",
+        "bubble_anyway-1.8.0.jar": "ce152537e80795a846914ff9d9d30d92146a85683636b11c8d3557c245cb3ca1"
+      },
+      "trades": [
+        {
+          "session": 1,
+          "itemsSold": 8,
+          "proceeds": 800,
+          "wallet": 800,
+          "remainingItems": 3,
+          "markerSHA256": "ab5f478c503b00ae7c9e585d73a75da53d434993452eb04e2af9e51fca811c8b"
+        },
+        {
+          "session": 1,
+          "itemsSold": 3,
+          "proceeds": 285,
+          "wallet": 1085,
+          "remainingItems": 0,
+          "markerSHA256": "ab5f478c503b00ae7c9e585d73a75da53d434993452eb04e2af9e51fca811c8b"
+        },
+        {
+          "session": 2,
+          "itemsSold": 1,
+          "proceeds": 95,
+          "wallet": 1180,
+          "remainingItems": 0,
+          "markerSHA256": "ab5f478c503b00ae7c9e585d73a75da53d434993452eb04e2af9e51fca811c8b"
+        }
+      ],
+      "restart": true,
+      "cleanStop1": {
+        "market": {
+          "total": 11,
+          "progress": 3,
+          "trend": 9500,
+          "anchor": 441
+        },
+        "salt": -5749504101431595450,
+        "savedSHA256": "046c2174d8d67951447ba7eebac869b4ecd93c83a74af7c6f7fcf7477e56b7f2",
+        "guardRemovedAfterCleanStop": true
+      },
+      "cleanStop2": {
+        "market": {
+          "total": 12,
+          "progress": 4,
+          "trend": 9500,
+          "anchor": 949
+        },
+        "salt": -5749504101431595450,
+        "savedSHA256": "1f7308c609199cf87505c9982e491978c15faab4bc1a0b8dd84cad5107cee52c",
+        "guardRemovedAfterCleanStop": true
+      },
+      "freshWalletReadbacks": true
+    },
+    {
+      "node": "neoforge-1.21.1",
+      "mode": "native",
+      "loader": "neoforge 21.1.248",
+      "passed": true,
+      "receiptSHA256": "3735fa0d339d98089bd3292a7384b6f7b00253d340cc04973dd61c59b5ecb2f8",
+      "artifactHashes": {
+        "qshop-neoforge-1.21.1-2.4.3.jar": "625762963059bd2f9bb08cf8403cbd0fbeec897bcf5055c472af7d5c9af3a8d4",
+        "qshop_sellbox-neoforge-1.21.1-2.2.1.jar": "bb09b04a4984ba451939cceb07905998418a9917a8dcd17a73b3b36566d2af5e"
+      },
+      "trades": [
+        {
+          "session": 1,
+          "itemsSold": 8,
+          "proceeds": 800,
+          "wallet": 800,
+          "remainingItems": 3,
+          "markerSHA256": "ab5f478c503b00ae7c9e585d73a75da53d434993452eb04e2af9e51fca811c8b"
+        },
+        {
+          "session": 1,
+          "itemsSold": 3,
+          "proceeds": 285,
+          "wallet": 1085,
+          "remainingItems": 0,
+          "markerSHA256": "ab5f478c503b00ae7c9e585d73a75da53d434993452eb04e2af9e51fca811c8b"
+        }
+      ],
+      "restart": false,
+      "cleanStop1": {
+        "market": {
+          "total": 11,
+          "progress": 3,
+          "trend": 9500,
+          "anchor": 354
+        },
+        "salt": -7149390494825891843,
+        "savedSHA256": "84444bb76e601008e78281e9b439c8a40cb4ddd33d79341b20a787bb20ff33d4",
+        "guardRemovedAfterCleanStop": true
+      },
+      "cleanStop2": null,
+      "freshWalletReadbacks": false
+    }
+  ],
+  "runtimeLimitations": [
+    {
+      "node": "forge-1.20.1",
+      "mode": "bubble",
+      "reason": "Private localhost client did not complete login; no claim of completed scenario",
+      "receiptSHA256": "9618698319e69dd4bb35583fe2b5dfc4dd3f352182672211df7ab60ef63b20fa",
+      "completedTradeWallets": [],
+      "verifiedCleanStop1": null
+    },
+    {
+      "node": "forge-1.20.1",
+      "mode": "native",
+      "reason": "Private localhost client did not complete login; no claim of completed scenario",
+      "receiptSHA256": "cf888c76280af68a33d7d6bba98f14d8c8d92a7bd9d1b29434f8c7a6cea642d5",
+      "completedTradeWallets": [
+        800,
+        1085
+      ],
+      "verifiedCleanStop1": {
+        "market": {
+          "total": 11,
+          "progress": 3,
+          "trend": 9500,
+          "anchor": 376
+        },
+        "salt": -5123907275980304428,
+        "savedSHA256": "b169818e8aec991e655f55dcbb5ab295dbb9cd741752da14e34e5259c6fc1c7f",
+        "guardRemovedAfterCleanStop": true
+      }
+    }
+  ],
+  "matrixCounts": {
+    "targets": 24,
+    "sourceFiles": 48,
+    "classEntries": 2038,
+    "jarEntries": 2942,
+    "wholeJarParity": 21,
+    "allNativeGuardChecks": 384,
+    "passedRuntimeScenarios": 3,
+    "completedRuntimeTrades": 8
+  }
+}

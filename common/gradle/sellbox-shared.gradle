@@ -16,3 +16,20 @@ tasks.register('businessNoticeChecks', JavaExec) {
     mainClass = 'com.qshop.sellbox.BusinessNoticeChecks'
 }
 tasks.named('check') { dependsOn tasks.named('businessNoticeChecks') }
+
+// One authoritative MarketFence/NbtStrings input; all other native sources stay as-is.
+apply from: '../../common/gradle/stonecutter-market.gradle'
+def sellBoxLegacyReplay = projectDir.name ==~ /(?:fabric|neoforge)-1\.21\.(?:4|5|8|10|11)/
+if (!sellBoxLegacyReplay) {
+    sourceSets.main.java.srcDir sellBoxMarketGeneratedRoot
+    tasks.matching { it.name == 'sourcesJar' }.configureEach { dependsOn sellBoxMarketProjection }
+}
+tasks.register('sellBoxMarketFenceChecks', JavaExec) {
+    group = 'verification'
+    dependsOn tasks.named('testClasses')
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'com.qshop.sellbox.MarketFenceChecks'
+    args layout.buildDirectory.dir('tmp/market-fence-checks').get().asFile.absolutePath,
+            sellBoxMarketModernPath.toString()
+}
+tasks.named('check') { dependsOn tasks.named('sellBoxMarketFenceChecks') }
