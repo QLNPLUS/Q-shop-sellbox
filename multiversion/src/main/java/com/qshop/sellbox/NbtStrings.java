@@ -2,11 +2,14 @@ package com.qshop.sellbox;
 
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
+//? if keepimport {
+import com.google.gson.JsonObject;
+//?}
 import com.google.gson.JsonPrimitive;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.TagParser;
 
-/** Converts the JSON-shaped NBT accepted by configuration into Minecraft tags. */
+/** Converts the JSON-shaped NBT accepted by KubeJS/config into Minecraft tags. */
 public final class NbtStrings {
     private NbtStrings() {}
 
@@ -17,7 +20,11 @@ public final class NbtStrings {
         String text = value.toString().trim();
         if (text.isEmpty()) return new CompoundTag();
         try {
-            return TagParser.parseCompoundFully(text);
+            //? if modern {
+            /*return TagParser.parseCompoundFully(text);
+            *///?} else {
+            return TagParser.parseTag(text);
+            //?}
         } catch (Exception ignored) {
             try {
                 return parseElement(com.google.gson.JsonParser.parseString(text));
@@ -30,7 +37,11 @@ public final class NbtStrings {
     private static CompoundTag parseElement(JsonElement element) {
         String snbt = toSnbt(element);
         try {
-            return TagParser.parseCompoundFully(snbt);
+            //? if modern {
+            /*return TagParser.parseCompoundFully(snbt);
+            *///?} else {
+            return TagParser.parseTag(snbt);
+            //?}
         } catch (Exception e) {
             throw new IllegalArgumentException("Invalid NBT: " + snbt, e);
         }

@@ -125,6 +125,13 @@ if (minecraft_version.startsWith('1.21.')) {
                 }
             } else variants.each { variant -> from new File(shared, "$variant/$kind/java") }
 
+            if (kind == 'main') {
+                // Preserve the same legacy transforms on the exact selected historical market flavor.
+                dependsOn sellBoxMarketProjection
+                from(sellBoxMarketGeneratedRoot) {
+                    include '**/MarketFence.java', '**/NbtStrings.java'
+                }
+            }
             if (early) {
                 inputs.file file('../native-26x/blocks-121.gradle')
                 doLast { adaptBlockStorage(destinationDir) }
@@ -256,6 +263,9 @@ if (minecraft_version.startsWith('1.21.')) {
                     .replace('super(menu, inventory, title, width, height);', 'super(menu, inventory, title); imageWidth = width; imageHeight = height;')
                     .replace('void extractBackground(GuiGraphics graphics, int mouseX, int mouseY, float partialTick)', 'void renderBg(GuiGraphics graphics, float partialTick, int mouseX, int mouseY)')
             }
+        }
+        if (kind == 'main') {
+            ext.sellBoxMarketExpectedRoot = layout.buildDirectory.dir('generated/sources/sellbox121/main').get().asFile
         }
         targetSet.java.srcDir legacy
     }
