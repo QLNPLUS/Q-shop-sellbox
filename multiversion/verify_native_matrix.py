@@ -24,6 +24,18 @@ def compare(p,q,node):
   key="META-INF/MANIFEST.MF";rx=re.compile(br"(?m)^Implementation-Timestamp: [0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}[+-][0-9]{4}(?=\r?$)")
   an,ac=rx.subn(b"Implementation-Timestamp: <volatile build time>",a[key]);bn,bc=rx.subn(b"Implementation-Timestamp: <volatile build time>",b[key])
   if ac==bc==1 and an==bn:a[key],b[key]=an,bn;normalized.append("META-INF/MANIFEST.MF: Implementation-Timestamp only")
+ if node=="fabric-1.21.1" and "META-INF/MANIFEST.MF" in raw:
+  # Exact, separately reviewed compatibility repair to match the current QShop 2.4.3
+  # native remap tooling. Do not normalize any other metadata or product bytes.
+  key="META-INF/MANIFEST.MF"
+  changes=[(b"Fabric-Loom-Mixin-Remap-Type: mixin",b"Fabric-Loom-Mixin-Remap-Type: static"),(b"Fabric-Gradle-Version: 8.12",b"Fabric-Gradle-Version: 9.6.1"),(b"Fabric-Loom-Version: 1.10.5",b"Fabric-Loom-Version: 1.17.21"),(b"Fabric-Tiny-Remapper-Version: 0.11.1",b"Fabric-Tiny-Remapper-Version: 0.14.0")]
+  expected=b[key]
+  for old,new in changes:
+   assert expected.count(old)==a[key].count(new)==1,(node,old,new)
+   expected=expected.replace(old,new)
+  if expected==a[key]:
+   b[key]=expected
+   normalized.extend("META-INF/MANIFEST.MF: "+old.decode()+" -> "+new.decode() for old,new in changes)
  return {"wholeSHA256":hashfile(p),"baselineSHA256":hashfile(q),"classes":sum(n.endswith(".class") for n in a),"entries":len(a),"rawChanged":raw,"normalized":normalized,"added":sorted(a.keys()-b.keys()),"removed":sorted(b.keys()-a.keys()),"changed":sorted(n for n in a.keys()&b.keys() if a[n]!=b[n])}
 def main():
  p=argparse.ArgumentParser(description=__doc__)
@@ -79,6 +91,7 @@ def main():
     text=log.read_text("utf8",errors="replace")
     if rc or "BUILD SUCCESSFUL" not in text:raise RuntimeError(f"Gradle {rc}: {log}")
     assert "SELLBOX_MARKET_FENCE_PASS checks=16" in text,log
+    if node=="fabric-1.21.1":assert "FabricSellBoxChecks: 74 checks passed" in text and "SellBox business notice envelope: PASS" in text,log
     evidence={}
     legacy=bool(re.fullmatch(r"(?:fabric|neoforge)-1\.21\.(?:4|5|8|10|11)",node))
     for rel in RELS:

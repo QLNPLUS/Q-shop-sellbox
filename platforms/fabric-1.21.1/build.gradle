@@ -1,4 +1,4 @@
-plugins { id 'fabric-loom' version '1.10.5' }
+plugins { id 'net.fabricmc.fabric-loom-remap' version '1.17.21' }
 group = 'com.qshop'
 version = project.mod_version
 base { archivesName = 'qshop-sellbox-fabric-1.21.1' }
@@ -76,3 +76,6 @@ tasks.register('qshopFabricSellBoxChecks', JavaExec) {
     args layout.buildDirectory.dir('tmp/fabric-sellbox-checks').get().asFile.absolutePath
 }
 tasks.named('check') { dependsOn tasks.named('qshopFabricSellBoxChecks') }
+
+// Native JavaExec fixtures are the actual checks; no JUnit discovery is configured.
+tasks.named('test') { failOnNoDiscoveredTests = false }
