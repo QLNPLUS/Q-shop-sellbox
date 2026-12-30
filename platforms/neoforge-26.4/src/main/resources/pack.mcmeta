@@ -1,0 +1,13 @@
+{
+  "pack": {
+    "min_format": [
+      104,
+      0
+    ],
+    "max_format": [
+      129,
+      0
+    ],
+    "description": "QShop Sell Box resources and data"
+  }
+}

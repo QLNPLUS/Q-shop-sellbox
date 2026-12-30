@@ -1,120 +1,111 @@
-# QShop Sell Box
+# QShop Sell Box: Multiversion integration
 
 > **[Downloads by Minecraft version & loader / 各平台正式版下载](RELEASES.md)** · CurseForge · SHA-256
-> The documentation below describes an older branch. / 下文对应历史分支，最新版本请看上方索引。
+> Unreleased development changes may be documented below. For published files, use the release index above. / 下文含开发中的功能；已发布文件请以上方下载索引为准。
 
-QShop 1.7.0 的 Forge 1.20.1 附属模组。`qshop-sellbox-forge-1.20.1-1.7.1.jar` 需要和 QShop 一起放入 `mods`。
 
-## 功能
+This branch builds **a separate Sell Box JAR per loader and
+Minecraft version**, not a universal JAR and not part of the QShop core JAR.
+Install the matching QShop mod alongside it.
 
-- 自动售货箱有 27 个物品槽，第一页用于放入待售物品。
-- 使用 `/sellbox` 指令可打开临时出售界面：仅物品页、无归属页签、无间隔设置，关闭界面时出售，未定价物品退回背包。
-- 第二页显示归属玩家头像、名字和 UUID，可从所有登录过服务器的玩家中选择归属。
-- 第二页可勾选“仅归属玩家可打开容器”，启用后其他玩家无法打开或认领该售货箱。
-- 出售模式和间隔保存在每个容器中：`自动间隔` 支持输入数值并切换秒、分、小时、游戏日，`关闭 GUI 时出售` 在容器 GUI 关闭时出售。
-- 归属使用 UUID 保存，并记录所有登录过服务器的玩家 UUID 和最新名字。
-- 归属者离线时收益通过 QShop 的 UUID 货币 API 直接写入对应玩家的钱包数据，登录后由 QShop 正常读取并同步。
-- 物品 tooltip 会显示服务端同步的售价和货币 ID。
-- GUI 使用可替换的 PNG 材质：`src/main/resources/assets/qshop_sellbox/textures/gui/`。其中 `tabs.png` 按原版创造模式图集布局生成，单个页签为 `26x32`，状态行依次为顶部未选中、顶部选中、底部未选中、底部选中；`input.png` 和 `input_focus.png` 分别是输入框普通与激活材质。
+## 2.2.0-beta.1 · Per-item markets
 
-## 配置
+Sell Box is still a fixed-price seller unless you bind a rule to a market.
+A market belongs to one save and is shared by all sellers and dimensions.
+The price is for **one item**, not a stack. At a price boundary, the current
+sale stops at the remaining quantity. The box keeps the rest; a virtual menu
+returns it. Hovering previews a quote and never advances sales.
 
-这是 Forge `COMMON` 配置，首次启动后生成：
+| Minecraft | Java | Loader | KubeJS server scripts | Configuration |
+| --- | ---: | --- | --- | --- |
+| 1.20.1 | 17 | Forge | Yes | TOML |
+| 1.20.1 | 17 | Fabric | Yes | JSON |
+| 1.21.1 | 21 | NeoForge | Yes | TOML |
+| 1.21.1 | 21 | Fabric | No | JSON |
+| 26.1.2 | 25 | NeoForge | Yes | TOML |
+| 26.1.2 | 25 | Fabric | No | JSON |
+| 26.2, 26.3, 26.4 | 25 | NeoForge | No | TOML |
+| 26.2, 26.3, 26.4 | 25 | Fabric | No | JSON |
 
-```text
-config/qshop_sellbox-common.toml
-```
+Install matching Sell Box and QShop builds on **both** sides; Fabric requires Fabric API.
+For the older targets listed above, use the QShop 2.3.x build for your loader. On 26.2–26.4, use QShop 2.3.3-beta.1 or
+newer in the 2.x line. Omit Jade 26.4.1 on NeoForge 26.4.0.31-beta.
+Replace the old Sell Box instead of stacking JARs. Back up the full save, its
+wallet data, configuration and scripts before trying this beta.
 
-示例：
+[Setup and rollback / 安装与回退](docs/markets.md) ·
+[Fields and scripting / 参数与脚本](docs/market-kubejs-neo121.md) ·
+[TOML](examples/market-example.toml) · [JSON](examples/market-example.json) ·
+[Server script](examples/kubejs/server_scripts/sellbox_market.js)
 
-```toml
-defaultCurrency = "coins"
-priceRules = [
-  "minecraft:iron_ingot|2|coins",
-  "minecraft:diamond|100|coins",
-  "minecraft:diamond|120|coins|{rarity:rare}"
-]
-nbtMultipliers = [
-  "{rarity:rare}|1.2",
-  "{quality:refined}|1.1",
-  "minecraft:diamond|{rarity:rare,quality:refined}|1.15"
-]
-showPriceTooltip = true
-priceTooltipCurrencies = ["coins"]
-```
 
-`priceRules` 格式为 `物品 ID|价格|货币 ID[|NBT]`。`nbtMultipliers` 的 `NBT|倍率` 是通用规则，会匹配所有带有这组 NBT 的物品；`物品 ID|NBT|倍率` 只匹配指定物品。NBT 支持一条规则中写多个字段，使用子集匹配。多个匹配规则会相乘，例如 `rarity:rare` 和 `quality:refined` 同时命中时会得到 `1.2 * 1.1`。
+### Additional 2.2 beta ports / 新增移植
 
-`showPriceTooltip` 控制是否显示售价；`priceTooltipCurrencies` 按货币 ID 筛选提示，例如只显示 `coins`。列表留空时显示所有货币，配置非空列表后只显示其中列出的货币；静态价格和 KubeJS 动态价格都适用。
+| Minecraft | Java | Loaders | QShop used for validation |
+| --- | ---: | --- | --- |
+| 1.21.4 / 1.21.5 / 1.21.8 / 1.21.10 / 1.21.11 | 21 | Fabric, NeoForge | 2.4.1, matching Minecraft and loader |
+| 26.4.1 | 25 | Fabric, NeoForge | 2.4.1, matching Minecraft and loader |
 
-物品 NBT 的键和值使用 Minecraft SNBT 写法，例如 `{rarity:'rare',quality:'refined'}`。配置中的 `|` 是字段分隔符，因此不要在 NBT 值中使用未转义的 `|`。
+For **these 12 targets**, use the matching **2.2.0-beta.1** Sell Box JAR and QShop **2.4.1**. Do not install both the 2.1 and 2.2 Sell Box JARs. These builds use JSON (Fabric) or TOML (NeoForge) on the logical server. They do **not** add a new KubeJS integration. On Fabric, install the matching Fabric API. QShop Requester is optional and is not a market dependency.
 
-## KubeJS 价格
+这 12 个新组合使用独立的市场测试版，不覆盖 2.1 基线。选择对应游戏版本和加载器，替换旧 Sell Box；配置清单留空仍为固定价格。升级前一起备份世界、钱包和配置，回退时成套恢复。不要用生产存档测试。
 
-推荐使用一个通用价格函数。函数在服务端执行，`event.item` 是当前待出售的物品，函数返回值就是最终单价；不需要为每种 NBT 单独注册静态规则：
+## Source provenance
 
-```js
-SellBox.price(event => {
-  const item = event.item
-  let price = 1000
-  let currency = 'coins'
-  const nbt = item.nbt
+| Module | Java | Exact imported source |
+| --- | ---: | --- |
+| `platforms/forge-1.20.1` | 17 | Sell Box `31bd00bdb6489eeaf8c88964c5929cac3ccbd661` |
+| `platforms/neoforge-1.21.1` | 21 | Sell Box `1d3d02a831dd999296beb80a12d741fbbaf8a34e` |
+| `platforms/neoforge-26.1.2` | 25 | Legacy Sell Box `3d32a0e4f92d5f64d61da4d0ad09b0135b034bc5`, ported to the new core and accepted feature model |
+| `platforms/fabric-1.20.1` | 17 | New official-Mojang-mappings Fabric module, based on the accepted Forge 1.20.1 behavior |
+| `platforms/fabric-1.21.1` | 21 | `04033d20e8bc0442e37f3f84dc70995cb05887da` |
+| `platforms/fabric-26.1.2` | 25 | `a1c1174a4ec11230d4acbad9101476ccc90da3fe` |
+| `platforms/fabric-26.{2,3,4}` | 25 | Native 26.x ports from `a1c1174a4ec11230d4acbad9101476ccc90da3fe` |
+| `platforms/neoforge-26.{2,3,4}` | 25 | Same settlement/menus as the new Fabric ports; native NeoForge registration and TOML from `4bc6afa71ce94c208edc65ad55f36fbcabdea064` |
+| `platforms/{fabric,neoforge}-1.21.{4,5,8}` | 21 | Sell Box `3fc218e` 1.21.1 sources with adapted persistence and pending-credit settlement |
+| `platforms/{fabric,neoforge}-1.21.{10,11}` | 21 | Adapted native 26.x sources from `3fc218e` |
+| `platforms/{fabric,neoforge}-26.4.1` | 25 | Native 26.4 sources from `3fc218e` |
 
-  if (nbt && nbt.rarity == 'rare') {
-    price *= 1.2
-  }
+From each module directory, use its own wrapper and the exact QShop artifact
+for that loader:
 
-  if (nbt && nbt.quality == 'refined') {
-    price *= 1.1
-  }
+| Target | Gradle tasks |
+| --- | --- |
+| Forge 1.20.1 | check build smokeTest reobfJar |
+| NeoForge 1.21.1 | check build smokeTest |
+| NeoForge 26.1.2 | check build smokeTest |
+| Fabric 1.20.1 | check build remapJar |
+| Fabric 1.21.1 | check build remapJar |
+| Fabric 26.1.2 | check build |
+| Fabric and NeoForge 26.2 / 26.3 / 26.4 | check build |
 
-  return {
-    price: price,
-    currency: currency
-  }
-})
-```
+See [native-26x](docs/native-26x.md) for exact 26.2–26.4 dependencies, stores and QA limits.
 
-`event.item` 是脚本友好的物品视图，`event.item.id`、`event.item.count`、`event.item.damage`、`event.item.maxDamage` 和 `event.item.nbt` 可直接读取；NBT 会递归转换为 JavaScript 对象和数组，因此可以按任意多个字段组合计算价格。也可以使用 `SellBox.priceFunction(callback)` 或 `SellBox.dynamicPrice(callback)`，它们与上面的写法相同。需要指定回调使用的货币时，可传第二个参数，例如 `SellBox.priceFunction(callback, 'coins')`；省略时使用配置中的 `defaultCurrency`。
+Append -Pqshop_jar=/absolute/path/to/matching-qshop.jar to the corresponding
+bash ./gradlew command. Use the corresponding JAVA_HOME and gradlew.bat on
+Windows. For the twelve additional Fabric and NeoForge targets above, run
+`check build` with `-Pqshop_version=2.4.1` and the matching `-Pqshop_jar`.
+Earlier targets keep their declared QShop compatibility. No release or publication workflow is
+enabled on this integration branch.
 
-排查价格脚本时，可以在 `config/qshop_sellbox-common.toml` 临时开启 `debugDynamicPrice = true`，日志会记录原始物品 NBT、脚本看到的 `rarity`/`Damage` 和最终返回值。调试完成后建议关闭。
+Fabric uses config/qshop_sellbox.json (not the Forge/NeoForge TOML) and the
+native Fabric API hopper/transfer path. The 1.20.1 Fabric module supports the
+optional KubeJS 6 Fabric integration: server-side `SellBox.price`, NBT price
+builders and multipliers, dynamic price callbacks, `SellBoxEvents.afterSell`,
+and client-script `SellBox.queryPrice`. The published 2.1.0 Fabric file predates
+this addition. KubeJS/Rhino/Architectury are optional and not embedded.
+For an isolated test with three copper ingots, see
+`platforms/fabric-1.20.1/src/test/fixtures/kubejs/server_scripts/sellbox_smoke.js`.
+Jade is optional; latest tick and whole-second
+display rules do not affect the actual sale cadence. See docs/neo26-compatibility.md
+for the native legacy-world upgrade scope.
 
-回调应返回 `{ price, currency }`，其中 `price` 是最终单价，`currency` 是 QShop 使用的货币 ID。为兼容简单写法，也可以只返回数字，此时使用配置中的 `defaultCurrency`。
+The common tree owns the exact interval editor, sale-credit checks, owner/rule
+policy, and GUI/block assets. Platform adapters own the registry, inventory,
+client rendering, wire, and durability details; Fabric additionally requires
+Fabric API. Registry and NBT IDs are not renamed. Native loader compatibility
+for an existing save is not a promise that saves can be copied between loaders.
 
-动态函数的结果在服务端计算，容器出售时直接使用该结果。客户端显示价格时会把物品和完整 NBT 发回服务端查询，再显示服务端返回的价格，不会在客户端执行 KubeJS 脚本。动态函数存在时，它是唯一价格来源；没有动态函数时才使用配置文件的 `priceRules` 和 `nbtMultipliers`。
-
-客户端脚本也可以异步查询与售货箱相同的最终价格。`result` 为 `null` 表示没有匹配价格；否则包含 `result.price` 和 `result.currency`：
-
-```js
-ItemEvents.tooltip(event => {
-  event.addAdvanced(/minecards:card_/, (item, advanced, text) => {
-    SellBox.queryPrice(item, result => {
-      if (result) {
-        text.add(`售价: ${result.price} ${result.currency}`)
-      }
-    })
-  })
-})
-```
-
-静态价格会直接回调；动态价格第一次查询需要等待服务端响应，之后会使用客户端缓存。客户端脚本不能把服务端脚本中的 `global` 变量直接当作本地变量读取。
-
-物品出售完成后，服务端脚本可以监听出售事件：
-
-```js
-SellBoxEvents.afterSell(event => {
-  const item = event.item
-  const player = event.player
-  const level = event.level
-  const itemPrice = event.itemPrice
-  const currency = event.currency
-
-  if (player) {
-    console.log(`${player.getGameProfile().getName()} sold ${item.count}x ${item.id}`)
-  }
-})
-```
-
-`itemPrice` 是该物品的单价，`currency` 是货币 ID。事件在物品扣除并完成入账后触发；归属玩家离线时 `player` 为 `null`，但维度和物品信息仍然可用。
-
-修改脚本后使用 KubeJS 的服务器重载流程，Java 插件首次安装或升级仍需要重启。
+The shared domain also has a plain Java 17 smoke program. Compile
+common/src/main/java and common/src/test/java together with javac --release 17,
+then run com.qshop.sellbox.SellBoxDomainProbe. No Minecraft dependency is needed.

@@ -1,0 +1,16 @@
+* text=auto
+*.java text eol=lf
+*.json text eol=lf
+*.toml text eol=lf
+*.gradle text eol=lf
+*.properties text eol=lf
+gradlew text eol=lf
+*.bat text eol=crlf
+*.jar binary
+*.png binary
+
+# Keep native JAR resources byte-stable across Windows and Unix checkouts.
+/LICENSE.md text eol=crlf
+/platforms/native-26x/**/*.cfg text eol=lf
+/platforms/*-26.[234]/**/*.mcmeta text eol=lf
+/platforms/*-26.[234]/**/*.classtweaker text eol=lf
