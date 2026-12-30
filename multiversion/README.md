@@ -33,7 +33,7 @@ matrix or an alteration of settlement/accounting behavior.
 From this directory, with JDK 25 for the controller:
 
 ```text
-gradlew.bat chiseledExportSellBoxMarketSources
+gradlew.bat exportSellBoxMarketSources
 python -B verify_projection.py
 python -B test_projection.py
 ```
@@ -58,3 +58,30 @@ restart scenario writes only a synthetic interrupted-session marker into the
 fresh disposable QA world, then tests pause, explicit acknowledgement and
 normal next sale with no duplicated credit. No real worlds or released files
 are touched.
+
+
+### Separate Fabric 1.21.1 compatibility repair
+
+The historical native Fabric 1.21.1 project had Gradle 8.12 and Loom 1.10.5,
+which refuse the already-verified QShop 2.4.3 JAR built with Loom 1.17.21.
+A separate commit aligns only this target with the actual QShop native
+Gradle 9.6.1 and Loom 1.17.21. Java 21, Minecraft 1.21.1, Fabric loader
+0.20.1, Fabric API 0.116.18+1.21.1, Jade and the mod version are unchanged.
+The bootstrap wrapper JAR is already identical to QShop (the official
+Gradle 8.8 wrapper SHA-256
+`cb0da6751c2b753a16ac168bb354870ebb1e162e9083f116729cec9c781156b8`).
+The exact official Gradle 9.6.1 distribution checksum is
+`9c0f7faeeb306cb14e4279a3e084ca6b596894089a0638e68a07c945a32c9e14`.
+The four wrapper files match QShop commit
+`872030288e4087a578b6b89b2eef4f309b72015d` (line endings as appropriate).
+The explicit existing 74 Fabric contract checks, 16 guard checks and business
+notice envelope check still run. The JavaExec-only test project needs Gradle
+9's `failOnNoDiscoveredTests = false` because there is no JUnit test engine,
+not because an existing test failed.
+
+The only differing JAR entry is META-INF/MANIFEST.MF; the exact four altered
+tooling fields are Loom 1.10.5 -> 1.17.21, Gradle 8.12 -> 9.6.1, TinyRemapper
+0.11.1 -> 0.14.0, and Loom mixin remap type mixin -> static. All 112 entries
+are still present, no class/resource byte differs. The verification harness
+recognizes those exact four values only on this exact target; it must not
+strip or rewrite these fields on an actual packaged JAR.
