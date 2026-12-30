@@ -1,0 +1,262 @@
+if (minecraft_version in ['1.21.4', '1.21.5', '1.21.8']) apply from: '../native-26x/blocks-121.gradle'
+// The 26.x adapters use Mojang's native names on both loaders. Never package a dependency.
+group = 'com.qshop'
+version = project.mod_version
+base { archivesName = "qshop-sellbox-$nativeLoader-$minecraft_version" }
+repositories {
+    mavenCentral()
+    exclusiveContent {
+        forRepository { maven { url = 'https://api.modrinth.com/maven' } }
+        filter { includeModule 'maven.modrinth', 'jade' }
+    }
+}
+def jadePath = providers.gradleProperty('jade_jar')
+def jadeApi = "maven.modrinth:jade:$jade_id"
+if (jadePath.isPresent()) {
+    def localJade = file(jadePath.get())
+    if (!localJade.isFile()) throw new GradleException('Jade jar does not exist')
+    def sha = java.security.MessageDigest.getInstance('SHA-512').digest(localJade.bytes).encodeHex().toString()
+    if (sha != jade_sha512) throw new GradleException("Jade override does not match official $jade_id SHA-512")
+    jadeApi = files(localJade)
+}
+
+def core = providers.gradleProperty('qshop_jar').orElse(providers.environmentVariable('QSHOP_JAR'))
+if (!core.isPresent() || !file(core.get()).isFile()) {
+    throw new GradleException("Pass -Pqshop_jar=<QShop $nativeLoader $minecraft_version JAR> or QSHOP_JAR.")
+}
+def coreJar = file(core.get())
+// Do not let a same-named 26.1.2 (or opposite-loader) core silently compile against these APIs.
+def expectedCore = providers.gradleProperty('qshop_version').getOrElse('2.3.3-beta.1')
+def coreSha = java.security.MessageDigest.getInstance('SHA-256').digest(coreJar.bytes).encodeHex().toString()
+if (project.hasProperty('qshop_sha256') && !coreSha.equalsIgnoreCase(project.property('qshop_sha256').toString())) {
+    throw new GradleException('QShop core SHA-256 mismatch')
+}
+new java.util.zip.ZipFile(coreJar).withCloseable { zip ->
+    def invalid = { throw new GradleException("Expected QShop $expectedCore for $nativeLoader $minecraft_version") }
+    def entry = { String name ->
+        def fileEntry = zip.getEntry(name)
+        if (!fileEntry) invalid()
+        zip.getInputStream(fileEntry)
+    }
+    def cls = new DataInputStream(entry('com/qshop/QShopMod.class'))
+    if (cls.readInt() != (int) 0xCAFEBABE || cls.readInt() != (minecraft_version.startsWith('1.21.') ? 65 : 69)) invalid()
+    if (nativeLoader == 'fabric') {
+        def meta = new groovy.json.JsonSlurper().parse(entry('fabric.mod.json'))
+        if (meta.id != 'qshop' || meta.version != expectedCore || meta.depends.minecraft != minecraft_version) invalid()
+    } else {
+        def meta = entry('META-INF/neoforge.mods.toml').getText('UTF-8').replaceAll(/\s+/, '')
+        if (!meta.contains('[[mods]]modId="qshop"version="' + expectedCore + '"')
+                || !meta.contains('modId="minecraft"type="required"versionRange="[' + minecraft_version + ']"')) invalid()
+    }
+}
+logger.lifecycle("QShop $expectedCore $nativeLoader $minecraft_version SHA256=$coreSha")
+dependencies {
+    if (nativeLoader == 'fabric' && minecraft_version.startsWith('1.21.')) {
+        modImplementation files(coreJar)
+        modCompileOnly jadeApi
+    } else {
+        implementation files(coreJar)
+        compileOnly jadeApi
+    }
+    if (providers.gradleProperty('sellbox_dev_jade').getOrElse('false').toBoolean()) runtimeOnly jadeApi
+    compileOnly 'com.google.code.findbugs:jsr305:3.0.2'
+}
+java { toolchain { languageVersion = JavaLanguageVersion.of(minecraft_version.startsWith('1.21.') ? 21 : 25) } }
+tasks.withType(JavaCompile).configureEach {
+    options.release = minecraft_version.startsWith('1.21.') ? 21 : 25
+    options.encoding = 'UTF-8'
+}
+apply from: '../../common/gradle/sellbox-shared.gradle'
+def early = minecraft_version in ['1.21.4','1.21.5','1.21.8']
+def shared = file('../native-26x')
+def target = minecraft_version.startsWith('1.21.') ? '262' : minecraft_version == '26.4.1' ? '264' : minecraft_version.replace('.', '')
+def side = nativeLoader == 'fabric' && minecraft_version != '1.21.8' ? sourceSets.client : sourceSets.main
+def variants = ['shared', nativeLoader, "v$target", "$nativeLoader-$target"]
+if (target != '264') variants.addAll(['v262-263', "$nativeLoader-262-263"])
+variants.each { variant ->
+    if (!minecraft_version.startsWith('1.21.')) sourceSets.main.java.srcDir(new File(shared, "$variant/main/java"))
+    if (!minecraft_version.startsWith('1.21.')) side.java.srcDir(new File(shared, "$variant/client/java"))
+    if (!minecraft_version.startsWith('1.21.')) sourceSets.test.java.srcDir(new File(shared, "$variant/test/java"))
+    sourceSets.main.resources.srcDir(new File(shared, "$variant/main/resources"))
+}
+tasks.named('jar') {
+    preserveFileTimestamps = false
+    reproducibleFileOrder = true
+    from rootProject.file('../../LICENSE.md')
+}
+sourceSets.test {
+    compileClasspath += sourceSets.main.output + sourceSets.main.compileClasspath
+    runtimeClasspath += sourceSets.main.runtimeClasspath + sourceSets.main.compileClasspath
+}
+tasks.register('sellBoxChecks', JavaExec) {
+    group = 'verification'
+    dependsOn tasks.named('testClasses')
+    classpath = sourceSets.test.runtimeClasspath
+    // NeoForge's patched Minecraft requires a running FML loader for registry bootstrap.
+    mainClass = nativeLoader == 'fabric' ? (early ? 'com.qshop.sellbox.FabricSellBoxChecks' : 'com.qshop.sellbox.NativeSellBoxChecks') : 'com.qshop.sellbox.SellBoxCreditSmokeTest'
+    args layout.buildDirectory.dir('tmp/sellbox-checks').get().asFile.absolutePath
+}
+tasks.named('check') { dependsOn tasks.named('sellBoxChecks') }
+tasks.named('test') { failOnNoDiscoveredTests = false }
+
+if (minecraft_version.startsWith('1.21.')) {
+    ['main':sourceSets.main, 'client':side, 'test':sourceSets.test].each { kind, targetSet ->
+        def legacy = tasks.register("generateSellbox121" + kind.capitalize(), Sync) {
+            inputs.file file('../native-26x/base.gradle')
+            into layout.buildDirectory.dir("generated/sources/sellbox121/$kind")
+            if (early) {
+                from("../$nativeLoader-1.21.1/src/$kind/java") {
+                    exclude '**/kubejs/**'
+                    exclude '**/SellBoxSavedData.java'
+                    if (minecraft_version != '1.21.4') exclude '**/SellBoxMarketData.java'
+                }
+                // The early Fabric fixtures predate the 2.2 market. Run its shared
+                // pricing/bounds suite as well as the existing native inventory checks.
+                if (kind == 'test' && nativeLoader == 'fabric') {
+                    from(new File(shared, 'shared/test/java')) { include '**/MarketTermsSmokeTest.java' }
+                }
+                if (kind == 'main') {
+                    def ledger = minecraft_version == '1.21.4' ? file('../fabric-1.21.1/src/main/java') : new File(shared, 'shared/main/java')
+                    from(ledger) {
+                        include '**/SellBoxSavedData.java'
+                        if (minecraft_version != '1.21.4') include '**/SellBoxMarketData.java'
+                    }
+                    if (nativeLoader == 'neoforge') from(new File(shared, 'shared/main/java')) { include '**/PendingCredits.java' }
+                }
+            } else variants.each { variant -> from new File(shared, "$variant/$kind/java") }
+
+            if (early) {
+                inputs.file file('../native-26x/blocks-121.gradle')
+                doLast { adaptBlockStorage(destinationDir) }
+            }
+            filteringCharset = 'UTF-8'
+            inputs.property 'targetLoader', nativeLoader
+            inputs.property 'gameVersion', minecraft_version
+            filter { String line ->
+                // 1.21 SavedData uses a string key and the overworld data directory.
+                line = line.replace('Identifier.fromNamespaceAndPath(SellBoxMod.MODID, "qshop_sellbox_markets")', '"qshop_sellbox_markets"')
+                    .replace('dimensions/minecraft/overworld/data/qshop_sellbox/qshop_sellbox_markets.dat', 'data/qshop_sellbox_markets.dat')
+                if (early) {
+                    if (nativeLoader == 'fabric' && kind == 'test' && line.trim() == 'pricingAndRecovery();') {
+                        line = line.replace('pricingAndRecovery();', 'MarketTermsSmokeTest.run(); pricingAndRecovery();')
+                    }
+                    if (nativeLoader == 'neoforge' && kind == 'test') {
+                        line = line.replace('public static void main(String[] args) { run(); }', 'public static void main(String[] args) { MarketTermsSmokeTest.run(); run(); }')
+                    }
+                    if (nativeLoader == 'fabric') {
+                        line = line.replace('ResourceLocation skin = owner == null', 'net.minecraft.client.resources.PlayerSkin skin = owner == null')
+                            .replace('DefaultPlayerSkin.getDefaultTexture()', 'DefaultPlayerSkin.getDefaultSkin()')
+                            .replace('DefaultPlayerSkin.get(owner).texture()', 'DefaultPlayerSkin.get(owner)')
+                            .replace('skin = info.getSkin().texture()', 'skin = info.getSkin()')
+                    }
+                    if (nativeLoader == 'neoforge') line = line.replace('player.getGameProfile().name()', 'player.getGameProfile().getName()')
+                            .replace('player.sendSystemMessage(message, true)', 'player.displayClientMessage(message, true)')
+                            .replace('SellBoxSaleService.suspendOwner(server, player.getUUID());', '// suspendPending already prevents an ambiguous replay.')
+                            .replace('SellBoxSaleService.postCurrency(player, player.getUUID(), id, receipt, null);',
+                                'net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(new com.qshop.api.CurrencyChangedEvent(player, player.getUUID(), id, receipt.before(), receipt.after(), SellBoxSaleService.SOURCE, null)); com.qshop.kubejs.QShopCurrencyEvents.post(player, id, receipt.before(), receipt.after(), SellBoxSaleService.SOURCE, null);')
+                    if (minecraft_version != '1.21.4') {
+                        if (minecraft_version == '1.21.8') {
+                            line = line.replace('CompoundTag encoded = original.writeNbt(registries);', '''
+            var reporter = net.minecraft.util.ProblemReporter.DISCARDING;
+            var out = net.minecraft.world.level.storage.TagValueOutput.createWithContext(reporter, registries);
+            original.serialize(out);
+            CompoundTag encoded = out.buildResult();''')
+                                .replace('restored.readNbt(encoded, registries);', 'restored.deserialize(net.minecraft.world.level.storage.TagValueInput.create(reporter, registries, encoded));')
+                                .replace('.serverLevel()', '.level()')
+                                .replace('return context + stack.save(player == null', 'return context + ItemStack.CODEC.encodeStart((player == null')
+                                .replace(': player.registryAccess()).toString();', ': player.registryAccess()).createSerializationContext(net.minecraft.nbt.NbtOps.INSTANCE), stack).getOrThrow().toString();')
+                                .replace('player.server,', 'player.level().getServer(),')
+                                .replace('sender.server,', 'sender.level().getServer(),')
+                                .replace('stack.save(RegistryAccess.fromRegistryOfRegistries(BuiltInRegistries.REGISTRY)).toString()', 'net.minecraft.world.item.ItemStack.CODEC.encodeStart(RegistryAccess.fromRegistryOfRegistries(BuiltInRegistries.REGISTRY).createSerializationContext(net.minecraft.nbt.NbtOps.INSTANCE), stack).getOrThrow().toString()')
+                                .replace('PacketDistributor.sendToServer(', 'net.neoforged.neoforge.client.network.ClientPacketDistributor.sendToServer(')
+                                .replace(', bus = EventBusSubscriber.Bus.MOD', '')
+                                .replace('.pushPose()', '.pushMatrix()').replace('.popPose()', '.popMatrix()')
+                                .replace('.flush()', '.nextStratum()')
+                                .replaceAll(/\.pose\(\)\.translate\(([^,]+), ([^,]+), [^;]+;/, '.pose().translate((float) ($1), (float) ($2));')
+                                .replaceAll(/\.pose\(\)\.scale\((.+), 1\.0[fF]\)/, '.pose().scale($1)')
+                                .replace('.renderTooltip(font, font.split(', '.setTooltipForNextFrame(font.split(')
+                                .replace('.renderTooltip(', '.setTooltipForNextFrame(')
+                                .replace('super.setTooltipForNextFrame(', 'super.renderTooltip(')
+                        }
+                        line = line.replace('live.save(new CompoundTag(), null)', 'live.saveTag()')
+                            .replace(').getCompound("data")', ').getCompoundOrEmpty("data")')
+                            .replace('encoded.getInt("Size")', 'encoded.getIntOr("Size", -1)')
+                            .replace('SellBoxSavedData.load(data.save(new CompoundTag(), registries), registries)', 'SellBoxSavedData.load(data.saveTag())')
+                            .replace('SellBoxSavedData.load(restored.save(new CompoundTag(), registries), registries)', 'SellBoxSavedData.load(restored.saveTag())')
+                            .replace('TagParser.parseTag(', 'TagParser.parseCompoundFully(')
+                            .replace('.getAllKeys()', '.keySet()')
+                        if (line.contains('RenderSystem.setShader(') || line.contains('RenderSystem.setShaderTexture(')) return null
+                        line = line.replace('Identifier.fromNamespaceAndPath(SellBoxMod.MODID, DATA_ID)', 'DATA_ID')
+                            .replace('import net.minecraft.resources.Identifier;', 'import net.minecraft.resources.ResourceLocation;')
+                            .replace('tag.putUUID("owner", owner)', 'tag.store("owner", net.minecraft.core.UUIDUtil.CODEC, owner)')
+                            .replace('tag.hasUUID("owner") ? tag.getUUID("owner") : null', 'tag.read("owner", net.minecraft.core.UUIDUtil.CODEC).orElse(null)')
+                            .replace('tag.getCompound(', 'tag.getCompoundOrEmpty(')
+                            .replace('tag.contains("saleIntervalTicks", Tag.TAG_ANY_NUMERIC)', 'tag.getLong("saleIntervalTicks").isPresent()')
+                            .replaceAll(/\b(tag|data)\.getBoolean\(("[^"]+")\)/, '$1.getBooleanOr($2, false)')
+                            .replaceAll(/\b(tag|data)\.getString\(("[^"]+")\)/, '$1.getStringOr($2, "")')
+                            .replaceAll(/\b(tag|data)\.getInt\(("[^"]+")\)/, '$1.getIntOr($2, 0)')
+                            .replaceAll(/\btag\.getLong\(("[^"]+")\)(?!\.isPresent)/, 'tag.getLongOr($1, -1L)')
+                    }
+                    line = line.replace('ItemInteractionResult', 'InteractionResult')
+                        .replace('InteractionResult.sidedSuccess(level.isClientSide)', 'InteractionResult.SUCCESS')
+                        .replace('GameRenderer::getPositionTexShader','net.minecraft.client.renderer.CoreShaders.POSITION_TEX')
+                        .replace('BuiltInRegistries.ITEM.get(', 'BuiltInRegistries.ITEM.getValue(')
+                        .replace('.getPixelRGBA(', '.getPixel(')
+                        .replace('GameRenderer::getPositionColorShader', 'net.minecraft.client.renderer.CoreShaders.POSITION_COLOR')
+                        .replace('GameRenderer::getPositionTexColorShader', 'net.minecraft.client.renderer.CoreShaders.POSITION_TEX_COLOR')
+                        .replace('.blit(', minecraft_version == '1.21.8' ? '.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, ' : '.blit(net.minecraft.client.renderer.RenderType::guiTextured, ')
+                    def key = 'net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(MODID, "sell_box")'
+                    def registry = 'net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.'
+                    def block = '.setId(' + registry + 'BLOCK, ' + key + '))'
+                    def item = '.setId(' + registry + 'ITEM, ' + key + '))'
+                    return line.replace('Block.Properties.of()', 'Block.Properties.of()' + block)
+                        .replace('BlockBehaviour.Properties.of()', 'BlockBehaviour.Properties.of()' + block)
+                        .replace('BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_PLANKS)', 'BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_PLANKS)' + block)
+                        .replace('new Item.Properties()', 'new Item.Properties()' + item + '.useBlockDescriptionPrefix()')
+                        .replace('BlockEntityType.Builder.of(', nativeLoader == 'fabric' ? 'net.fabricmc.fabric.api.object.builder.v1.block.entity.FabricBlockEntityTypeBuilder.create(' : 'new BlockEntityType<>(')
+                        .replace('.build(null)', nativeLoader == 'fabric' ? '.build()' : '')
+                }
+                line = line.replace('Identifier.fromNamespaceAndPath(SellBoxMod.MODID, DATA_ID)', 'DATA_ID')
+                if (minecraft_version == '1.21.10') {
+                    if (line == 'import net.minecraft.server.permissions.Permissions;') return null
+                    line = line.replace('IdentifierArgument.', 'ResourceLocationArgument.')
+                               .replace('ctx.getSource().permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER)', 'ctx.getSource().hasPermission(2)')
+                               .replace('source.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER)', 'source.hasPermission(2)').replace('.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER)', '.hasPermissions(2)')
+                    line = line.replace('net.minecraft.util.Util.', 'net.minecraft.Util.')
+                               .replace('net.minecraft.server.permissions.PermissionSet perms', 'int perms')
+                               .replace('.permissions().hasPermission(net.minecraft.server.permissions.Permissions.COMMANDS_GAMEMASTER)', '.hasPermissions(2)')
+                               .replace('net.minecraft.server.permissions.LevelBasedPermissionSet.OWNER', '4')
+                               .replace('net.minecraft.server.permissions.LevelBasedPermissionSet.ALL', '0')
+                               .replace('extractContents(', 'renderWidget(')
+                }
+                if (minecraft_version != '1.21.11') line = line.replaceAll(/\bIdentifier\b/, 'ResourceLocation')
+                // Vanilla 1.21 items have their components immediately after bootstrap.
+                if (line.contains('holder.areComponentsBound()')) return null
+                line.replace('GuiGraphicsExtractor', 'GuiGraphics')
+                    .replace('Identifier.fromNamespaceAndPath(SellBoxMod.MODID, DATA_ID)', 'DATA_ID')
+                    .replace('api.menu.v1.', 'api.screenhandler.v1.')
+                    .replace('ExtendedMenuProvider', 'ExtendedScreenHandlerFactory')
+                    .replace('ExtendedMenuType', 'ExtendedScreenHandlerType')
+                    .replace('api.creativetab.v1.', 'api.itemgroup.v1.')
+                    .replace('FabricCreativeModeTab', 'FabricItemGroup')
+                    .replace('ContainerStorage', 'InventoryStorage')
+                    .replace('ClientboundPlayChannelEvents', 'S2CPlayChannelEvents')
+                    .replace('PayloadTypeRegistry.serverboundPlay()', 'PayloadTypeRegistry.playC2S()')
+                    .replace('PayloadTypeRegistry.clientboundPlay()', 'PayloadTypeRegistry.playS2C()')
+                    .replace('ScreenEvents.beforeExtract(', 'ScreenEvents.beforeRender(')
+                    .replace('.gui.screen()', '.screen').replace('.gui.setScreen(', '.setScreen(')
+                    .replace('extractRenderState(', 'render(').replace('extractWidgetRenderState(', 'renderWidget(')
+                    .replace('extractContents(', 'renderContents(').replace('extractLabels(', 'renderLabels(')
+                    .replace('extractTooltip(', 'renderTooltip(')
+                    .replace('.centeredText(', '.drawCenteredString(').replace('.horizontalLine(', '.hLine(')
+                    .replace('.itemDecorations(', '.renderItemDecorations(')
+                    .replaceAll(/\bg\.text\(/, 'g.drawString(').replace('graphics.text(', 'graphics.drawString(')
+                    .replaceAll(/\bg\.item\(/, 'g.renderItem(').replace('graphics.item(', 'graphics.renderItem(')
+                    .replace('void setFilter(', 'public void setFilter(')
+                    .replace('super(menu, inventory, title, width, height);', 'super(menu, inventory, title); imageWidth = width; imageHeight = height;')
+                    .replace('void extractBackground(GuiGraphics graphics, int mouseX, int mouseY, float partialTick)', 'void renderBg(GuiGraphics graphics, float partialTick, int mouseX, int mouseY)')
+            }
+        }
+        targetSet.java.srcDir legacy
+    }
+}

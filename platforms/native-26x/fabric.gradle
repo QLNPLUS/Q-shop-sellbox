@@ -1,0 +1,28 @@
+ext.nativeLoader = 'fabric'
+def remap = minecraft_version.startsWith('1.21.')
+dependencies {
+    if (remap) mappings loom.officialMojangMappings()
+    minecraft 'com.mojang:minecraft:' + project.minecraft_version
+    add(remap ? 'modImplementation' : 'implementation', 'net.fabricmc:fabric-loader:' + project.loader_version)
+    add(remap ? 'modImplementation' : 'implementation', 'net.fabricmc.fabric-api:fabric-api:' + project.fabric_api_version)
+}
+loom {
+    // Jade 1.21.8 exposes Minecraft client layout types in its common API.
+    if (minecraft_version != '1.21.8') splitEnvironmentSourceSets()
+    accessWidenerPath = file("src/main/resources/qshop_sellbox.classtweaker")
+    mods {
+        qshop_sellbox {
+            sourceSet sourceSets.main
+            if (minecraft_version != '1.21.8') sourceSet sourceSets.client
+        }
+    }
+    runs {
+        client { runDir 'run/client' }
+        server { runDir 'run/server' }
+    }
+}
+apply from: '../native-26x/base.gradle'
+tasks.named('processResources') {
+    inputs.property 'version', version
+    filesMatching('fabric.mod.json') { expand(version: project.version) }
+}
