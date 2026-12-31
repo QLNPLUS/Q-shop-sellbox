@@ -1,5 +1,7 @@
 # SellBox market source controller
 
+> For current builds and CI, see [the checkout-root build controller](BUILD.md). The native commands below remain available as fallback.
+
 This is a deliberately narrow Stonecutter 0.10.2 migration of **MarketFence**
 and **NbtStrings**, not a replacement of SellBox's existing native build
 matrix or an alteration of settlement/accounting behavior.
