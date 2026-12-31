@@ -1,0 +1,1184 @@
+{
+  "repo": "QLNPLUS/Q-shop-sellbox",
+  "role": "sellbox",
+  "branch": "ops/cf-auto-release",
+  "tag": "v2.2.1",
+  "version": "2.2.1",
+  "sourceCommit": "98fbb3457c2f7a021608f6c5b5a2ce804909e1cb",
+  "projectId": 1664977,
+  "assets": [
+    {
+      "jar": "qshop-sellbox-fabric-1.20.1-2.2.1.jar",
+      "sha256": "5f982209679efbfd80c31e35280c94cf9cf312747e929274fec1d9f06a746816",
+      "bytes": 210253,
+      "embeddedModId": "qshop_sellbox",
+      "embeddedVersion": "2.2.1",
+      "loader": "fabric",
+      "mcVersion": "1.20.1",
+      "embeddedDependencyMetadata": {
+        "depends": {
+          "minecraft": "1.20.1",
+          "java": ">=17",
+          "fabricloader": ">=0.16.14",
+          "fabric-api": ">=0.92.12",
+          "qshop": ">=2.3.0 <3.0.0"
+        },
+        "suggests": {
+          "jade": ">=11.13.3",
+          "kubejs": ">=2001.6.5-build.14"
+        }
+      },
+      "sourceCommit": "98fbb3457c2f7a021608f6c5b5a2ce804909e1cb",
+      "curseForgeProjectId": 1664977,
+      "relations": [
+        {
+          "slug": "bubble-anyway",
+          "projectID": 1687035,
+          "type": "optionalDependency"
+        },
+        {
+          "slug": "fabric-api",
+          "projectID": 306612,
+          "type": "requiredDependency"
+        },
+        {
+          "slug": "jade",
+          "projectID": 324717,
+          "type": "optionalDependency"
+        },
+        {
+          "slug": "kubejs-fabric",
+          "projectID": 395864,
+          "type": "optionalDependency"
+        },
+        {
+          "slug": "q-shop",
+          "projectID": 1654563,
+          "type": "requiredDependency"
+        }
+      ],
+      "gameTagNames": [
+        "1.20.1",
+        "Fabric",
+        "Client",
+        "Server"
+      ],
+      "changelog": "QShop SellBox: optional Bubble Anyway transaction messages on supported versions. Market guards and NBT handling share a single tested implementation. Stable 2.2.1; Minecraft 1.20.1 / fabric."
+    },
+    {
+      "jar": "qshop-sellbox-fabric-1.21.1-2.2.1.jar",
+      "sha256": "dc657775a6bd8e722a1b1658ef9aa04daa1e418847d1226d9e76706e34c63aab",
+      "bytes": 193063,
+      "embeddedModId": "qshop_sellbox",
+      "embeddedVersion": "2.2.1",
+      "loader": "fabric",
+      "mcVersion": "1.21.1",
+      "embeddedDependencyMetadata": {
+        "depends": {
+          "minecraft": "1.21.1",
+          "java": ">=21",
+          "fabricloader": ">=0.20.1",
+          "fabric-api": ">=0.116.18+1.21.1",
+          "qshop": ">=2.3.0 <3.0.0"
+        },
+        "suggests": {
+          "jade": ">=15.10.5"
+        }
+      },
+      "sourceCommit": "98fbb3457c2f7a021608f6c5b5a2ce804909e1cb",
+      "curseForgeProjectId": 1664977,
+      "relations": [
+        {
+          "slug": "bubble-anyway",
+          "projectID": 1687035,
+          "type": "optionalDependency"
+        },
+        {
+          "slug": "fabric-api",
+          "projectID": 306612,
+          "type": "requiredDependency"
+        },
+        {
+          "slug": "jade",
+          "projectID": 324717,
+          "type": "optionalDependency"
+        },
+        {
+          "slug": "q-shop",
+          "projectID": 1654563,
+          "type": "requiredDependency"
+        }
+      ],
+      "gameTagNames": [
+        "1.21.1",
+        "Fabric",
+        "Client",
+        "Server"
+      ],
+      "changelog": "QShop SellBox: optional Bubble Anyway transaction messages on supported versions. Market guards and NBT handling share a single tested implementation. Stable 2.2.1; Minecraft 1.21.1 / fabric."
+    },
+    {
+      "jar": "qshop-sellbox-fabric-1.21.10-2.2.1.jar",
+      "sha256": "855f5c1ab9b591a1c07ce7970d85f7f16fb3138819c19b0c3b3099aa218c7b17",
+      "bytes": 201648,
+      "embeddedModId": "qshop_sellbox",
+      "embeddedVersion": "2.2.1",
+      "loader": "fabric",
+      "mcVersion": "1.21.10",
+      "embeddedDependencyMetadata": {
+        "depends": {
+          "minecraft": "1.21.10",
+          "java": ">=21",
+          "fabricloader": ">=0.20.1",
+          "fabric-api": ">=0.138.4+1.21.10",
+          "qshop": ">=2.3.3-dev.1 <3.0.0"
+        },
+        "suggests": {
+          "jade": "*"
+        }
+      },
+      "sourceCommit": "98fbb3457c2f7a021608f6c5b5a2ce804909e1cb",
+      "curseForgeProjectId": 1664977,
+      "relations": [
+        {
+          "slug": "fabric-api",
+          "projectID": 306612,
+          "type": "requiredDependency"
+        },
+        {
+          "slug": "jade",
+          "projectID": 324717,
+          "type": "optionalDependency"
+        },
+        {
+          "slug": "q-shop",
+          "projectID": 1654563,
+          "type": "requiredDependency"
+        }
+      ],
+      "gameTagNames": [
+        "1.21.10",
+        "Fabric",
+        "Client",
+        "Server"
+      ],
+      "changelog": "QShop SellBox: optional Bubble Anyway transaction messages on supported versions. Market guards and NBT handling share a single tested implementation. Stable 2.2.1; Minecraft 1.21.10 / fabric."
+    },
+    {
+      "jar": "qshop-sellbox-fabric-1.21.11-2.2.1.jar",
+      "sha256": "d0300e0a53c77b6b4b8445f08ac0079dca63223cc14f717494a890a1a612577d",
+      "bytes": 201800,
+      "embeddedModId": "qshop_sellbox",
+      "embeddedVersion": "2.2.1",
+      "loader": "fabric",
+      "mcVersion": "1.21.11",
+      "embeddedDependencyMetadata": {
+        "depends": {
+          "minecraft": "1.21.11",
+          "java": ">=21",
+          "fabricloader": ">=0.20.1",
+          "fabric-api": ">=0.141.7+1.21.11",
+          "qshop": ">=2.3.3-dev.1 <3.0.0"
+        },
+        "suggests": {
+          "jade": "*"
+        }
+      },
+      "sourceCommit": "98fbb3457c2f7a021608f6c5b5a2ce804909e1cb",
+      "curseForgeProjectId": 1664977,
+      "relations": [
+        {
+          "slug": "fabric-api",
+          "projectID": 306612,
+          "type": "requiredDependency"
+        },
+        {
+          "slug": "jade",
+          "projectID": 324717,
+          "type": "optionalDependency"
+        },
+        {
+          "slug": "q-shop",
+          "projectID": 1654563,
+          "type": "requiredDependency"
+        }
+      ],
+      "gameTagNames": [
+        "1.21.11",
+        "Fabric",
+        "Client",
+        "Server"
+      ],
+      "changelog": "QShop SellBox: optional Bubble Anyway transaction messages on supported versions. Market guards and NBT handling share a single tested implementation. Stable 2.2.1; Minecraft 1.21.11 / fabric."
+    },
+    {
+      "jar": "qshop-sellbox-fabric-1.21.4-2.2.1.jar",
+      "sha256": "4902f296249f28f20381e23406f00ee1fcfd3823b6bc5284c0628d65e25343e0",
+      "bytes": 193959,
+      "embeddedModId": "qshop_sellbox",
+      "embeddedVersion": "2.2.1",
+      "loader": "fabric",
+      "mcVersion": "1.21.4",
+      "embeddedDependencyMetadata": {
+        "depends": {
+          "minecraft": "1.21.4",
+          "java": ">=21",
+          "fabricloader": ">=0.20.1",
+          "fabric-api": ">=0.119.4+1.21.4",
+          "qshop": ">=2.3.3-dev.1 <3.0.0"
+        },
+        "suggests": {
+          "jade": "*"
+        }
+      },
+      "sourceCommit": "98fbb3457c2f7a021608f6c5b5a2ce804909e1cb",
+      "curseForgeProjectId": 1664977,
+      "relations": [
+        {
+          "slug": "fabric-api",
+          "projectID": 306612,
+          "type": "requiredDependency"
+        },
+        {
+          "slug": "jade",
+          "projectID": 324717,
+          "type": "optionalDependency"
+        },
+        {
+          "slug": "q-shop",
+          "projectID": 1654563,
+          "type": "requiredDependency"
+        }
+      ],
+      "gameTagNames": [
+        "1.21.4",
+        "Fabric",
+        "Client",
+        "Server"
+      ],
+      "changelog": "QShop SellBox: optional Bubble Anyway transaction messages on supported versions. Market guards and NBT handling share a single tested implementation. Stable 2.2.1; Minecraft 1.21.4 / fabric."
+    },
+    {
+      "jar": "qshop-sellbox-fabric-1.21.5-2.2.1.jar",
+      "sha256": "57689f9b06944747d39c5dea30562f994ca3b6f38526ed2b9aa101c65bf6056f",
+      "bytes": 194355,
+      "embeddedModId": "qshop_sellbox",
+      "embeddedVersion": "2.2.1",
+      "loader": "fabric",
+      "mcVersion": "1.21.5",
+      "embeddedDependencyMetadata": {
+        "depends": {
+          "minecraft": "1.21.5",
+          "java": ">=21",
+          "fabricloader": ">=0.20.1",
+          "fabric-api": ">=0.128.2+1.21.5",
+          "qshop": ">=2.3.3-dev.1 <3.0.0"
+        },
+        "suggests": {
+          "jade": "*"
+        }
+      },
+      "sourceCommit": "98fbb3457c2f7a021608f6c5b5a2ce804909e1cb",
+      "curseForgeProjectId": 1664977,
+      "relations": [
+        {
+          "slug": "fabric-api",
+          "projectID": 306612,
+          "type": "requiredDependency"
+        },
+        {
+          "slug": "jade",
+          "projectID": 324717,
+          "type": "optionalDependency"
+        },
+        {
+          "slug": "q-shop",
+          "projectID": 1654563,
+          "type": "requiredDependency"
+        }
+      ],
+      "gameTagNames": [
+        "1.21.5",
+        "Fabric",
+        "Client",
+        "Server"
+      ],
+      "changelog": "QShop SellBox: optional Bubble Anyway transaction messages on supported versions. Market guards and NBT handling share a single tested implementation. Stable 2.2.1; Minecraft 1.21.5 / fabric."
+    },
+    {
+      "jar": "qshop-sellbox-fabric-1.21.8-2.2.1.jar",
+      "sha256": "b2f859634a15e4584ddc8e0f9200d514be73ada4b2fa5a411dff5c5140e6fbe9",
+      "bytes": 192973,
+      "embeddedModId": "qshop_sellbox",
+      "embeddedVersion": "2.2.1",
+      "loader": "fabric",
+      "mcVersion": "1.21.8",
+      "embeddedDependencyMetadata": {
+        "depends": {
+          "minecraft": "1.21.8",
+          "java": ">=21",
+          "fabricloader": ">=0.20.1",
+          "fabric-api": ">=0.136.1+1.21.8",
+          "qshop": ">=2.3.3-dev.1 <3.0.0"
+        },
+        "suggests": {
+          "jade": "*"
+        }
+      },
+      "sourceCommit": "98fbb3457c2f7a021608f6c5b5a2ce804909e1cb",
+      "curseForgeProjectId": 1664977,
+      "relations": [
+        {
+          "slug": "fabric-api",
+          "projectID": 306612,
+          "type": "requiredDependency"
+        },
+        {
+          "slug": "jade",
+          "projectID": 324717,
+          "type": "optionalDependency"
+        },
+        {
+          "slug": "q-shop",
+          "projectID": 1654563,
+          "type": "requiredDependency"
+        }
+      ],
+      "gameTagNames": [
+        "1.21.8",
+        "Fabric",
+        "Client",
+        "Server"
+      ],
+      "changelog": "QShop SellBox: optional Bubble Anyway transaction messages on supported versions. Market guards and NBT handling share a single tested implementation. Stable 2.2.1; Minecraft 1.21.8 / fabric."
+    },
+    {
+      "jar": "qshop-sellbox-fabric-26.1.2-2.2.1.jar",
+      "sha256": "c3fd963a96a2cf239d05109db27a55d07ec02214b072014c630cd347a2ad30e4",
+      "bytes": 199238,
+      "embeddedModId": "qshop_sellbox",
+      "embeddedVersion": "2.2.1",
+      "loader": "fabric",
+      "mcVersion": "26.1.2",
+      "embeddedDependencyMetadata": {
+        "depends": {
+          "minecraft": "26.1.2",
+          "java": ">=25",
+          "fabricloader": ">=0.20.1",
+          "fabric-api": ">=0.155.3+26.1.2",
+          "qshop": ">=2.3.0 <3.0.0"
+        },
+        "suggests": {
+          "jade": ">=26.1.2"
+        }
+      },
+      "sourceCommit": "98fbb3457c2f7a021608f6c5b5a2ce804909e1cb",
+      "curseForgeProjectId": 1664977,
+      "relations": [
+        {
+          "slug": "fabric-api",
+          "projectID": 306612,
+          "type": "requiredDependency"
+        },
+        {
+          "slug": "jade",
+          "projectID": 324717,
+          "type": "optionalDependency"
+        },
+        {
+          "slug": "q-shop",
+          "projectID": 1654563,
+          "type": "requiredDependency"
+        }
+      ],
+      "gameTagNames": [
+        "26.1.2",
+        "Fabric",
+        "Client",
+        "Server"
+      ],
+      "changelog": "QShop SellBox: optional Bubble Anyway transaction messages on supported versions. Market guards and NBT handling share a single tested implementation. Stable 2.2.1; Minecraft 26.1.2 / fabric."
+    },
+    {
+      "jar": "qshop-sellbox-fabric-26.2-2.2.1.jar",
+      "sha256": "13076537cf5526f6c3740f15e9dc59ac383dcd4e2d67972a6ced5f22b4206573",
+      "bytes": 201684,
+      "embeddedModId": "qshop_sellbox",
+      "embeddedVersion": "2.2.1",
+      "loader": "fabric",
+      "mcVersion": "26.2",
+      "embeddedDependencyMetadata": {
+        "depends": {
+          "minecraft": "26.2",
+          "java": ">=25",
+          "fabricloader": ">=0.20.1",
+          "fabric-api": ">=0.161.2+26.2",
+          "qshop": ">=2.3.3-beta.1 <3.0.0"
+        },
+        "suggests": {
+          "jade": ">=26.2.0"
+        }
+      },
+      "sourceCommit": "98fbb3457c2f7a021608f6c5b5a2ce804909e1cb",
+      "curseForgeProjectId": 1664977,
+      "relations": [
+        {
+          "slug": "fabric-api",
+          "projectID": 306612,
+          "type": "requiredDependency"
+        },
+        {
+          "slug": "jade",
+          "projectID": 324717,
+          "type": "optionalDependency"
+        },
+        {
+          "slug": "q-shop",
+          "projectID": 1654563,
+          "type": "requiredDependency"
+        }
+      ],
+      "gameTagNames": [
+        "26.2",
+        "Fabric",
+        "Client",
+        "Server"
+      ],
+      "changelog": "QShop SellBox: optional Bubble Anyway transaction messages on supported versions. Market guards and NBT handling share a single tested implementation. Stable 2.2.1; Minecraft 26.2 / fabric."
+    },
+    {
+      "jar": "qshop-sellbox-fabric-26.3-2.2.1.jar",
+      "sha256": "4885d56120db13e27d6422c25f3ac1fe2a260b49c944451f93765b6ddd25c7d9",
+      "bytes": 201427,
+      "embeddedModId": "qshop_sellbox",
+      "embeddedVersion": "2.2.1",
+      "loader": "fabric",
+      "mcVersion": "26.3",
+      "embeddedDependencyMetadata": {
+        "depends": {
+          "minecraft": "26.3",
+          "java": ">=25",
+          "fabricloader": ">=0.20.1",
+          "fabric-api": ">=0.169.4+26.3",
+          "qshop": ">=2.3.3-beta.1 <3.0.0"
+        },
+        "suggests": {
+          "jade": ">=26.3.0"
+        }
+      },
+      "sourceCommit": "98fbb3457c2f7a021608f6c5b5a2ce804909e1cb",
+      "curseForgeProjectId": 1664977,
+      "relations": [
+        {
+          "slug": "fabric-api",
+          "projectID": 306612,
+          "type": "requiredDependency"
+        },
+        {
+          "slug": "jade",
+          "projectID": 324717,
+          "type": "optionalDependency"
+        },
+        {
+          "slug": "q-shop",
+          "projectID": 1654563,
+          "type": "requiredDependency"
+        }
+      ],
+      "gameTagNames": [
+        "26.3",
+        "Fabric",
+        "Client",
+        "Server"
+      ],
+      "changelog": "QShop SellBox: optional Bubble Anyway transaction messages on supported versions. Market guards and NBT handling share a single tested implementation. Stable 2.2.1; Minecraft 26.3 / fabric."
+    },
+    {
+      "jar": "qshop-sellbox-fabric-26.4-2.2.1.jar",
+      "sha256": "e200d0c7f03218d8850d105c429e6ccce36de2b8b67c53aa409850e700cc787c",
+      "bytes": 201656,
+      "embeddedModId": "qshop_sellbox",
+      "embeddedVersion": "2.2.1",
+      "loader": "fabric",
+      "mcVersion": "26.4",
+      "embeddedDependencyMetadata": {
+        "depends": {
+          "minecraft": "26.4",
+          "java": ">=25",
+          "fabricloader": ">=0.20.1",
+          "fabric-api": ">=0.169.4+26.4",
+          "qshop": ">=2.3.3-beta.1 <3.0.0"
+        },
+        "suggests": {
+          "jade": ">=26.4.0"
+        }
+      },
+      "sourceCommit": "98fbb3457c2f7a021608f6c5b5a2ce804909e1cb",
+      "curseForgeProjectId": 1664977,
+      "relations": [
+        {
+          "slug": "fabric-api",
+          "projectID": 306612,
+          "type": "requiredDependency"
+        },
+        {
+          "slug": "jade",
+          "projectID": 324717,
+          "type": "optionalDependency"
+        },
+        {
+          "slug": "q-shop",
+          "projectID": 1654563,
+          "type": "requiredDependency"
+        }
+      ],
+      "gameTagNames": [
+        "26.4",
+        "Fabric",
+        "Client",
+        "Server"
+      ],
+      "changelog": "QShop SellBox: optional Bubble Anyway transaction messages on supported versions. Market guards and NBT handling share a single tested implementation. Stable 2.2.1; Minecraft 26.4 / fabric."
+    },
+    {
+      "jar": "qshop-sellbox-fabric-26.4.1-2.2.1.jar",
+      "sha256": "9ea831ce503b3fa3f1bcf61ec8b25d9856b285d7b48e0568a5c2b17b47ae71b9",
+      "bytes": 201665,
+      "embeddedModId": "qshop_sellbox",
+      "embeddedVersion": "2.2.1",
+      "loader": "fabric",
+      "mcVersion": "26.4.1",
+      "embeddedDependencyMetadata": {
+        "depends": {
+          "minecraft": "26.4.1",
+          "java": ">=25",
+          "fabricloader": ">=0.20.1",
+          "fabric-api": ">=0.170.1+26.4.1",
+          "qshop": ">=2.3.3-dev.1 <3.0.0"
+        },
+        "suggests": {
+          "jade": ">=26.4.0"
+        }
+      },
+      "sourceCommit": "98fbb3457c2f7a021608f6c5b5a2ce804909e1cb",
+      "curseForgeProjectId": 1664977,
+      "relations": [
+        {
+          "slug": "fabric-api",
+          "projectID": 306612,
+          "type": "requiredDependency"
+        },
+        {
+          "slug": "jade",
+          "projectID": 324717,
+          "type": "optionalDependency"
+        },
+        {
+          "slug": "q-shop",
+          "projectID": 1654563,
+          "type": "requiredDependency"
+        }
+      ],
+      "gameTagNames": [
+        "26.4.1",
+        "Fabric",
+        "Client",
+        "Server"
+      ],
+      "changelog": "QShop SellBox: optional Bubble Anyway transaction messages on supported versions. Market guards and NBT handling share a single tested implementation. Stable 2.2.1; Minecraft 26.4.1 / fabric."
+    },
+    {
+      "jar": "qshop-sellbox-forge-1.20.1-2.2.1.jar",
+      "sha256": "7a1914c3badb5a0928fc5fc924e67a9d92b653e8474b6812d8bea629cb17883e",
+      "bytes": 277892,
+      "embeddedModId": "qshop_sellbox",
+      "embeddedVersion": "2.2.1",
+      "loader": "forge",
+      "mcVersion": "1.20.1",
+      "embeddedDependencyMetadata": [
+        {
+          "modId": "forge",
+          "mandatory": true,
+          "versionRange": "[47.0,48)",
+          "ordering": "NONE",
+          "side": "BOTH"
+        },
+        {
+          "modId": "minecraft",
+          "mandatory": true,
+          "versionRange": "[1.20.1,1.21)",
+          "ordering": "NONE",
+          "side": "BOTH"
+        },
+        {
+          "modId": "qshop",
+          "mandatory": true,
+          "versionRange": "[2.0.0,3.0)",
+          "ordering": "AFTER",
+          "side": "BOTH"
+        }
+      ],
+      "sourceCommit": "98fbb3457c2f7a021608f6c5b5a2ce804909e1cb",
+      "curseForgeProjectId": 1664977,
+      "relations": [
+        {
+          "slug": "bubble-anyway",
+          "projectID": 1687035,
+          "type": "optionalDependency"
+        },
+        {
+          "slug": "q-shop",
+          "projectID": 1654563,
+          "type": "requiredDependency"
+        }
+      ],
+      "gameTagNames": [
+        "1.20.1",
+        "Forge",
+        "Client",
+        "Server"
+      ],
+      "changelog": "QShop SellBox: optional Bubble Anyway transaction messages on supported versions. Market guards and NBT handling share a single tested implementation. Stable 2.2.1; Minecraft 1.20.1 / forge."
+    },
+    {
+      "jar": "qshop_sellbox-neoforge-1.21.1-2.2.1.jar",
+      "sha256": "bb09b04a4984ba451939cceb07905998418a9917a8dcd17a73b3b36566d2af5e",
+      "bytes": 276687,
+      "embeddedModId": "qshop_sellbox",
+      "embeddedVersion": "2.2.1",
+      "loader": "neoforge",
+      "mcVersion": "1.21.1",
+      "embeddedDependencyMetadata": [
+        {
+          "modId": "neoforge",
+          "type": "required",
+          "versionRange": "[21.1.248,)",
+          "ordering": "NONE",
+          "side": "BOTH"
+        },
+        {
+          "modId": "minecraft",
+          "type": "required",
+          "versionRange": "[1.21.1]",
+          "ordering": "NONE",
+          "side": "BOTH"
+        },
+        {
+          "modId": "qshop",
+          "type": "required",
+          "versionRange": "[2.0.0,3.0)",
+          "ordering": "AFTER",
+          "side": "BOTH"
+        }
+      ],
+      "sourceCommit": "98fbb3457c2f7a021608f6c5b5a2ce804909e1cb",
+      "curseForgeProjectId": 1664977,
+      "relations": [
+        {
+          "slug": "bubble-anyway",
+          "projectID": 1687035,
+          "type": "optionalDependency"
+        },
+        {
+          "slug": "q-shop",
+          "projectID": 1654563,
+          "type": "requiredDependency"
+        }
+      ],
+      "gameTagNames": [
+        "1.21.1",
+        "NeoForge",
+        "Client",
+        "Server"
+      ],
+      "changelog": "QShop SellBox: optional Bubble Anyway transaction messages on supported versions. Market guards and NBT handling share a single tested implementation. Stable 2.2.1; Minecraft 1.21.1 / neoforge."
+    },
+    {
+      "jar": "qshop-sellbox-neoforge-1.21.10-2.2.1.jar",
+      "sha256": "dc34f621a8d62ce52e70794b50deec34141aa093c2d75a55bef075bda771844e",
+      "bytes": 198831,
+      "embeddedModId": "qshop_sellbox",
+      "embeddedVersion": "2.2.1",
+      "loader": "neoforge",
+      "mcVersion": "1.21.10",
+      "embeddedDependencyMetadata": [
+        {
+          "modId": "neoforge",
+          "type": "required",
+          "versionRange": "[21.10.64,21.11)",
+          "ordering": "NONE",
+          "side": "BOTH"
+        },
+        {
+          "modId": "minecraft",
+          "type": "required",
+          "versionRange": "[1.21.10]",
+          "ordering": "NONE",
+          "side": "BOTH"
+        },
+        {
+          "modId": "qshop",
+          "type": "required",
+          "versionRange": "[2.3.3-dev.1,3.0)",
+          "ordering": "AFTER",
+          "side": "BOTH"
+        }
+      ],
+      "sourceCommit": "98fbb3457c2f7a021608f6c5b5a2ce804909e1cb",
+      "curseForgeProjectId": 1664977,
+      "relations": [
+        {
+          "slug": "q-shop",
+          "projectID": 1654563,
+          "type": "requiredDependency"
+        }
+      ],
+      "gameTagNames": [
+        "1.21.10",
+        "NeoForge",
+        "Client",
+        "Server"
+      ],
+      "changelog": "QShop SellBox: optional Bubble Anyway transaction messages on supported versions. Market guards and NBT handling share a single tested implementation. Stable 2.2.1; Minecraft 1.21.10 / neoforge."
+    },
+    {
+      "jar": "qshop-sellbox-neoforge-1.21.11-2.2.1.jar",
+      "sha256": "bbf89b790d9672bdad65fc20eb601da0d1e7fe6515144d283b07fb9128add741",
+      "bytes": 199019,
+      "embeddedModId": "qshop_sellbox",
+      "embeddedVersion": "2.2.1",
+      "loader": "neoforge",
+      "mcVersion": "1.21.11",
+      "embeddedDependencyMetadata": [
+        {
+          "modId": "neoforge",
+          "type": "required",
+          "versionRange": "[21.11.48,21.12)",
+          "ordering": "NONE",
+          "side": "BOTH"
+        },
+        {
+          "modId": "minecraft",
+          "type": "required",
+          "versionRange": "[1.21.11]",
+          "ordering": "NONE",
+          "side": "BOTH"
+        },
+        {
+          "modId": "qshop",
+          "type": "required",
+          "versionRange": "[2.3.3-dev.1,3.0)",
+          "ordering": "AFTER",
+          "side": "BOTH"
+        }
+      ],
+      "sourceCommit": "98fbb3457c2f7a021608f6c5b5a2ce804909e1cb",
+      "curseForgeProjectId": 1664977,
+      "relations": [
+        {
+          "slug": "q-shop",
+          "projectID": 1654563,
+          "type": "requiredDependency"
+        }
+      ],
+      "gameTagNames": [
+        "1.21.11",
+        "NeoForge",
+        "Client",
+        "Server"
+      ],
+      "changelog": "QShop SellBox: optional Bubble Anyway transaction messages on supported versions. Market guards and NBT handling share a single tested implementation. Stable 2.2.1; Minecraft 1.21.11 / neoforge."
+    },
+    {
+      "jar": "qshop-sellbox-neoforge-1.21.4-2.2.1.jar",
+      "sha256": "e0b63607e9fce85ee13a2fdc0f0b19a3d78bada5456c3662276c9cebaf9f0bfc",
+      "bytes": 193141,
+      "embeddedModId": "qshop_sellbox",
+      "embeddedVersion": "2.2.1",
+      "loader": "neoforge",
+      "mcVersion": "1.21.4",
+      "embeddedDependencyMetadata": [
+        {
+          "modId": "neoforge",
+          "type": "required",
+          "versionRange": "[21.4.161,21.5)",
+          "ordering": "NONE",
+          "side": "BOTH"
+        },
+        {
+          "modId": "minecraft",
+          "type": "required",
+          "versionRange": "[1.21.4]",
+          "ordering": "NONE",
+          "side": "BOTH"
+        },
+        {
+          "modId": "qshop",
+          "type": "required",
+          "versionRange": "[2.3.3-dev.1,3.0)",
+          "ordering": "AFTER",
+          "side": "BOTH"
+        }
+      ],
+      "sourceCommit": "98fbb3457c2f7a021608f6c5b5a2ce804909e1cb",
+      "curseForgeProjectId": 1664977,
+      "relations": [
+        {
+          "slug": "q-shop",
+          "projectID": 1654563,
+          "type": "requiredDependency"
+        }
+      ],
+      "gameTagNames": [
+        "1.21.4",
+        "NeoForge",
+        "Client",
+        "Server"
+      ],
+      "changelog": "QShop SellBox: optional Bubble Anyway transaction messages on supported versions. Market guards and NBT handling share a single tested implementation. Stable 2.2.1; Minecraft 1.21.4 / neoforge."
+    },
+    {
+      "jar": "qshop-sellbox-neoforge-1.21.5-2.2.1.jar",
+      "sha256": "a2afc8ab4a6816d638c5437d45bbf3a12dfde3e0dd1a03b1b0bacf9aa35d28e9",
+      "bytes": 193421,
+      "embeddedModId": "qshop_sellbox",
+      "embeddedVersion": "2.2.1",
+      "loader": "neoforge",
+      "mcVersion": "1.21.5",
+      "embeddedDependencyMetadata": [
+        {
+          "modId": "neoforge",
+          "type": "required",
+          "versionRange": "[21.5.101,21.6)",
+          "ordering": "NONE",
+          "side": "BOTH"
+        },
+        {
+          "modId": "minecraft",
+          "type": "required",
+          "versionRange": "[1.21.5]",
+          "ordering": "NONE",
+          "side": "BOTH"
+        },
+        {
+          "modId": "qshop",
+          "type": "required",
+          "versionRange": "[2.3.3-dev.1,3.0)",
+          "ordering": "AFTER",
+          "side": "BOTH"
+        }
+      ],
+      "sourceCommit": "98fbb3457c2f7a021608f6c5b5a2ce804909e1cb",
+      "curseForgeProjectId": 1664977,
+      "relations": [
+        {
+          "slug": "q-shop",
+          "projectID": 1654563,
+          "type": "requiredDependency"
+        }
+      ],
+      "gameTagNames": [
+        "1.21.5",
+        "NeoForge",
+        "Client",
+        "Server"
+      ],
+      "changelog": "QShop SellBox: optional Bubble Anyway transaction messages on supported versions. Market guards and NBT handling share a single tested implementation. Stable 2.2.1; Minecraft 1.21.5 / neoforge."
+    },
+    {
+      "jar": "qshop-sellbox-neoforge-1.21.8-2.2.1.jar",
+      "sha256": "1b74d962f627f56e5b3796284b5a85444612368e3246c3f236f48d36fdd0d6e1",
+      "bytes": 193543,
+      "embeddedModId": "qshop_sellbox",
+      "embeddedVersion": "2.2.1",
+      "loader": "neoforge",
+      "mcVersion": "1.21.8",
+      "embeddedDependencyMetadata": [
+        {
+          "modId": "neoforge",
+          "type": "required",
+          "versionRange": "[21.8.57,21.9)",
+          "ordering": "NONE",
+          "side": "BOTH"
+        },
+        {
+          "modId": "minecraft",
+          "type": "required",
+          "versionRange": "[1.21.8]",
+          "ordering": "NONE",
+          "side": "BOTH"
+        },
+        {
+          "modId": "qshop",
+          "type": "required",
+          "versionRange": "[2.3.3-dev.1,3.0)",
+          "ordering": "AFTER",
+          "side": "BOTH"
+        }
+      ],
+      "sourceCommit": "98fbb3457c2f7a021608f6c5b5a2ce804909e1cb",
+      "curseForgeProjectId": 1664977,
+      "relations": [
+        {
+          "slug": "q-shop",
+          "projectID": 1654563,
+          "type": "requiredDependency"
+        }
+      ],
+      "gameTagNames": [
+        "1.21.8",
+        "NeoForge",
+        "Client",
+        "Server"
+      ],
+      "changelog": "QShop SellBox: optional Bubble Anyway transaction messages on supported versions. Market guards and NBT handling share a single tested implementation. Stable 2.2.1; Minecraft 1.21.8 / neoforge."
+    },
+    {
+      "jar": "qshop_sellbox-neoforge-26.1.2-2.2.1.jar",
+      "sha256": "75dabdf3fd8daf6150a937e9f3b2388dbf6320f3744ec649cacb6e07266cd018",
+      "bytes": 209195,
+      "embeddedModId": "qshop_sellbox",
+      "embeddedVersion": "2.2.1",
+      "loader": "neoforge",
+      "mcVersion": "26.1.2",
+      "embeddedDependencyMetadata": [
+        {
+          "modId": "neoforge",
+          "type": "required",
+          "versionRange": "[26.1.2.107,)",
+          "ordering": "NONE",
+          "side": "BOTH"
+        },
+        {
+          "modId": "minecraft",
+          "type": "required",
+          "versionRange": "[26.1.2]",
+          "ordering": "NONE",
+          "side": "BOTH"
+        },
+        {
+          "modId": "qshop",
+          "type": "required",
+          "versionRange": "[2.3.0,3.0)",
+          "ordering": "AFTER",
+          "side": "BOTH"
+        }
+      ],
+      "sourceCommit": "98fbb3457c2f7a021608f6c5b5a2ce804909e1cb",
+      "curseForgeProjectId": 1664977,
+      "relations": [
+        {
+          "slug": "bubble-anyway",
+          "projectID": 1687035,
+          "type": "optionalDependency"
+        },
+        {
+          "slug": "q-shop",
+          "projectID": 1654563,
+          "type": "requiredDependency"
+        }
+      ],
+      "gameTagNames": [
+        "26.1.2",
+        "NeoForge",
+        "Client",
+        "Server"
+      ],
+      "changelog": "QShop SellBox: optional Bubble Anyway transaction messages on supported versions. Market guards and NBT handling share a single tested implementation. Stable 2.2.1; Minecraft 26.1.2 / neoforge."
+    },
+    {
+      "jar": "qshop-sellbox-neoforge-26.2-2.2.1.jar",
+      "sha256": "e32a229cf7de95cae6c8ee80cb0f5449cf9849498b2948f1136ba80b9dd92b90",
+      "bytes": 199254,
+      "embeddedModId": "qshop_sellbox",
+      "embeddedVersion": "2.2.1",
+      "loader": "neoforge",
+      "mcVersion": "26.2",
+      "embeddedDependencyMetadata": [
+        {
+          "modId": "neoforge",
+          "type": "required",
+          "versionRange": "[26.2.0.95,26.3)",
+          "ordering": "NONE",
+          "side": "BOTH"
+        },
+        {
+          "modId": "minecraft",
+          "type": "required",
+          "versionRange": "[26.2]",
+          "ordering": "NONE",
+          "side": "BOTH"
+        },
+        {
+          "modId": "qshop",
+          "type": "required",
+          "versionRange": "[2.3.3-beta.1,3.0)",
+          "ordering": "AFTER",
+          "side": "BOTH"
+        }
+      ],
+      "sourceCommit": "98fbb3457c2f7a021608f6c5b5a2ce804909e1cb",
+      "curseForgeProjectId": 1664977,
+      "relations": [
+        {
+          "slug": "q-shop",
+          "projectID": 1654563,
+          "type": "requiredDependency"
+        }
+      ],
+      "gameTagNames": [
+        "26.2",
+        "NeoForge",
+        "Client",
+        "Server"
+      ],
+      "changelog": "QShop SellBox: optional Bubble Anyway transaction messages on supported versions. Market guards and NBT handling share a single tested implementation. Stable 2.2.1; Minecraft 26.2 / neoforge."
+    },
+    {
+      "jar": "qshop-sellbox-neoforge-26.3-2.2.1.jar",
+      "sha256": "59b11074735be14a8c844aca942b5811f0ad43a4c02b650a68c7887ad8249c91",
+      "bytes": 198995,
+      "embeddedModId": "qshop_sellbox",
+      "embeddedVersion": "2.2.1",
+      "loader": "neoforge",
+      "mcVersion": "26.3",
+      "embeddedDependencyMetadata": [
+        {
+          "modId": "neoforge",
+          "type": "required",
+          "versionRange": "[26.3.0.118,26.4)",
+          "ordering": "NONE",
+          "side": "BOTH"
+        },
+        {
+          "modId": "minecraft",
+          "type": "required",
+          "versionRange": "[26.3]",
+          "ordering": "NONE",
+          "side": "BOTH"
+        },
+        {
+          "modId": "qshop",
+          "type": "required",
+          "versionRange": "[2.3.3-beta.1,3.0)",
+          "ordering": "AFTER",
+          "side": "BOTH"
+        }
+      ],
+      "sourceCommit": "98fbb3457c2f7a021608f6c5b5a2ce804909e1cb",
+      "curseForgeProjectId": 1664977,
+      "relations": [
+        {
+          "slug": "q-shop",
+          "projectID": 1654563,
+          "type": "requiredDependency"
+        }
+      ],
+      "gameTagNames": [
+        "26.3",
+        "NeoForge",
+        "Client",
+        "Server"
+      ],
+      "changelog": "QShop SellBox: optional Bubble Anyway transaction messages on supported versions. Market guards and NBT handling share a single tested implementation. Stable 2.2.1; Minecraft 26.3 / neoforge."
+    },
+    {
+      "jar": "qshop-sellbox-neoforge-26.4-2.2.1.jar",
+      "sha256": "6a080293d6fb35f2ede51c6db56e4d5106fa5f3d410da22a1099e72ac0cbb73d",
+      "bytes": 199445,
+      "embeddedModId": "qshop_sellbox",
+      "embeddedVersion": "2.2.1",
+      "loader": "neoforge",
+      "mcVersion": "26.4",
+      "embeddedDependencyMetadata": [
+        {
+          "modId": "neoforge",
+          "type": "required",
+          "versionRange": "[26.4.0.31-beta,26.5)",
+          "ordering": "NONE",
+          "side": "BOTH"
+        },
+        {
+          "modId": "minecraft",
+          "type": "required",
+          "versionRange": "[26.4]",
+          "ordering": "NONE",
+          "side": "BOTH"
+        },
+        {
+          "modId": "qshop",
+          "type": "required",
+          "versionRange": "[2.3.3-beta.1,3.0)",
+          "ordering": "AFTER",
+          "side": "BOTH"
+        }
+      ],
+      "sourceCommit": "98fbb3457c2f7a021608f6c5b5a2ce804909e1cb",
+      "curseForgeProjectId": 1664977,
+      "relations": [
+        {
+          "slug": "q-shop",
+          "projectID": 1654563,
+          "type": "requiredDependency"
+        }
+      ],
+      "gameTagNames": [
+        "26.4",
+        "NeoForge",
+        "Client",
+        "Server"
+      ],
+      "changelog": "QShop SellBox: optional Bubble Anyway transaction messages on supported versions. Market guards and NBT handling share a single tested implementation. Stable 2.2.1; Minecraft 26.4 / neoforge."
+    },
+    {
+      "jar": "qshop-sellbox-neoforge-26.4.1-2.2.1.jar",
+      "sha256": "9daa6746df23777e213386ccac943b1e06983f78fbea47ab556052bee9fc22eb",
+      "bytes": 199446,
+      "embeddedModId": "qshop_sellbox",
+      "embeddedVersion": "2.2.1",
+      "loader": "neoforge",
+      "mcVersion": "26.4.1",
+      "embeddedDependencyMetadata": [
+        {
+          "modId": "neoforge",
+          "type": "required",
+          "versionRange": "[26.4.1.5-beta,26.5)",
+          "ordering": "NONE",
+          "side": "BOTH"
+        },
+        {
+          "modId": "minecraft",
+          "type": "required",
+          "versionRange": "[26.4.1]",
+          "ordering": "NONE",
+          "side": "BOTH"
+        },
+        {
+          "modId": "qshop",
+          "type": "required",
+          "versionRange": "[2.3.3-dev.1,3.0)",
+          "ordering": "AFTER",
+          "side": "BOTH"
+        }
+      ],
+      "sourceCommit": "98fbb3457c2f7a021608f6c5b5a2ce804909e1cb",
+      "curseForgeProjectId": 1664977,
+      "relations": [
+        {
+          "slug": "q-shop",
+          "projectID": 1654563,
+          "type": "requiredDependency"
+        }
+      ],
+      "gameTagNames": [
+        "26.4.1",
+        "NeoForge",
+        "Client",
+        "Server"
+      ],
+      "changelog": "QShop SellBox: optional Bubble Anyway transaction messages on supported versions. Market guards and NBT handling share a single tested implementation. Stable 2.2.1; Minecraft 26.4.1 / neoforge."
+    }
+  ],
+  "qa_index_sha256": "298ee3a42e8f491bfed936cf548edb1a46a1f558dd7417d6efc6507eb6477666",
+  "attemptMarker": "cf-sellbox-2.2.1-stable-attempt"
+}

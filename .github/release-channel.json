@@ -1,13 +1,34 @@
 {
   "schema": 1,
-  "state": "ready",
-  "verified_source": "400764c76e0de210b6b4bcc0ae121013834c47b8",
-  "tested_manifest_sha256": "6cdeb2a107443b8dd87911d7b0bb7e3a657b6c2ea9ff8e7755ace60c23df886a",
+  "state": "staged",
+  "tested_manifest_sha256": "8fbfe900046bdbadde47ad6ccf87552b0f70073c2c261fb1d4a233b2de871a99",
+  "verified_source": "98fbb3457c2f7a021608f6c5b5a2ce804909e1cb",
   "verified_assets": {
-    "qshop-sellbox-forge-1.20.1-2.2.0-beta.2.jar": "731b11e8ef28c901f707db176a4ab7d93a48da56e434c5d032347c6621a9c0b3",
-    "qshop_sellbox-neoforge-1.21.1-2.2.0-beta.2.jar": "fb31fb87945e7c89b9d78553be3db9333d0a26bc4b3104f1d89fb6a6c595b5da"
+    "qshop-sellbox-fabric-1.20.1-2.2.1.jar": "5f982209679efbfd80c31e35280c94cf9cf312747e929274fec1d9f06a746816",
+    "qshop-sellbox-fabric-1.21.1-2.2.1.jar": "dc657775a6bd8e722a1b1658ef9aa04daa1e418847d1226d9e76706e34c63aab",
+    "qshop-sellbox-fabric-1.21.10-2.2.1.jar": "855f5c1ab9b591a1c07ce7970d85f7f16fb3138819c19b0c3b3099aa218c7b17",
+    "qshop-sellbox-fabric-1.21.11-2.2.1.jar": "d0300e0a53c77b6b4b8445f08ac0079dca63223cc14f717494a890a1a612577d",
+    "qshop-sellbox-fabric-1.21.4-2.2.1.jar": "4902f296249f28f20381e23406f00ee1fcfd3823b6bc5284c0628d65e25343e0",
+    "qshop-sellbox-fabric-1.21.5-2.2.1.jar": "57689f9b06944747d39c5dea30562f994ca3b6f38526ed2b9aa101c65bf6056f",
+    "qshop-sellbox-fabric-1.21.8-2.2.1.jar": "b2f859634a15e4584ddc8e0f9200d514be73ada4b2fa5a411dff5c5140e6fbe9",
+    "qshop-sellbox-fabric-26.1.2-2.2.1.jar": "c3fd963a96a2cf239d05109db27a55d07ec02214b072014c630cd347a2ad30e4",
+    "qshop-sellbox-fabric-26.2-2.2.1.jar": "13076537cf5526f6c3740f15e9dc59ac383dcd4e2d67972a6ced5f22b4206573",
+    "qshop-sellbox-fabric-26.3-2.2.1.jar": "4885d56120db13e27d6422c25f3ac1fe2a260b49c944451f93765b6ddd25c7d9",
+    "qshop-sellbox-fabric-26.4-2.2.1.jar": "e200d0c7f03218d8850d105c429e6ccce36de2b8b67c53aa409850e700cc787c",
+    "qshop-sellbox-fabric-26.4.1-2.2.1.jar": "9ea831ce503b3fa3f1bcf61ec8b25d9856b285d7b48e0568a5c2b17b47ae71b9",
+    "qshop-sellbox-forge-1.20.1-2.2.1.jar": "7a1914c3badb5a0928fc5fc924e67a9d92b653e8474b6812d8bea629cb17883e",
+    "qshop_sellbox-neoforge-1.21.1-2.2.1.jar": "bb09b04a4984ba451939cceb07905998418a9917a8dcd17a73b3b36566d2af5e",
+    "qshop-sellbox-neoforge-1.21.10-2.2.1.jar": "dc34f621a8d62ce52e70794b50deec34141aa093c2d75a55bef075bda771844e",
+    "qshop-sellbox-neoforge-1.21.11-2.2.1.jar": "bbf89b790d9672bdad65fc20eb601da0d1e7fe6515144d283b07fb9128add741",
+    "qshop-sellbox-neoforge-1.21.4-2.2.1.jar": "e0b63607e9fce85ee13a2fdc0f0b19a3d78bada5456c3662276c9cebaf9f0bfc",
+    "qshop-sellbox-neoforge-1.21.5-2.2.1.jar": "a2afc8ab4a6816d638c5437d45bbf3a12dfde3e0dd1a03b1b0bacf9aa35d28e9",
+    "qshop-sellbox-neoforge-1.21.8-2.2.1.jar": "1b74d962f627f56e5b3796284b5a85444612368e3246c3f236f48d36fdd0d6e1",
+    "qshop_sellbox-neoforge-26.1.2-2.2.1.jar": "75dabdf3fd8daf6150a937e9f3b2388dbf6320f3744ec649cacb6e07266cd018",
+    "qshop-sellbox-neoforge-26.2-2.2.1.jar": "e32a229cf7de95cae6c8ee80cb0f5449cf9849498b2948f1136ba80b9dd92b90",
+    "qshop-sellbox-neoforge-26.3-2.2.1.jar": "59b11074735be14a8c844aca942b5811f0ad43a4c02b650a68c7887ad8249c91",
+    "qshop-sellbox-neoforge-26.4-2.2.1.jar": "6a080293d6fb35f2ede51c6db56e4d5106fa5f3d410da22a1099e72ac0cbb73d",
+    "qshop-sellbox-neoforge-26.4.1-2.2.1.jar": "9daa6746df23777e213386ccac943b1e06983f78fbea47ab556052bee9fc22eb"
   },
   "qa_passed": true,
-  "qa_index_sha256": "cc769e60f274fd39c88792f18d16c2eb08786511650333e1c72539c22afe6e92",
-  "release_inventory_sha256": "f1b77c69e46c5708e000c1d078b025e1731e3c303523c9569966c5ee3448ff91"
+  "qa_index_sha256": "298ee3a42e8f491bfed936cf548edb1a46a1f558dd7417d6efc6507eb6477666"
 }
