@@ -76,7 +76,7 @@ else:
         vm=tool/(side+"RunVmArgs.txt");prog=tool/(side+"RunProgramArgs.txt")
         assert vm.is_file() and prog.is_file() and "_qa" not in (vm.read_text("utf8")+prog.read_text("utf8")).lower()
         java=P(os.environ.get("MC_JAVA21_HOME",r"C:\Program Files\Java\jdk-21"))/"bin/java.exe"
-        out=[str(java),"-Xmx"+("2500m" if side=="client" else "1600m"),"-Xms256m","-XX:ActiveProcessorCount=2","-Djdk.net.unixdomain.tmpdir="+str(n.parent.parent/"temp").replace("\\","/"),"-Dfile.encoding=UTF-8","-Duser.language=en","-Duser.country=US","-Djava.net.preferIPv4Stack=true","-Dterminal.jline=false","-Dterminal.ansi=false","@"+str(vm),"@cp.txt","net.neoforged.devlaunch.Main","@"+str(prog)]
+        out=[str(java),"-Xmx"+("2500m" if side=="client" else "1600m"),"-Xms256m","-XX:ActiveProcessorCount=2","-Djdk.net.unixdomain.tmpdir="+os.environ.get("MC_UNIX_SOCKET_TEMP", str(n.parent.parent/"temp")).replace("\\","/"),"-Dfile.encoding=UTF-8","-Duser.language=en","-Duser.country=US","-Djava.net.preferIPv4Stack=true","-Dterminal.jline=false","-Dterminal.ansi=false","@"+str(vm),"@cp.txt","net.neoforged.devlaunch.Main","@"+str(prog)]
         if side=="server":return out+["nogui"]
         return out+["--username","Cedar","--uuid","bc80b3559666387c923abdc8a63c0cef","--accessToken","0","--userType","legacy","--width","2560","--height","1440","--quickPlayMultiplayer","127.0.0.1:"+str(port)]
     rt.args=neo_args
