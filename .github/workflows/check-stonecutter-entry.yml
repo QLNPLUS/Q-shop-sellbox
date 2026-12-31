@@ -4,6 +4,7 @@ on:
     paths:
       - 'multiversion/**'
       - 'platforms/**'
+      - 'common/**'
       - '.github/workflows/check-stonecutter-entry.yml'
   workflow_dispatch:
 permissions:
