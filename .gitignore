@@ -30,3 +30,6 @@ platforms/*/libs/*.jar
 !platforms/forge-1.20.1/libs/jade-1.0.jar
 !platforms/neoforge-1.21.1/libs/jade-neoforge-1.21.1.jar
 platforms/*/run*/
+
+# Python build controller bytecode
+/__pycache__/
