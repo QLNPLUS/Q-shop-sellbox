@@ -143,6 +143,13 @@ def run(ns,actions):
             ds.proof(p);ds.spawn(a,p);rt.wait(lambda:"Cedar joined" in log(),150);print("client joined",ns,flush=True)
             def request(op,**kw):
                 nonce=uuid.uuid4().hex;temp=p/"pilot-request.new";reply=p/"pilot-reply.json"
+                # Drop the acknowledged reply before sending the next request. Otherwise
+                # polling an old file can deny the observer's atomic replacement on Windows.
+                # Never retry a command: one nonce corresponds to exactly one action.
+                def clear_reply():
+                    try: reply.unlink(missing_ok=True); return True
+                    except PermissionError: return False
+                rt.wait(clear_reply,5)
                 temp.write_text(json.dumps({"id":nonce,"op":op,**kw}),"utf8")
                 def publish():
                     try:os.replace(temp,p/"pilot-request.json");return True
