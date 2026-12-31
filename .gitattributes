@@ -14,3 +14,4 @@ gradlew text eol=lf
 /platforms/native-26x/**/*.cfg text eol=lf
 /platforms/*-26.[234]/**/*.mcmeta text eol=lf
 /platforms/*-26.[234]/**/*.classtweaker text eol=lf
+/platforms/fabric-1.20.1/src/main/resources/kubejs.plugins.txt text eol=crlf

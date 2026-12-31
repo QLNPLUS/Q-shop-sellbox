@@ -44,6 +44,16 @@ class Shadow(unittest.TestCase):
                 self.assertEqual(r["java"],r["core"]["java"])
         self.assertEqual(6,count)
 
+    def test_shared_market_sources_have_one_authority(self):
+        # Check authored sources, not ignored Gradle outputs; no machine-specific paths.
+        for name in ("PriceQuote", "SellIntervalText"):
+            rel = f"com/qshop/sellbox/{name}.java"
+            expected = e.ROOT / "common/src/minecraft/java" / rel
+            self.assertEqual([expected], sorted((e.ROOT / "common/src").glob("*/java/" + rel)))
+            for pattern in ("*/src/*/java", "native-26x/*/*/java"):
+                self.assertFalse(any((p / rel).is_file() for p in e.PLATFORMS.glob(pattern)), name)
+            self.assertFalse((e.HERE / "src/main/java" / rel).exists(), name)
+
     def test_unknown_and_traversal(self):
         for t in ("fabric-9.9.9","../forge-1.20.1","fabric-1.20.1:publish",""):
             with self.assertRaises(ValueError):e.route(t,self.lock)
