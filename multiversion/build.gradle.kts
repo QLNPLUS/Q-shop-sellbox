@@ -14,3 +14,6 @@ tasks.register<Sync>("exportSellBoxMarketSources") {
     include("com/qshop/sellbox/MarketFence.java","com/qshop/sellbox/NbtStrings.java")
     into(layout.buildDirectory.dir("sellbox-market-export"))
 }
+
+// A read-only plan and an explicit, optional native check/build per Stonecutter node.
+apply(from = rootDir.resolve("native-entry.gradle.kts"))
