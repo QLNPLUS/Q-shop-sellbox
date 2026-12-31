@@ -121,6 +121,10 @@ def check_relation_ids():
 
 def check_run():
     check_relation_ids()
+    abort=m["previousNoWriteAbort"];old=gh("/actions/runs/"+str(abort["run"]))
+    need(old["head_sha"]==abort["commit"] and old["conclusion"]=="failure" and old["head_branch"]==m["branch"] and old["run_attempt"]==1,"Prior read-only abort no longer matches")
+    ledger=gh("/actions/runs/"+str(abort["run"])+"/artifacts")
+    need(ledger["total_count"]==1 and [(x["id"],x["name"]) for x in ledger["artifacts"]]==[(abort["markerId"],abort["marker"])] and m["attemptMarker"]!=abort["marker"],"Prior abort has receipts or its original marker is missing; stop")
     need(os.environ.get("GITHUB_REPOSITORY","").lower()==m["repo"].lower(),"Wrong repo")
     need(os.environ.get("GITHUB_REF")=="refs/heads/"+m["branch"],"Wrong branch")
     channel_check()
@@ -143,8 +147,15 @@ def no_attempt():
 def exclusive_marker():
     run=os.environ["GITHUB_RUN_ID"]
     marker=os.environ.get("ATTEMPT_ID","")
-    a=artifacts()
-    need(marker.isdigit() and len(a)==1 and str(a[0]["id"])==marker and not a[0]["expired"] and str(a[0]["workflow_run"]["id"])==run,"No exclusive one-time attempt marker")
+    import time
+    need(marker.isdigit(),"Missing marker ID")
+    for i in range(8):
+        a=artifacts()
+        if a:
+            need(len(a)==1 and str(a[0]["id"])==marker and not a[0]["expired"] and str(a[0]["workflow_run"]["id"])==run,"Non-exclusive or incorrect prior attempt marker")
+            return
+        if i<7: time.sleep(3)
+    raise Stop("Exclusive attempt marker was not indexed in 21s; zero submission allowed")
 
 class IncompletePublicListing(Stop):
     pass

@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "state": "ready",
-  "tested_manifest_sha256": "18742409d5b11f811bac736036e364b1ba01721ef1a3286e1ecb7b1af8a14b66",
+  "state": "staged",
+  "tested_manifest_sha256": "6dd5844ed65108418e7b7985309d89acf4f88a7565523a63ce78508dfb5d5dac",
   "verified_source": "98fbb3457c2f7a021608f6c5b5a2ce804909e1cb",
   "verified_assets": {
     "qshop-sellbox-fabric-1.20.1-2.2.1.jar": "5f982209679efbfd80c31e35280c94cf9cf312747e929274fec1d9f06a746816",

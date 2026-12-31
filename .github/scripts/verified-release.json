@@ -1708,7 +1708,15 @@
     }
   ],
   "qa_index_sha256": "298ee3a42e8f491bfed936cf548edb1a46a1f558dd7417d6efc6507eb6477666",
-  "attemptMarker": "cf-sellbox-2.2.1-stable-attempt",
+  "attemptMarker": "cf-sellbox-2.2.1-verified-ledger-attempt",
+  "previousNoWriteAbort": {
+    "run": 52889756761,
+    "commit": "eab65e0bd51b323edd2467be07a78db17510f559",
+    "marker": "cf-sellbox-2.2.1-stable-attempt",
+    "markerId": 18298188702,
+    "result": "attempt ledger prevalidation returned before write-ahead receipt or upload",
+    "logEvidence": "No exclusive one-time attempt marker"
+  },
   "core_acceptance": [
     {
       "state": "accepted",
