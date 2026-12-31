@@ -46,7 +46,7 @@ class Shadow(unittest.TestCase):
 
     def test_shared_market_sources_have_one_authority(self):
         # Check authored sources, not ignored Gradle outputs; no machine-specific paths.
-        for name in ("PriceQuote", "SellIntervalText"):
+        for name in ("MarketBatch", "PriceQuote", "SellIntervalText"):
             rel = f"com/qshop/sellbox/{name}.java"
             expected = e.ROOT / "common/src/minecraft/java" / rel
             self.assertEqual([expected], sorted((e.ROOT / "common/src").glob("*/java/" + rel)))
