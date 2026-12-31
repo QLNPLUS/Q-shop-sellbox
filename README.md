@@ -106,7 +106,7 @@ client rendering, wire, and durability details; Fabric additionally requires
 Fabric API. Registry and NBT IDs are not renamed. Native loader compatibility
 for an existing save is not a promise that saves can be copied between loaders.
 
-The native wrappers all compile the same `PriceQuote` and `SellIntervalText` sources
+The native wrappers all compile the same `MarketBatch`, `PriceQuote`, and `SellIntervalText` sources
 from `common/src/minecraft/java`: they depend on QShop's matching currency API
 and Minecraft's translated components, not on a cross-loader runtime JAR.
 Conditional market/NBT templates remain under `multiversion/src/main/java`.
